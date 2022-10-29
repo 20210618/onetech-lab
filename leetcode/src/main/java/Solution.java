@@ -407,11 +407,11 @@ class Solution {
      * int a = 0;
      * int b = 0;
      * for (int num : nums) {
-     *     b = ~a & (b ^ num);
-     *     a = ~b & (a ^ num);
+     * b = ~a & (b ^ num);
+     * a = ~b & (a ^ num);
      * }
      * return b;
-     *}
+     * }
      *
      * @param nums Given a non-empty array of integer <strong><i>nums</i></strong>
      * @return The single element
@@ -468,27 +468,27 @@ class Solution {
      * // 栈stack
      * List<Integer> ans = new ArrayList<>();
      * if (root == null) {
-     *     return ans;
+     * return ans;
      * }
      * Stack<TreeNode> stack = new Stack<>();
      * TreeNode predecessor = null;
      * while (root != null || !stack.isEmpty()) {
-     *     while (root != null) {
-     *         stack.add(root);
-     *         root = root.left;
-     *     }
-     *     root = stack.pop();
-     *     if (root.right == null || root.right == predecessor) {
-     *         ans.add(root.val);
-     *         predecessor = root;
-     *         root = null;
-     *     } else {
-     *         stack.add(root);
-     *         root = root.right;
-     *     }
+     * while (root != null) {
+     * stack.add(root);
+     * root = root.left;
+     * }
+     * root = stack.pop();
+     * if (root.right == null || root.right == predecessor) {
+     * ans.add(root.val);
+     * predecessor = root;
+     * root = null;
+     * } else {
+     * stack.add(root);
+     * root = root.right;
+     * }
      * }
      * return ans;
-     *}
+     * }
      *
      * @param root The root of a binary tree
      * @return the postorder traversal of its nodes' values
@@ -672,6 +672,68 @@ class Solution {
             ans = ans ^ nums[i] ^ i;
         }
         return ans ^ length;
+    }
+
+    /**
+     * 290. 单词规律
+     *
+     * @param pattern 规律 pattern
+     * @param s       字符串 s
+     * @return 判断 s 是否遵循相同的规律(完全匹配).
+     */
+    public boolean wordPattern(String pattern, String s) {
+        Map<Character, String> match = new HashMap<>();
+        Map<String, Character> reverse = new HashMap<>();
+        int index = 0;
+        int length = s.length();
+        for (char ch : pattern.toCharArray()) {
+            if (index >= length) {
+                return false;
+            }
+            if (match.containsKey(ch)) {
+                String tmp = match.get(ch);
+                if (index + tmp.length() - 1 >= length || !tmp.equals(s.substring(index, index + tmp.length()))) {
+                    return false;
+                }
+                index += tmp.length() + 1;
+            } else {
+                StringBuilder word = new StringBuilder();
+                while (index < length) {
+                    char val = s.charAt(index++);
+                    if (val == ' ') {
+                        break;
+                    }
+                    word.append(val);
+                }
+                String tmp = word.toString();
+                match.put(ch, tmp);
+                if (reverse.containsKey(tmp) && reverse.get(tmp) != ch) {
+                    return false;
+                }
+                reverse.put(tmp, ch);
+            }
+        }
+        return index >= length;
+    }
+
+    /**
+     * 383. 赎金信
+     *
+     * @param ransomNote ransomNote 能不能由 magazine 里面的字符构成.
+     * @param magazine   magazine 中的每个字符只能在 ransomNote 中使用一次.
+     * @return 返回 true, 否则返回 false
+     */
+    public boolean canConstruct(String ransomNote, String magazine) {
+        int[] alpha = new int[26];
+        for (char ch : magazine.toCharArray()) {
+            alpha[ch - 'a']++;
+        }
+        for (char ch : ransomNote.toCharArray()) {
+            if (--alpha[ch - 'a'] < 0) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**
@@ -1180,15 +1242,15 @@ class Solution {
     /**
      * 744. 寻找比目标字母大的最小字母
      * { @snippet :
-     *         // 方法一：
-     *         int ch = (target - 'a' + 1) % 26;
-     *         for (char key : letters) {
-     *             if (key - 'a' >= ch) {
-     *                 return key;
-     *             }
-     *         }
-     *         return letters[0];
-     *}
+     * // 方法一：
+     * int ch = (target - 'a' + 1) % 26;
+     * for (char key : letters) {
+     * if (key - 'a' >= ch) {
+     * return key;
+     * }
+     * }
+     * return letters[0];
+     * }
      *
      * @param letters A sorted list of character
      * @param target  a target character
@@ -1551,6 +1613,23 @@ class Solution {
             }
         }
         return max;
+    }
+
+    /**
+     * 1773. 统计匹配检索规则的物品数量
+     *
+     * @param items     items[i] = [type_i, color_i, name_i] ，描述第 i 件物品的类型、颜色以及名称。
+     * @param ruleKey   ruleKey 和 ruleValue 表示的检索规则。
+     * @param ruleValue ruleKey 和 ruleValue 表示的检索规则。
+     * @return 匹配检索规则的物品数量
+     */
+    public int countMatches(List<List<String>> items, String ruleKey, String ruleValue) {
+        int column = ruleKey.equals("type") ? 0 : ruleKey.equals("name") ? 2 : 1;
+        int ans = 0;
+        for (List<String> item : items) {
+            ans += item.get(column).equals(ruleValue) ? 1 : 0;
+        }
+        return ans;
     }
 
     /**

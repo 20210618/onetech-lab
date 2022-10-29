@@ -5,7 +5,9 @@ import utils.TreeNode;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 /**
  * Main
@@ -33,6 +35,7 @@ public class Main {
         String[] strings = new String[intValue];
         int[][] matrix = new int[intValue][intValue];
         TreeNode treeNodeValue = new TreeNode(intValue);
+        List<List<String>> matrixList = new ArrayList<>();
 
         Solution solution = new Solution();
 
@@ -93,6 +96,7 @@ public class Main {
         System.out.println(solution.isAlienSorted(strings, stringValue));
         System.out.println(solution.countPrimeSetBits(intValue, intValue));
         System.out.println(solution.findRepeatedDnaSequences(stringValue));
+        System.out.println(solution.canConstruct(stringValue, stringValue));
         System.out.println(solution.rotateString(stringValue, stringValue));
         System.out.println(solution.selfDividingNumbers(intValue, intValue));
         System.out.println(Arrays.deepToString(solution.imageSmoother(matrix)));
@@ -101,6 +105,7 @@ public class Main {
         System.out.println(Arrays.toString(solution.pivotArray(ints, intValue)));
         System.out.println(solution.maxConsecutiveAnswers(stringValue, intValue));
         System.out.println(solution.getAllElements(treeNodeValue, treeNodeValue));
+        System.out.println(solution.countMatches(matrixList, stringValue, stringValue));
         System.out.println(Arrays.toString(solution.missingRolls(ints, intValue, intValue)));
         System.out.println(solution.nextGreatestLetter(stringValue.toCharArray(), charValue));
     }
