@@ -1,0 +1,17 @@
+package utils;
+
+/**
+ * 链表
+ *
+ * @author xinyuxinyuan
+ * @since 2022/05/06
+ */
+
+public class ListNode {
+    public int val;
+    public ListNode next;
+
+    public ListNode() {
+        this.next = null;
+    }
+}

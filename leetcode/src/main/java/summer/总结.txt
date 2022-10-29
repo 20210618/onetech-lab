@@ -1,0 +1,33 @@
+字符去重有hashset、bitset
+hash*
+Hashmap 是一个最常用的Map,它根据键的HashCode值存储数据,根据键可以直接获取它的值，具有很快的
+访问速度，遍历时，取得数据的顺序是完全随机的，这样会导致按照顺序读取的时候和存入的顺序是不一样的。
+
+-----
+读取几行
+BufferedReader br=new BufferedReader(new InputStreamReader(System.in));
+try{
+br.readLine()
+}catch
+
+-----
+链表：在不清楚两个链表是否非空时
+ListNode list1 = new ListNode(-1);
+ListNode list2 = list1;
+...
+return list2.next;
+用这种方法可以避开判断空链表
+
+-----
+pre != null && cur != null
+
+-----
+递归三部曲
+1.确定递归函数的参数和返回值
+2.确定终止条件
+3.确定单层递归的逻辑
+
+-----
+Deque 和 Queen 不一样；Deque具有栈的特点，实际上Deque是双端队列double ended queue的简称
+
+-----

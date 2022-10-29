@@ -1,0 +1,121 @@
+//92. 反转链表 II
+public ListNode reverseBetween(ListNode head, int left, int right) {
+    if (left == right)
+        return head;
+    ListNode dummy = new ListNode(-1, head);
+    ListNode pre = dummy, cur,tmpNext;
+    for (int i = 0; i < left - 1; i++) {
+        pre = pre.next;
+    }
+    cur=pre.next;
+    for (int i = left; i < right; i++) {
+        tmpNext = cur.next;
+        cur.next=tmpNext.next;
+        tmpNext.next=pre.next;
+        pre.next=tmpNext;
+    }
+    return dummy.next;
+}
+
+-----
+//86. 分隔链表
+public ListNode partition(ListNode head, int x) {
+    ListNode dummy = new ListNode(-1, head);
+    ListNode less = dummy, moreStart = dummy, moreEnd, target = dummy.next;
+    while (target != null) {
+        if (target.val < x) {
+            less = target;
+            target = target.next;
+        } else {
+            break;
+        }
+    }
+    moreStart = moreEnd = target;
+    while (target != null) {
+        if (target.val < x) {
+            moreEnd.next = target.next;
+            target.next = moreStart;
+            less.next = target;
+            less = target;
+            target = moreEnd.next;
+        } else {
+            moreEnd = target;
+            target = target.next;
+        }
+    }
+    return dummy.next;
+}
+
+-----
+//328. 奇偶链表
+public ListNode oddEvenList(ListNode head) {
+    ListNode dummy = new ListNode(-1, head);
+    ListNode even = new ListNode(0), evenHead = even;
+    ListNode cur = dummy.next, odd = dummy;
+    int len = 1;
+    while (cur != null) {
+        if (len % 2 == 1) {
+            odd.next = cur;
+            odd = odd.next;
+        } else {
+            even.next = cur;
+            even = even.next;
+        }
+        cur = cur.next;
+        len++;
+    }
+    odd.next = evenHead.next;
+    even.next = null;
+    return dummy.next;
+}
+
+-----
+//142. 环形链表 II
+public ListNode detectCycle(ListNode head) {
+    ListNode slow = head, fast = head;
+    while (fast != null && fast.next != null) {
+        slow = slow.next;
+        fast = fast.next.next;
+        if (fast == slow) {
+            fast = head;
+            while (fast != slow) {
+                fast = fast.next;
+                slow = slow.next;
+            }
+            return fast;
+        }
+    }
+    return null;
+}
+
+/**
+ * 409. 最长回文串
+ * 给定一个包含大写字母和小写字母的字符串 s ，返回 通过这些字母构造成的最长 的回文串的长度。
+ * 在构造过程中，请注意 区分大小写 。比如 "Aa" 不能当做一个回文字符串。
+ *
+ * @param s 入参
+ * @return 最长的 回文串的长度
+ */
+public int longestPalindrome(String s) {
+    int sum = 0;
+    int middle = 0;
+    final int size = 52;
+    int[] alpha = new int[size];
+    for (char ch : s.toCharArray()) {
+        if (Character.isUpperCase(ch)) {
+            alpha[ch - 'A']++;
+        } else {
+            alpha[ch - 'a' + 26]++;
+        }
+    }
+    for (int i = 0; i < size; i++) {
+        if (alpha[i] % 2 == 1) {
+            sum += alpha[i] - 1;
+            middle = 1;
+        } else {
+            sum += alpha[i];
+        }
+    }
+    return sum + middle;
+}
+
