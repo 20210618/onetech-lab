@@ -1,9 +1,9 @@
-package it.heima.reggie.service.impl;
+package com.itheima.reggie.service.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import it.heima.reggie.entity.Employee;
-import it.heima.reggie.mapper.EmployeeMapper;
-import it.heima.reggie.service.EmployeeService;
+import com.itheima.reggie.entity.Employee;
+import com.itheima.reggie.mapper.EmployeeMapper;
+import com.itheima.reggie.service.EmployeeService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 

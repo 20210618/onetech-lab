@@ -1,7 +1,7 @@
-package it.heima.reggie.service;
+package com.itheima.reggie.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import it.heima.reggie.entity.Employee;
+import com.itheima.reggie.entity.Employee;
 
 /**
  * EmployeeService

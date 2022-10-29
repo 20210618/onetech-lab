@@ -1,7 +1,7 @@
-package it.heima.reggie.filter;
+package com.itheima.reggie.filter;
 
 import com.alibaba.fastjson.JSON;
-import it.heima.reggie.common.Response;
+import com.itheima.reggie.common.Response;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.AntPathMatcher;
 
@@ -35,7 +35,7 @@ public class LoginCheckFilter implements Filter {
         //1、获取本次请求的URI, /backend/index.html
         String requestURI = request.getRequestURI();
 
-        log.info("拦截到请求：{}", requestURI);
+        log.info("拦截到请求: {}", requestURI);
 
         //定义不需要处理的请求路径
         String[] urls = new String[]{
@@ -44,7 +44,6 @@ public class LoginCheckFilter implements Filter {
                 "/backend/**",
                 "/front/**"
         };
-
 
         //2、判断本次请求是否需要处理
         boolean check = check(urls, requestURI);

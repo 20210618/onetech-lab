@@ -1,4 +1,4 @@
-package it.heima.reggie.entity;
+package com.itheima.reggie.entity;
 
 import com.baomidou.mybatisplus.annotation.FieldFill;
 import com.baomidou.mybatisplus.annotation.TableField;

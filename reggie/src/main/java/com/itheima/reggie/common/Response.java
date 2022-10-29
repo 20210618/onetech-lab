@@ -1,4 +1,4 @@
-package it.heima.reggie.common;
+package com.itheima.reggie.common;
 
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;

@@ -1,9 +1,9 @@
-package it.heima.reggie.controller;
+package com.itheima.reggie.controller;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import it.heima.reggie.common.Response;
-import it.heima.reggie.entity.Employee;
-import it.heima.reggie.service.EmployeeService;
+import com.itheima.reggie.common.Response;
+import com.itheima.reggie.entity.Employee;
+import com.itheima.reggie.service.EmployeeService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.util.DigestUtils;

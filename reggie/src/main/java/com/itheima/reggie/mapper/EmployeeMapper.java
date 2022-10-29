@@ -1,7 +1,7 @@
-package it.heima.reggie.mapper;
+package com.itheima.reggie.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import it.heima.reggie.entity.Employee;
+import com.itheima.reggie.entity.Employee;
 import org.apache.ibatis.annotations.Mapper;
 
 /**
