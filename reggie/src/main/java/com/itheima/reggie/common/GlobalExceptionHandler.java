@@ -37,4 +37,17 @@ public class GlobalExceptionHandler {
         }
         return Response.error("未知错误");
     }
+
+    /**
+     * 异常处理方法
+     *
+     * @param ex 异常
+     * @return 异常消息
+     */
+    @ExceptionHandler(CustomException.class)
+    public Response<String> exceptionHandler(CustomException ex) {
+        String message = ex.getMessage();
+        log.error(message);
+        return Response.error(message);
+    }
 }
