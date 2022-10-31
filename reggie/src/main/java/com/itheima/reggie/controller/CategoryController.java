@@ -53,8 +53,8 @@ public class CategoryController {
      * @param id 分类id
      * @return 操作结果
      */
-    @DeleteMapping("/{id}")
-    public Response<String> deleteCategory(@PathVariable long id) {
+    @DeleteMapping
+    public Response<String> deleteCategory(long id) {
         log.info("删除分类 id 为 {}", id);
         categoryService.remove(id);
         return Response.success("分类信息删除成功");
