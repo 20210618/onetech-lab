@@ -737,6 +737,44 @@ class Solution {
     }
 
     /**
+     * 389. 找不同
+     *
+     * @param s 给定两个字符串 s 和 t
+     * @param t 字符串 t 由字符串 s 随机重排，然后在随机位置添加一个字母
+     * @return 找出在 t 中被添加的字母
+     */
+    public char findTheDifference(String s, String t) {
+        int ans = 0;
+        for (char key : s.toCharArray()) {
+            ans ^= key;
+        }
+        for (char key : t.toCharArray()) {
+            ans ^= key;
+        }
+        return (char) ans;
+    }
+
+    /**
+     * 392. 判断子序列
+     *
+     * @param s 给定字符串 s
+     * @param t 给定字符串 t
+     * @return 判断 s 是否为 t 的子序列
+     */
+    public boolean isSubsequence(String s, String t) {
+        int index = 0;
+        for (char key : t.toCharArray()) {
+            if (index == s.length()) {
+                return true;
+            }
+            if (key == s.charAt(index)) {
+                index++;
+            }
+        }
+        return index == s.length();
+    }
+
+    /**
      * 401. 二进制手表
      *
      * @param turnedOn The number of LED on
@@ -1005,6 +1043,39 @@ class Solution {
     public boolean makesquare(int[] matchsticks) {
         // TODO
         return false;
+    }
+
+    /**
+     * 481. 神奇字符串
+     *
+     * @param n 给你一个整数 n
+     * @return 返回在神奇字符串 s 的前 n 个数字中 1 的数目。
+     */
+    public int magicalString(int n) {
+        if (n < 4) {
+            return 1;
+        }
+        int[] s = new int[n];
+        s[0] = '1';
+        s[1] = '2';
+        s[2] = '2';
+        int i = 2;
+        int j = 3;
+        int ans = 0;
+        while (j < n) {
+            char num = s[j - 1] == '2' ? '1' : '2';
+            int size = s[i] - '0';
+            while (size > 0 && j < n) {
+                s[j] = num;
+                if (num == '1') {
+                    ans++;
+                }
+                j++;
+                size--;
+            }
+            i++;
+        }
+        return ans;
     }
 
     /**

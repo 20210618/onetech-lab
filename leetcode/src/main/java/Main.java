@@ -61,6 +61,7 @@ public class Main {
         System.out.println(solution.sortedArrayToBst(ints));
         System.out.println(solution.isPowerOfTwo(intValue));
         System.out.println(solution.fallingSquares(matrix));
+        System.out.println(solution.magicalString(intValue));
         System.out.println(solution.fourSum(ints, intValue));
         System.out.println(solution.minDepth(treeNodeValue));
         System.out.println(solution.islandPerimeter(matrix));
@@ -94,12 +95,15 @@ public class Main {
         System.out.println(solution.hasPathSum(treeNodeValue, intValue));
         System.out.println(solution.uniqueMorseRepresentations(strings));
         System.out.println(solution.isAlienSorted(strings, stringValue));
+        System.out.println(solution.wordPattern(stringValue, stringValue));
         System.out.println(solution.countPrimeSetBits(intValue, intValue));
         System.out.println(solution.findRepeatedDnaSequences(stringValue));
         System.out.println(solution.canConstruct(stringValue, stringValue));
         System.out.println(solution.rotateString(stringValue, stringValue));
+        System.out.println(solution.isSubsequence(stringValue, stringValue));
         System.out.println(solution.selfDividingNumbers(intValue, intValue));
         System.out.println(Arrays.deepToString(solution.imageSmoother(matrix)));
+        System.out.println(solution.findTheDifference(stringValue, stringValue));
         System.out.println(solution.findAndReplacePattern(strings, stringValue));
         System.out.println(solution.findSubstringInWraproundString(stringValue));
         System.out.println(Arrays.toString(solution.pivotArray(ints, intValue)));
