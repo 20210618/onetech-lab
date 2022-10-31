@@ -9,7 +9,7 @@ package com.itheima.reggie.common;
 public class BaseContext {
     private static final ThreadLocal<Long> threadLocal = new ThreadLocal<>();
 
-    public static void setOperatorId(long id) {
+    public static void setOperatorId(Long id) {
         threadLocal.set(id);
     }
 

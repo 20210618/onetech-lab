@@ -8,7 +8,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 /**
- * EmployeeController
+ * EmployeeServiceImpl
  *
  * @author xinyuxinyuan
  * @apiNote 针对表【employee(员工信息)】的数据库操作Service实现

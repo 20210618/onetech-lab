@@ -87,7 +87,7 @@
       </el-table>
       <el-pagination
         :page-size="pageSize"
-        :page-sizes="[10, 20, 30, 40]"
+        :page-sizes="[5, 10, 15, 20]"
         :total="counts"
         @current-change="handleCurrentChange"
         @size-change="handleSizeChange"
@@ -175,7 +175,7 @@
         },
         methods: {
           async init () {
-            await getCategoryPage({'page': this.page, 'pageSize': this.pageSize}).then(res => {
+            await getCategoryPage({'curPage': this.page, 'pageSize': this.pageSize}).then(res => {
               if (String(res.code) === '1') {
                 this.tableData = res.data.records
                 this.counts = Number(res.data.total)

@@ -19,7 +19,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.servlet.http.HttpServletRequest;
-import java.time.LocalDateTime;
 
 /**
  * EmployeeController
@@ -86,25 +85,48 @@ public class EmployeeController {
     /**
      * 新增员工
      *
-     * @param request  请求体
      * @param employee 新增员工信息
      * @return 操作结果
      */
     @PostMapping
-    public Response<String> save(HttpServletRequest request, @RequestBody Employee employee) {
+    public Response<String> save(@RequestBody Employee employee) {
         log.info("新增员工 save 操作，新增员工信息为 {}", employee.toString());
         //设置初始密码123456，需要进行md5加密处理
-        employee.setCreateTime(LocalDateTime.now());
-        employee.setUpdateTime(LocalDateTime.now());
-        //获得当前登录用户的id
-        long operatorId = (long) request.getSession().getAttribute("employee");
-        employee.setCreateUser(operatorId);
-        employee.setUpdateUser(operatorId);
         if (StringUtils.isEmpty(employee.getPassword())) {
             employee.setPassword(DigestUtils.md5DigestAsHex("123456".getBytes()));
         }
         employeeService.save(employee);
         return Response.success("新增员工成功！");
+    }
+
+    /**
+     * 根据id修改员工信息
+     *
+     * @param request  请求体
+     * @param employee 修改员工信息
+     * @return 操作结果
+     */
+    @PutMapping
+    public Response<String> updateInfoById(HttpServletRequest request, @RequestBody Employee employee) {
+        log.info("修改员工 updateInfoById 操作，修改员工信息为 {}", employee.toString());
+        employeeService.updateById(employee);
+        return Response.success("员工信息修改成功");
+    }
+
+    /**
+     * 根据id查询员工信息
+     *
+     * @param id 需要查询的员工id
+     * @return 成功则返回员工信息，否则返回失败消息
+     */
+    @GetMapping("/{id}")
+    public Response<Employee> selectById(@PathVariable long id) {
+        log.info("根据id查询员工信息……");
+        Employee result = employeeService.getById(id);
+        if (result != null) {
+            return Response.success(result);
+        }
+        return Response.error("员工不存在");
     }
 
     /**
@@ -129,39 +151,5 @@ public class EmployeeController {
         //执行查询
         employeeService.page(page, lqw);
         return Response.success(page);
-    }
-
-    /**
-     * 根据id修改员工信息
-     *
-     * @param request  请求体
-     * @param employee 修改员工信息
-     * @return 操作结果
-     */
-    @PutMapping
-    public Response<String> updateInfoById(HttpServletRequest request, @RequestBody Employee employee) {
-        log.info("修改员工 updateInfoById 操作，修改员工信息为 {}", employee.toString());
-        //获得当前登录用户的id
-        long operatorId = (long) request.getSession().getAttribute("employee");
-        employee.setUpdateTime(LocalDateTime.now());
-        employee.setUpdateUser(operatorId);
-        employeeService.updateById(employee);
-        return Response.success("员工信息修改成功");
-    }
-
-    /**
-     * 根据id查询员工信息
-     *
-     * @param id 需要查询的员工id
-     * @return 成功则返回员工信息，否则返回失败消息
-     */
-    @GetMapping("/{id}")
-    public Response<Employee> selectById(@PathVariable long id) {
-        log.info("根据id查询员工信息……");
-        Employee result = employeeService.getById(id);
-        if (result != null) {
-            return Response.success(result);
-        }
-        return Response.error("员工不存在");
     }
 }

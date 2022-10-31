@@ -20,6 +20,7 @@ import java.time.LocalDateTime;
 public class Employee implements Serializable {
     @Serial
     private static final long serialVersionUID = 3337140000474699396L;
+
     /**
      * 主键
      */
@@ -63,11 +64,13 @@ public class Employee implements Serializable {
     /**
      * 创建时间
      */
+    @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createTime;
 
     /**
      * 更新时间
      */
+    @TableField(fill = FieldFill.INSERT_UPDATE)
     private LocalDateTime updateTime;
 
     /**
