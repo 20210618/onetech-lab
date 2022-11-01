@@ -45,6 +45,7 @@ public class Main {
         System.out.println(solution.threeSum(ints));
         System.out.println(solution.minMoves2(ints));
         System.out.println(solution.divideArray(ints));
+        System.out.println(solution.fizzBuzz(intValue));
         System.out.println(solution.calPoints(strings));
         System.out.println(solution.singleNumber(ints));
         System.out.println(solution.missingNumber(ints));
@@ -73,6 +74,7 @@ public class Main {
         System.out.println(solution.invertTree(treeNodeValue));
         System.out.println(solution.levelOrder(treeNodeValue));
         System.out.println(solution.readBinaryWatch(intValue));
+        System.out.println(solution.countSegments(stringValue));
         System.out.println(solution.isSymmetric(treeNodeValue));
         System.out.println(solution.validIPAddress(stringValue));
         System.out.println(solution.isUnivalTree(treeNodeValue));
@@ -98,6 +100,7 @@ public class Main {
         System.out.println(solution.wordPattern(stringValue, stringValue));
         System.out.println(solution.countPrimeSetBits(intValue, intValue));
         System.out.println(solution.findRepeatedDnaSequences(stringValue));
+        System.out.println(solution.arrayStringsAreEqual(strings, strings));
         System.out.println(solution.canConstruct(stringValue, stringValue));
         System.out.println(solution.rotateString(stringValue, stringValue));
         System.out.println(solution.isSubsequence(stringValue, stringValue));

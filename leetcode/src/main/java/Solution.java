@@ -835,6 +835,32 @@ class Solution {
     }
 
     /**
+     * 412. Fizz Buzz
+     * answer[i] == "FizzBuzz" 如果 i 同时是 3 和 5 的倍数。
+     * answer[i] == "Fizz" 如果 i 是 3 的倍数。
+     * answer[i] == "Buzz" 如果 i 是 5 的倍数。
+     * answer[i] == i （以字符串形式）如果上述条件全不满足。
+     *
+     * @param n 给你一个整数 n,找出从 1 到 n 各个整数的 Fizz Buzz 表示
+     * @return 返回字符串数组answer(下标从 1 开始)
+     */
+    public List<String> fizzBuzz(int n) {
+        List<String> ans = new ArrayList<>();
+        for (int i = 0; i < n; i++) {
+            if ((i + 1) % 15 == 0) {
+                ans.add("FizzBuzz");
+            } else if ((i + 1) % 3 == 0) {
+                ans.add("Fizz");
+            } else if ((i + 1) % 5 == 0) {
+                ans.add("Buzz");
+            } else {
+                ans.add(i + 1 + "");
+            }
+        }
+        return ans;
+    }
+
+    /**
      * 429. N 叉树的层序遍历
      *
      * @param root The root of an n-ary tree
@@ -871,6 +897,23 @@ class Solution {
     public int minMutation(String start, String end, String[] bank) {
         // TODO
         return 0;
+    }
+
+    /**
+     * 434. 字符串中的单词数
+     *
+     * @param s 字符串
+     * @return 统计字符串中的单词个数
+     */
+    public int countSegments(String s) {
+        int ans = 0;
+        int length = s.length();
+        for (int i = 0; i < length; i++) {
+            if ((i == 0 || s.charAt(i - 1) == ' ') && s.charAt(i) != ' ') {
+                ans++;
+            }
+        }
+        return ans;
     }
 
     /**
@@ -1664,6 +1707,25 @@ class Solution {
         }
         ans.sort(Comparator.comparingInt(o -> o));
         return ans;
+    }
+
+    /**
+     * 1662. 检查两个字符串数组是否相等
+     *
+     * @param word1 给你两个字符串数组 word1
+     * @param word2 给你两个字符串数组 word2
+     * @return 返回两个数组表示的字符串是否相同
+     */
+    public boolean arrayStringsAreEqual(String[] word1, String[] word2) {
+        StringBuilder one = new StringBuilder();
+        for (String word : word1) {
+            one.append(word);
+        }
+        StringBuilder two = new StringBuilder();
+        for (String word : word2) {
+            two.append(word);
+        }
+        return one.toString().equals(two.toString());
     }
 
     /**
