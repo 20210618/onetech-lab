@@ -37,7 +37,7 @@ public class Main {
         TreeNode treeNodeValue = new TreeNode(intValue);
         List<List<String>> matrixList = new ArrayList<>();
 
-        Solution solution = new Solution();
+        ISolution solution = new Solution();
 
         System.out.println(solution.jump(ints));
         System.out.println(solution.candy(ints));
@@ -88,6 +88,7 @@ public class Main {
         System.out.println(solution.inorderTraversal(treeNodeValue));
         System.out.println(solution.threeSumClosest(ints, intValue));
         System.out.println(solution.findContentChildren(ints, ints));
+        System.out.println(solution.bestCoordinate(matrix, intValue));
         System.out.println(solution.preorderTraversal(treeNodeValue));
         System.out.println(solution.postorderTraversal(treeNodeValue));
         System.out.println(solution.findTheWinner(intValue, intValue));
@@ -97,6 +98,7 @@ public class Main {
         System.out.println(solution.hasPathSum(treeNodeValue, intValue));
         System.out.println(solution.uniqueMorseRepresentations(strings));
         System.out.println(solution.isAlienSorted(strings, stringValue));
+        System.out.println(solution.repeatedSubstringPattern(stringValue));
         System.out.println(solution.wordPattern(stringValue, stringValue));
         System.out.println(solution.countPrimeSetBits(intValue, intValue));
         System.out.println(solution.findRepeatedDnaSequences(stringValue));
