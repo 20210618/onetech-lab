@@ -20,5 +20,7 @@ public class DishDto extends Dish {
     @Serial
     private static final long serialVersionUID = 8315616325154841677L;
 
-    private List<DishFlavor> dishFlavor;
+    private List<DishFlavor> flavors;
+
+    private String categoryName;
 }

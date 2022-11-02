@@ -102,12 +102,11 @@ public class EmployeeController {
     /**
      * 根据id修改员工信息
      *
-     * @param request  请求体
      * @param employee 修改员工信息
      * @return 操作结果
      */
     @PutMapping
-    public Response<String> updateInfoById(HttpServletRequest request, @RequestBody Employee employee) {
+    public Response<String> updateInfoById(@RequestBody Employee employee) {
         log.info("修改员工 updateInfoById 操作，修改员工信息为 {}", employee.toString());
         employeeService.updateById(employee);
         return Response.success("员工信息修改成功");
