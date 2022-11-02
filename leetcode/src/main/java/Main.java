@@ -88,7 +88,6 @@ public class Main {
         System.out.println(solution.inorderTraversal(treeNodeValue));
         System.out.println(solution.threeSumClosest(ints, intValue));
         System.out.println(solution.findContentChildren(ints, ints));
-        System.out.println(solution.bestCoordinate(matrix, intValue));
         System.out.println(solution.preorderTraversal(treeNodeValue));
         System.out.println(solution.postorderTraversal(treeNodeValue));
         System.out.println(solution.findTheWinner(intValue, intValue));
@@ -108,12 +107,14 @@ public class Main {
         System.out.println(solution.isSubsequence(stringValue, stringValue));
         System.out.println(solution.selfDividingNumbers(intValue, intValue));
         System.out.println(Arrays.deepToString(solution.imageSmoother(matrix)));
+        System.out.println(solution.licenseKeyFormatting(stringValue, intValue));
         System.out.println(solution.findTheDifference(stringValue, stringValue));
         System.out.println(solution.findAndReplacePattern(strings, stringValue));
         System.out.println(solution.findSubstringInWraproundString(stringValue));
         System.out.println(Arrays.toString(solution.pivotArray(ints, intValue)));
         System.out.println(solution.maxConsecutiveAnswers(stringValue, intValue));
         System.out.println(solution.getAllElements(treeNodeValue, treeNodeValue));
+        System.out.println(Arrays.toString(solution.bestCoordinate(matrix, intValue)));
         System.out.println(solution.countMatches(matrixList, stringValue, stringValue));
         System.out.println(Arrays.toString(solution.missingRolls(ints, intValue, intValue)));
         System.out.println(solution.nextGreatestLetter(stringValue.toCharArray(), charValue));
