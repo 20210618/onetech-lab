@@ -24,11 +24,13 @@ import java.util.stream.Collectors;
  * @since 2022/3/12
  */
 class Solution implements ISolution {
+    @Override
     public boolean isMatch(String s, String p) {
         // todo
         return false;
     }
 
+    @Override
     public List<List<Integer>> threeSum(int[] nums) {
         int length = nums.length;
         Arrays.sort(nums);
@@ -57,6 +59,7 @@ class Solution implements ISolution {
         return ans;
     }
 
+    @Override
     public int threeSumClosest(int[] nums, int target) {
         int length = nums.length;
         int sum = 0;
@@ -83,6 +86,7 @@ class Solution implements ISolution {
         return sum;
     }
 
+    @Override
     public List<List<Integer>> fourSum(int[] nums, int target) {
         List<List<Integer>> ans = new ArrayList<>();
         Arrays.sort(nums);
@@ -132,6 +136,12 @@ class Solution implements ISolution {
         return ans;
     }
 
+    @Override
+    public int longestValidParentheses(String s) {
+        //TODO
+        return 0;
+    }
+
     public int jump(int[] nums) {
         int length = nums.length - 1;
         int end = 0;
@@ -147,6 +157,7 @@ class Solution implements ISolution {
         return cnt;
     }
 
+    @Override
     public boolean canJump(int[] nums) {
         int length = nums.length;
         int maxJump = 0;
@@ -164,6 +175,7 @@ class Solution implements ISolution {
         return false;
     }
 
+    @Override
     public String addBinary(String a, String b) {
         int len1 = a.length();
         int len2 = b.length();
@@ -182,6 +194,7 @@ class Solution implements ISolution {
         return ans.reverse().toString();
     }
 
+    @Override
     public List<Integer> inorderTraversal(TreeNode root) {
         List<Integer> ans = new ArrayList<>();
         while (root != null) {
@@ -206,6 +219,7 @@ class Solution implements ISolution {
         return ans;
     }
 
+    @Override
     public boolean isSymmetric(TreeNode root) {
         LinkedList<TreeNode> aid = new LinkedList<>();
         TreeNode x = root, y = root;
@@ -229,6 +243,7 @@ class Solution implements ISolution {
         return true;
     }
 
+    @Override
     public List<List<Integer>> levelOrder(TreeNode root) {
         List<List<Integer>> ans = new ArrayList<>();
         Queue<TreeNode> aid = new LinkedList<>();
@@ -255,10 +270,12 @@ class Solution implements ISolution {
         return ans;
     }
 
+    @Override
     public TreeNode sortedArrayToBst(int[] nums) {
         return CommonUtils.arrayToBstDfs(nums, 0, nums.length - 1);
     }
 
+    @Override
     public int minDepth(TreeNode root) {
         if (root == null) {
             return 0;
@@ -276,6 +293,7 @@ class Solution implements ISolution {
         return minValue + 1;
     }
 
+    @Override
     public boolean hasPathSum(TreeNode root, int targetSum) {
         if (root == null) {
             return false;
@@ -287,6 +305,7 @@ class Solution implements ISolution {
         return hasPathSum(root.left, sum) || hasPathSum(root.right, sum);
     }
 
+    @Override
     public int candy(int[] ratings) {
         int sum = 1;
         int current = 1;
@@ -311,6 +330,7 @@ class Solution implements ISolution {
         return sum;
     }
 
+    @Override
     public int singleNumber(int[] nums) {
         int ans = 0;
         for (int i = 0; i < 32; i++) {
@@ -325,6 +345,7 @@ class Solution implements ISolution {
         return ans;
     }
 
+    @Override
     public List<Integer> preorderTraversal(TreeNode root) {
         List<Integer> ans = new ArrayList<>();
         while (root != null) {
@@ -349,6 +370,7 @@ class Solution implements ISolution {
         return ans;
     }
 
+    @Override
     public List<Integer> postorderTraversal(TreeNode root) {
         List<Integer> ans = new ArrayList<>();
         if (root == null) {
@@ -374,6 +396,7 @@ class Solution implements ISolution {
         return ans;
     }
 
+    @Override
     public int majorityElement(int[] nums) {
         int cnt = 0;
         int result = 0;
@@ -386,6 +409,7 @@ class Solution implements ISolution {
         return result;
     }
 
+    @Override
     public int trailingZeroes(int n) {
         int sum = 0;
         for (int i = 5; i <= n; i += 5) {
@@ -396,6 +420,7 @@ class Solution implements ISolution {
         return sum;
     }
 
+    @Override
     public List<String> findRepeatedDnaSequences(String s) {
         int left = 0;
         final int right = 10;
@@ -413,6 +438,7 @@ class Solution implements ISolution {
         return ans;
     }
 
+    @Override
     public int hammingWeight(int n) {
         int sum = 0;
         while (n != 0) {
@@ -422,6 +448,7 @@ class Solution implements ISolution {
         return sum;
     }
 
+    @Override
     public int rangeBitwiseAnd(int left, int right) {
         int shift = 0;
         while (left != right) {
@@ -432,6 +459,7 @@ class Solution implements ISolution {
         return left << shift;
     }
 
+    @Override
     public int countPrimes(int n) {
         int sum = 0;
         int[] isPrime = new int[n];
@@ -450,6 +478,7 @@ class Solution implements ISolution {
         return sum;
     }
 
+    @Override
     public TreeNode invertTree(TreeNode root) {
         if (root == null) {
             return null;
@@ -462,10 +491,12 @@ class Solution implements ISolution {
         return root;
     }
 
+    @Override
     public boolean isPowerOfTwo(int n) {
         return n > 0 && (1 << 30) % n == 0;
     }
 
+    @Override
     public int missingNumber(int[] nums) {
         int ans = 0;
         int length = nums.length;
@@ -475,6 +506,7 @@ class Solution implements ISolution {
         return ans ^ length;
     }
 
+    @Override
     public boolean wordPattern(String pattern, String s) {
         Map<Character, String> match = new HashMap<>();
         Map<String, Character> reverse = new HashMap<>();
@@ -510,6 +542,7 @@ class Solution implements ISolution {
         return index >= length;
     }
 
+    @Override
     public boolean canConstruct(String ransomNote, String magazine) {
         int[] alpha = new int[26];
         for (char ch : magazine.toCharArray()) {
@@ -523,6 +556,7 @@ class Solution implements ISolution {
         return true;
     }
 
+    @Override
     public char findTheDifference(String s, String t) {
         int ans = 0;
         for (char key : s.toCharArray()) {
@@ -534,6 +568,7 @@ class Solution implements ISolution {
         return (char) ans;
     }
 
+    @Override
     public boolean isSubsequence(String s, String t) {
         int index = 0;
         for (char key : t.toCharArray()) {
@@ -547,6 +582,7 @@ class Solution implements ISolution {
         return index == s.length();
     }
 
+    @Override
     public List<String> readBinaryWatch(int turnedOn) {
         List<String> ans = new ArrayList<>();
         for (int i = 0; i < 1024; i++) {
@@ -559,6 +595,7 @@ class Solution implements ISolution {
         return ans;
     }
 
+    @Override
     public int sumOfLeftLeaves(TreeNode root) {
         if (root == null) {
             return 0;
@@ -573,6 +610,7 @@ class Solution implements ISolution {
         return sum;
     }
 
+    @Override
     public int longestPalindrome(String s) {
         int sum = 0;
         final int size = 128;
@@ -589,6 +627,7 @@ class Solution implements ISolution {
         return sum;
     }
 
+    @Override
     public List<String> fizzBuzz(int n) {
         List<String> ans = new ArrayList<>();
         for (int i = 0; i < n; i++) {
@@ -605,6 +644,7 @@ class Solution implements ISolution {
         return ans;
     }
 
+    @Override
     public List<List<Integer>> levelOrder(Node root) {
         List<List<Integer>> ans = new ArrayList<>();
         if (root == null) {
@@ -625,11 +665,13 @@ class Solution implements ISolution {
         return ans;
     }
 
+    @Override
     public int minMutation(String start, String end, String[] bank) {
         // TODO
         return 0;
     }
 
+    @Override
     public int countSegments(String s) {
         int ans = 0;
         int length = s.length();
@@ -641,6 +683,7 @@ class Solution implements ISolution {
         return ans;
     }
 
+    @Override
     public List<Integer> findDuplicates(int[] nums) {
         int length = nums.length;
         for (int i = 0; i < length; ++i) {
@@ -660,11 +703,13 @@ class Solution implements ISolution {
         return ans;
     }
 
+    @Override
     public TreeNode deleteNode(TreeNode root, int key) {
         // TODO
         return null;
     }
 
+    @Override
     public int findContentChildren(int[] g, int[] s) {
         int amount = 0;
         int sizeG = g.length;
@@ -680,6 +725,7 @@ class Solution implements ISolution {
         return amount;
     }
 
+    @Override
     public boolean repeatedSubstringPattern(String s) {
         int length = s.length();
         for (int i = 1; i < length; i++) {
@@ -691,6 +737,7 @@ class Solution implements ISolution {
         return (s + s).indexOf(s, 1) != s.length();
     }
 
+    @Override
     public int minMoves2(int[] nums) {
         Arrays.sort(nums);
         int value = nums[nums.length / 2];
@@ -701,6 +748,7 @@ class Solution implements ISolution {
         return cnt;
     }
 
+    @Override
     public int islandPerimeter(int[][] grid) {
         int sum = 0;
         int row = grid.length;
@@ -715,6 +763,7 @@ class Solution implements ISolution {
         return sum;
     }
 
+    @Override
     public int findSubstringInWraproundString(String p) {
         int cnt = 0;
         int[] dp = new int[26];
@@ -731,6 +780,7 @@ class Solution implements ISolution {
         return Arrays.stream(dp).sum();
     }
 
+    @Override
     public String validIPAddress(String queryIp) {
         if (queryIp.indexOf(':') != -1) {
             String[] ipv6 = queryIp.split(":");
@@ -769,11 +819,13 @@ class Solution implements ISolution {
         return "IPv6";
     }
 
+    @Override
     public boolean makesquare(int[] matchsticks) {
         // TODO
         return false;
     }
 
+    @Override
     public int magicalString(int n) {
         if (n < 4) {
             return 1;
@@ -801,6 +853,7 @@ class Solution implements ISolution {
         return ans;
     }
 
+    @Override
     public String licenseKeyFormatting(String s, int k) {
         StringBuilder ans = new StringBuilder();
         int index = s.length() - 1;
@@ -822,6 +875,7 @@ class Solution implements ISolution {
         return ans.reverse().toString();
     }
 
+    @Override
     public int findPairs(int[] nums, int k) {
         Map<Integer, Integer> map = new HashMap<>();
         for (int val : nums) {
@@ -848,6 +902,7 @@ class Solution implements ISolution {
         return ans;
     }
 
+    @Override
     public boolean canPlaceFlowers(int[] flowerbed, int n) {
         int length = flowerbed.length;
         for (int i = 0; i < length; i++) {
@@ -861,6 +916,7 @@ class Solution implements ISolution {
         return n <= 0;
     }
 
+    @Override
     public List<Integer> findClosestElements(int[] arr, int k, int x) {
         // TODO
         List<Integer> ans = Arrays.stream(arr).boxed().sorted(((o1, o2) -> o1.intValue() == o2.intValue() ? 0 : Math.abs(o1 - x) - Math.abs(o2 - x))).collect(Collectors.toList());
@@ -869,6 +925,7 @@ class Solution implements ISolution {
         return ans;
     }
 
+    @Override
     public int[][] imageSmoother(int[][] img) {
         int m = img.length, n = img[0].length;
         int[][] ret = new int[m][n];
@@ -889,6 +946,7 @@ class Solution implements ISolution {
         return ret;
     }
 
+    @Override
     public boolean validPalindrome(String s) {
         int cnt = 0;
         int start = 0;
@@ -904,6 +962,7 @@ class Solution implements ISolution {
         return true;
     }
 
+    @Override
     public int calPoints(String[] ops) {
         int sum = 0;
         List<Integer> scores = new ArrayList<>();
@@ -931,6 +990,7 @@ class Solution implements ISolution {
         return sum;
     }
 
+    @Override
     public boolean hasAlternatingBits(int n) {
         long sum = n % 2 == 0 ? 0 : 1;
         while (sum < n) {
@@ -940,6 +1000,7 @@ class Solution implements ISolution {
         return sum == n;
     }
 
+    @Override
     public List<Integer> fallingSquares(int[][] positions) {
         int length = positions.length;
         List<Integer> heights = new ArrayList<>();
@@ -962,11 +1023,13 @@ class Solution implements ISolution {
         return heights;
     }
 
+    @Override
     public int smallestDistancePair(int[] nums, int k) {
         // TODO
         return -1;
     }
 
+    @Override
     public List<Integer> selfDividingNumbers(int left, int right) {
         List<Integer> answer = new ArrayList<>();
         for (int i = left; i < 1 + right; i++) {
@@ -1001,6 +1064,7 @@ class Solution implements ISolution {
         return letters[0];
     }
 
+    @Override
     public char nextGreatestLetter(char[] letters, char target) {
         int length = letters.length;
         if (target >= letters[length - 1]) {
@@ -1019,6 +1083,7 @@ class Solution implements ISolution {
         return letters[low];
     }
 
+    @Override
     public int countPrimeSetBits(int left, int right) {
         int sum = 0;
         int primeNumber = 0b10100010100010101100;
@@ -1030,10 +1095,12 @@ class Solution implements ISolution {
         return sum;
     }
 
+    @Override
     public boolean rotateString(String s, String goal) {
         return s.length() == goal.length() && (s + s).contains(goal);
     }
 
+    @Override
     public int uniqueMorseRepresentations(String[] words) {
         String[] MORSE = {".-", "-...", "-.-.", "-..", ".", "..-.", "--.", "....", "..",
                 ".---", "-.-", ".-..", "--", "-.", "---", ".--.", "--.-", ".-.", "...",
@@ -1049,6 +1116,7 @@ class Solution implements ISolution {
         return transformations.size();
     }
 
+    @Override
     public double largestTriangleArea(int[][] points) {
         int ans = 0;
         int length = points.length;
@@ -1068,6 +1136,7 @@ class Solution implements ISolution {
         return ans * 0.5;
     }
 
+    @Override
     public int minEatingSpeed(int[] piles, int h) {
         int left = 1;
         int right = 0;
@@ -1090,6 +1159,7 @@ class Solution implements ISolution {
         return ans;
     }
 
+    @Override
     public List<String> findAndReplacePattern(String[] words, String pattern) {
         List<String> list = new ArrayList<>();
         for (String word : words) {
@@ -1115,6 +1185,7 @@ class Solution implements ISolution {
         return list;
     }
 
+    @Override
     public int numUniqueEmails(String[] emails) {
         Set<String> set = new HashSet<>();
         for (String email : emails) {
@@ -1126,6 +1197,7 @@ class Solution implements ISolution {
         return set.size();
     }
 
+    @Override
     public boolean isAlienSorted(String[] words, String order) {
         Map<Character, Integer> map = new HashMap<>(26);
         int index = 0;
@@ -1154,6 +1226,7 @@ class Solution implements ISolution {
         return true;
     }
 
+    @Override
     public int repeatedNTimes(int[] nums) {
         Set<Integer> set = new HashSet<>();
         for (int num : nums) {
@@ -1165,6 +1238,7 @@ class Solution implements ISolution {
         return -1;
     }
 
+    @Override
     public boolean isUnivalTree(TreeNode root) {
         Stack<TreeNode> stack = new Stack<>();
         int value = root.val;
@@ -1184,6 +1258,7 @@ class Solution implements ISolution {
         return true;
     }
 
+    @Override
     public String removeOuterParentheses(String s) {
         StringBuilder ans = new StringBuilder();
         Stack<Character> stack = new Stack<>();
@@ -1203,12 +1278,14 @@ class Solution implements ISolution {
         return ans.toString();
     }
 
+    @Override
     public boolean isBoomerang(int[][] points) {
         int[] x = {points[0][0] - points[1][0], points[0][1] - points[1][1]};
         int[] y = {points[0][0] - points[2][0], points[0][1] - points[2][1]};
         return x[0] * y[1] - x[1] * y[0] != 0;
     }
 
+    @Override
     public int heightChecker(int[] heights) {
         int length = Arrays.stream(heights).max().isPresent() ? Arrays.stream(heights).max().getAsInt() : 0;
         int[] bucket = new int[length];
@@ -1227,6 +1304,7 @@ class Solution implements ISolution {
         return cnt;
     }
 
+    @Override
     public List<Integer> getAllElements(TreeNode root1, TreeNode root2) {
         List<Integer> ans = new ArrayList<>();
         Queue<TreeNode> queue = new ArrayDeque<>();
@@ -1250,6 +1328,7 @@ class Solution implements ISolution {
         return ans;
     }
 
+    @Override
     public int[] bestCoordinate(int[][] towers, int radius) {
         int left = 0;
         int right = 0;
@@ -1289,6 +1368,7 @@ class Solution implements ISolution {
         return ans;
     }
 
+    @Override
     public boolean arrayStringsAreEqual(String[] word1, String[] word2) {
         StringBuilder one = new StringBuilder();
         for (String word : word1) {
@@ -1301,6 +1381,18 @@ class Solution implements ISolution {
         return one.toString().equals(two.toString());
     }
 
+    @Override
+    public int maxRepeating(String sequence, String word) {
+        int k = sequence.length() / word.length();
+        while (k > 0) {
+            if (sequence.contains(word.repeat(k--))) {
+                return k;
+            }
+        }
+        return 0;
+    }
+
+    @Override
     public int maximumWealth(int[][] accounts) {
         int max = 0;
         for (int[] wealth : accounts) {
@@ -1315,6 +1407,7 @@ class Solution implements ISolution {
         return max;
     }
 
+    @Override
     public int countMatches(List<List<String>> items, String ruleKey, String ruleValue) {
         int column = ruleKey.equals("type") ? 0 : ruleKey.equals("name") ? 2 : 1;
         int ans = 0;
@@ -1324,6 +1417,7 @@ class Solution implements ISolution {
         return ans;
     }
 
+    @Override
     public int findTheWinner(int n, int k) {
         List<Integer> list = new ArrayList<>();
         for (int i = 0; i < n; i++) {
@@ -1339,6 +1433,7 @@ class Solution implements ISolution {
         return list.get(0) + 1;
     }
 
+    @Override
     public int maxConsecutiveAnswers(String answerKey, int k) {
         int ans = 0;
         int length = answerKey.length();
@@ -1359,6 +1454,7 @@ class Solution implements ISolution {
         return ans;
     }
 
+    @Override
     public int minimumMoves(String s) {
         final char x = 'X';
         int length = s.length();
@@ -1373,6 +1469,7 @@ class Solution implements ISolution {
         return cnt;
     }
 
+    @Override
     public int[] missingRolls(int[] rolls, int mean, int n) {
         int sum = 0;
         int minis, average, num;
@@ -1396,6 +1493,7 @@ class Solution implements ISolution {
         return ans;
     }
 
+    @Override
     public int minimumSum(int num) {
         int[] array = new int[4];
         int index = 0;
@@ -1406,6 +1504,7 @@ class Solution implements ISolution {
         return (array[0] + array[1]) * 10 + array[2] + array[3];
     }
 
+    @Override
     public int[] pivotArray(int[] nums, int pivot) {
         int length = nums.length;
         int[] ans = new int[length];
@@ -1431,6 +1530,7 @@ class Solution implements ISolution {
         return ans;
     }
 
+    @Override
     public boolean divideArray(int[] nums) {
         int length = nums.length;
         Arrays.sort(nums);
@@ -1442,6 +1542,7 @@ class Solution implements ISolution {
         return true;
     }
 
+    @Override
     public int countHillValley(int[] nums) {
         int cnt = 0;
         int length = nums.length;

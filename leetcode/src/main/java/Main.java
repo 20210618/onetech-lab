@@ -1,4 +1,3 @@
-import utils.CommonUtils;
 import utils.Node;
 import utils.TreeNode;
 
@@ -20,9 +19,6 @@ public class Main {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
         String str;
         while ((str = br.readLine()) != null) {
-            int[] array = CommonUtils.stringToIntegerArray(str);
-            int k = Integer.parseInt(br.readLine());
-            new Solution().findPairs(array, k);
         }
     }
 
@@ -101,6 +97,7 @@ public class Main {
         System.out.println(solution.wordPattern(stringValue, stringValue));
         System.out.println(solution.countPrimeSetBits(intValue, intValue));
         System.out.println(solution.findRepeatedDnaSequences(stringValue));
+        System.out.println(solution.maxRepeating(stringValue, stringValue));
         System.out.println(solution.arrayStringsAreEqual(strings, strings));
         System.out.println(solution.canConstruct(stringValue, stringValue));
         System.out.println(solution.rotateString(stringValue, stringValue));

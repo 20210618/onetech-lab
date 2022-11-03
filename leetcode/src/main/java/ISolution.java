@@ -48,6 +48,14 @@ interface ISolution {
     List<List<Integer>> fourSum(int[] nums, int target);
 
     /**
+     * 32. 最长有效括号
+     *
+     * @param s 给你一个只包含 '(' 和 ')' 的字符串s
+     * @return 返回最长有效（格式正确且连续）括号子串的长度
+     */
+    int longestValidParentheses(String s);
+
+    /**
      * 45. 跳跃游戏 II
      *
      * @param nums An integer array nums
@@ -670,7 +678,7 @@ interface ISolution {
      *
      * @param towers 数组  towers  中包含一些网络信号塔
      * @param radius 整数 radius 表示一个塔 能到达 的 最远距离
-     * @return
+     * @return 返回数组 [x, y], 表示信号强度最大的整数坐标点 (x, y). 如果有多个坐标网络信号一样大，请你返回字典序最小的非负坐标
      */
     int[] bestCoordinate(int[][] towers, int radius);
 
@@ -682,6 +690,15 @@ interface ISolution {
      * @return 返回两个数组表示的字符串是否相同
      */
     boolean arrayStringsAreEqual(String[] word1, String[] word2);
+
+    /**
+     * 1668. 最大重复子字符串
+     *
+     * @param sequence 给你一个字符串 sequence
+     * @param word     如果字符串 word 连续重复 k 次形成的字符串是 sequence 的一个子字符串,那么单词 word 的 重复值为 k
+     * @return 返回最大重复值 k
+     */
+    int maxRepeating(String sequence, String word);
 
     /**
      * 1672. 最富有客户的资产总量
