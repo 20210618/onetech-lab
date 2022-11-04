@@ -556,6 +556,14 @@ interface ISolution {
     char nextGreatestLetter(char[] letters, char target);
 
     /**
+     * 754. 到达终点数字
+     *
+     * @param target 在一根无限长的数轴上, 你站在 0 的位置, 终点在target的位置
+     * @return 返回到达目标所需的最小移动次数
+     */
+    int reachNumber(int target);
+
+    /**
      * 762. 二进制表示中质数个计算置位
      *
      * @param left  One integer

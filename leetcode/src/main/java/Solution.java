@@ -1084,6 +1084,17 @@ class Solution implements ISolution {
     }
 
     @Override
+    public int reachNumber(int target) {
+        int k = 0;
+        target = Math.abs(target);
+        while (target > 0) {
+            k++;
+            target -= k;
+        }
+        return k % 2 == 0 ? k : k + 1 + k % 2;
+    }
+
+    @Override
     public int countPrimeSetBits(int left, int right) {
         int sum = 0;
         int primeNumber = 0b10100010100010101100;
