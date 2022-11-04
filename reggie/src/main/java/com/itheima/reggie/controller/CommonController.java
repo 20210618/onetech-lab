@@ -56,7 +56,11 @@ public class CommonController {
     public void download(HttpServletResponse response, String name) {
         try {
             name = baseUrl + name.substring(name.lastIndexOf(':') + 1);
-            FileInputStream fileInputStream = new FileInputStream(name);
+            File file = new File(name);
+            if (!file.exists()) {
+                return;
+            }
+            FileInputStream fileInputStream = new FileInputStream(file);
             ServletOutputStream outputStream = response.getOutputStream();
             response.setContentType("image/jpeg");
             int len;
