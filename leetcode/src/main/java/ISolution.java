@@ -673,6 +673,14 @@ interface ISolution {
     int heightChecker(int[] heights);
 
     /**
+     * 1106. 解析布尔表达式
+     *
+     * @param expression 给你一个以字符串形式表述的布尔表达式（boolean） expression
+     * @return 返回该式的运算结果
+     */
+    boolean parseBoolExpr(String expression);
+
+    /**
      * 1305. 两棵二叉搜索树中的所有元素
      *
      * @param root1 The binary sorted tree

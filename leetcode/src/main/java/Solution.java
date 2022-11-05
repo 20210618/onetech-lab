@@ -1085,13 +1085,14 @@ class Solution implements ISolution {
 
     @Override
     public int reachNumber(int target) {
-        int k = 0;
+        int numMoves = 0;
         target = Math.abs(target);
-        while (target > 0) {
-            k++;
-            target -= k;
+        do {
+            numMoves++;
         }
-        return k % 2 == 0 ? k : k + 1 + k % 2;
+        while ((numMoves + 1) * numMoves / 2 < target);
+        target -= (numMoves + 1) * numMoves / 2;
+        return target % 2 == 0 ? numMoves : numMoves + 1 + numMoves % 2;
     }
 
     @Override
@@ -1313,6 +1314,34 @@ class Solution implements ISolution {
             }
         }
         return cnt;
+    }
+
+    @Override
+    public boolean parseBoolExpr(String expression) {
+        Stack<Character> cal = new Stack<>();
+        for (char val : expression.toCharArray()) {
+            if (val == ')') {
+                char peek = cal.pop();
+                StringBuilder tmpExp = new StringBuilder();
+                while (peek != '(') {
+                    tmpExp.append(peek);
+                    peek = cal.pop();
+                }
+                tmpExp.append(cal.pop()).reverse();
+                boolean result = false;
+                switch (tmpExp.charAt(0)) {
+                    case '!' -> result = tmpExp.charAt(1) == 'f';
+                    case '&' -> result = !tmpExp.toString().contains("f");
+                    case '|' -> result = tmpExp.toString().contains("t");
+                    default -> {
+                    }
+                }
+                cal.push(result ? 't' : 'f');
+            } else {
+                cal.push(val);
+            }
+        }
+        return cal.peek() == 't';
     }
 
     @Override
