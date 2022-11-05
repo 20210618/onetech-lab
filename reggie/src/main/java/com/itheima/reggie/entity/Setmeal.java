@@ -16,7 +16,7 @@ import java.time.LocalDateTime;
  * @since 2022/10/30
  */
 @Data
-public class SetMeal implements Serializable {
+public class Setmeal implements Serializable {
     @Serial
     private static final long serialVersionUID = -3876856240709827288L;
 

@@ -1,19 +1,21 @@
-package com.itheima.reggie.service.impl;
+package com.itheima.reggie.dish.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.itheima.reggie.common.CustomException;
 import com.itheima.reggie.dto.DishDto;
 import com.itheima.reggie.entity.Dish;
 import com.itheima.reggie.entity.DishFlavor;
 import com.itheima.reggie.mapper.DishMapper;
-import com.itheima.reggie.service.DishFlavorService;
-import com.itheima.reggie.service.DishService;
+import com.itheima.reggie.dish.service.DishFlavorService;
+import com.itheima.reggie.dish.service.DishService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -44,6 +46,33 @@ public class DishServiceImpl extends ServiceImpl<DishMapper, Dish>
         List<DishFlavor> dishFlavor = dishDto.getFlavors();
         dishFlavor = dishFlavor.stream().peek((item) -> item.setDishId(dishId)).collect(Collectors.toList());
         dishFlavorService.saveBatch(dishFlavor);
+    }
+
+    /**
+     * 删除前确认是否停售, 并且删除为软删除(设置isDeleted=1)
+     *
+     * @param ids 需要删除的套餐(组)的id(s)
+     */
+    @Override
+    @Transactional
+    public void deleteWithCheck(String ids) {
+        List<Dish> dishList = new ArrayList<>();
+        List<Long> idList = new ArrayList<>();
+        for (String val : ids.split(",")) {
+            Dish dish = new Dish();
+            dishList.add(dish);
+            long id = Long.parseLong(val);
+            idList.add(id);
+            dish.setId(id);
+            dish.setIsDeleted(1);
+        }
+        LambdaQueryWrapper<Dish> lqw = new LambdaQueryWrapper<>();
+        lqw.in(Dish::getId, idList);
+        lqw.eq(Dish::getStatus, 1);
+        if (this.count(lqw) > 0) {
+            throw new CustomException("菜品正在售卖中，不能删除");
+        }
+        this.updateBatchById(dishList);
     }
 
     /**

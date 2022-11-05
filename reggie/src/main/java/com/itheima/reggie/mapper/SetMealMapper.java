@@ -1,6 +1,6 @@
 package com.itheima.reggie.mapper;
 
-import com.itheima.reggie.entity.SetMeal;
+import com.itheima.reggie.entity.Setmeal;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
 
@@ -12,7 +12,7 @@ import org.apache.ibatis.annotations.Mapper;
  * @since 2022-10-31 11:53:46
  */
 @Mapper
-public interface SetMealMapper extends BaseMapper<SetMeal> {
+public interface SetMealMapper extends BaseMapper<Setmeal> {
 
 }
 

@@ -1,4 +1,4 @@
-package com.itheima.reggie.service;
+package com.itheima.reggie.dish.service;
 
 import com.itheima.reggie.entity.DishFlavor;
 import com.baomidou.mybatisplus.extension.service.IService;

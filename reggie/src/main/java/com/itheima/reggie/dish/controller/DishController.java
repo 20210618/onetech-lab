@@ -1,4 +1,4 @@
-package com.itheima.reggie.controller;
+package com.itheima.reggie.dish.controller;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -8,8 +8,7 @@ import com.itheima.reggie.dto.DishDto;
 import com.itheima.reggie.entity.Category;
 import com.itheima.reggie.entity.Dish;
 import com.itheima.reggie.service.CategoryService;
-import com.itheima.reggie.service.DishFlavorService;
-import com.itheima.reggie.service.DishService;
+import com.itheima.reggie.dish.service.DishService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
@@ -42,13 +41,10 @@ public class DishController {
     @Autowired
     private CategoryService categoryService;
 
-    @Autowired
-    private DishFlavorService dishFlavorService;
-
     /**
      * 新增菜品
      *
-     * @param dishDto 请求体
+     * @param dishDto 数据传输对象
      * @return 操作结果
      */
     @PostMapping
@@ -59,23 +55,32 @@ public class DishController {
     }
 
     /**
-     * 删除---单个或批量删除接口
+     * 单个或批量删除套餐
      *
-     * @param ids 单个或多个id
+     * @param ids 需要删除的套餐(组)的id(s)
      * @return 操作结果
      */
     @DeleteMapping
     public Response<String> delete(String ids) {
         log.info("DishController delete, param ids = {}", ids);
-        List<Dish> list = new ArrayList<>();
-        for (String val : ids.split(",")) {
-            Dish dish = new Dish();
-            dish.setId(Long.parseLong(val));
-            dish.setIsDeleted(1);
-            list.add(dish);
-        }
-        dishService.updateBatchById(list);
+        this.dishService.deleteWithCheck(ids);
         return Response.success("删除菜品成功");
+    }
+
+    /**
+     * 根据id查询菜品信息, 主要用于编辑页面的数据回显
+     *
+     * @param id 需要查询的菜品id
+     * @return 成功则返回菜品信息，否则返回失败消息
+     */
+    @GetMapping("/{id}")
+    public Response<DishDto> queryDishById(@PathVariable Long id) {
+        log.info("DishController queryDishById, param id = {}", id);
+        DishDto result = dishService.getByIdWithFlavor(id);
+        if (result != null) {
+            return Response.success(result);
+        }
+        return Response.error("菜品不存在！！！");
     }
 
     /**
@@ -92,10 +97,10 @@ public class DishController {
     }
 
     /**
-     * 起售停售---批量起售停售接口
+     * 单个或批量设置菜品启售停售
      *
-     * @param ids    单个或多个id
-     * @param status 状态
+     * @param status 启售:1 停售:0
+     * @param ids    需要设置的菜品(组)的id(s)
      * @return 操作结果
      */
     @PostMapping("/status/{status}")
@@ -151,18 +156,17 @@ public class DishController {
     }
 
     /**
-     * 根据id查询菜品信息, 主要用于编辑页面的数据回显
+     * 用于添加套餐时获取dish list
      *
-     * @param id 需要查询的菜品id
-     * @return 成功则返回菜品信息，否则返回失败消息
+     * @param dish dishId
+     * @return dishList
      */
-    @GetMapping("/{id}")
-    public Response<DishDto> queryDishById(@PathVariable Long id) {
-        log.info("DishController queryDishById, param id = {}", id);
-        DishDto result = dishService.getByIdWithFlavor(id);
-        if (result != null) {
-            return Response.success(result);
-        }
-        return Response.error("菜品不存在！！！");
+    @GetMapping("/list")
+    public Response<List<Dish>> queryDishList(Dish dish) {
+        LambdaQueryWrapper<Dish> lqw = new LambdaQueryWrapper<>();
+        Long categoryId = dish.getCategoryId();
+        lqw.eq(categoryId != null, Dish::getCategoryId, categoryId);
+        lqw.orderByDesc(Dish::getSort).orderByDesc(Dish::getUpdateTime);
+        return Response.success(dishService.list(lqw));
     }
 }

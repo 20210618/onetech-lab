@@ -1,4 +1,4 @@
-package com.itheima.reggie.service;
+package com.itheima.reggie.dish.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.itheima.reggie.dto.DishDto;
@@ -13,6 +13,8 @@ import com.itheima.reggie.entity.Dish;
  */
 public interface DishService extends IService<Dish> {
     void saveWithFlavor(DishDto dishDto);
+
+    void deleteWithCheck(String ids);
 
     void updateWithFlavor(DishDto dishDto);
 

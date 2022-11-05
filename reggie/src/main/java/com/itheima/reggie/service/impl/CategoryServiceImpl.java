@@ -5,11 +5,11 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.itheima.reggie.common.CustomException;
 import com.itheima.reggie.entity.Category;
 import com.itheima.reggie.entity.Dish;
-import com.itheima.reggie.entity.SetMeal;
+import com.itheima.reggie.entity.Setmeal;
 import com.itheima.reggie.mapper.CategoryMapper;
 import com.itheima.reggie.service.CategoryService;
-import com.itheima.reggie.service.DishService;
-import com.itheima.reggie.service.SetMealService;
+import com.itheima.reggie.dish.service.DishService;
+import com.itheima.reggie.setmeal.service.SetMealService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -46,9 +46,9 @@ public class CategoryServiceImpl extends ServiceImpl<CategoryMapper, Category>
             throw new CustomException("当前分类下关联了菜品，不能删除");
         }
         //查询当前分类是否关联了套餐，如果已经关联，抛出一个业务异常
-        LambdaQueryWrapper<SetMeal> lqwSetMeal = new LambdaQueryWrapper<>();
+        LambdaQueryWrapper<Setmeal> lqwSetMeal = new LambdaQueryWrapper<>();
         //添加查询条件，根据分类id进行查询
-        lqwSetMeal.eq(SetMeal::getCategoryId, id);
+        lqwSetMeal.eq(Setmeal::getCategoryId, id);
         if (setMealService.count(lqwSetMeal) > 0) {
             //已经关联套餐，抛出一个业务异常
             throw new CustomException("当前分类下关联了套餐，不能删除");

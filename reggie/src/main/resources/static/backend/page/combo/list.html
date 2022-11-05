@@ -125,7 +125,7 @@
       <el-pagination
         :current-page.sync="page"
         :page-size="pageSize"
-        :page-sizes="[10, 20, 30, 40]"
+        :page-sizes="[5, 10, 15, 20]"
         :total="counts"
         @current-change="handleCurrentChange"
         @size-change="handleSizeChange"
@@ -150,7 +150,7 @@
              input: '',
              counts: 0,
              page: 1,
-             pageSize: 10,
+             pageSize: 5,
              tableData : [],
              dishState : '',
              checkList: []
@@ -165,7 +165,7 @@
         methods: {
           async init () {
             const params = {
-              page: this.page,
+              curPage: this.page,
               pageSize: this.pageSize,
               name: this.input ? this.input : undefined
             }

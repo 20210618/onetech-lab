@@ -4,7 +4,7 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.itheima.reggie.mapper.SetMealMapper">
 
-    <resultMap id="BaseResultMap" type="com.itheima.reggie.entity.SetMeal">
+    <resultMap id="BaseResultMap" type="com.itheima.reggie.entity.Setmeal">
             <id property="id" column="id" jdbcType="BIGINT"/>
             <result property="categoryId" column="category_id" jdbcType="BIGINT"/>
             <result property="name" column="name" jdbcType="VARCHAR"/>
