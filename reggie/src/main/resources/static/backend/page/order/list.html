@@ -97,7 +97,7 @@
       <el-pagination
         :current-page.sync="page"
         :page-size="pageSize"
-        :page-sizes="[10, 20, 30, 40]"
+        :page-sizes="[5, 10, 15, 20]"
         :total="counts"
         @current-change="handleCurrentChange"
         @size-change="handleSizeChange"
@@ -217,7 +217,8 @@
         },
         methods: {
           async init () {
-            getOrderDetailPage({ page: this.page, pageSize: this.pageSize, number: this.input || undefined, beginTime: this.beginTime || undefined, endTime: this.endTime || undefined }).then(res => {
+            getOrderDetailPage({ curPage: this.page, pageSize: this.pageSize, number: this.input || undefined,
+              beginTime: this.beginTime || undefined, endTime: this.endTime || undefined }).then(res => {
               if (String(res.code) === '1') {
                 this.tableData = res.data.records || []
                 this.counts = res.data.total
