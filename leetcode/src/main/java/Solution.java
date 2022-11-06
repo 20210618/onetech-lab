@@ -1448,6 +1448,27 @@ class Solution implements ISolution {
     }
 
     @Override
+    public String interpret(String command) {
+        int length = command.length();
+        StringBuilder ans = new StringBuilder();
+        for (int i = 0; i < length; i++) {
+            char val = command.charAt(i);
+            if (val == '(') {
+                if (command.charAt(i + 1) == ')') {
+                    ans.append('o');
+                    i++;
+                } else {
+                    ans.append("al");
+                    i += 3;
+                }
+            } else {
+                ans.append(val);
+            }
+        }
+        return ans.toString();
+    }
+
+    @Override
     public int countMatches(List<List<String>> items, String ruleKey, String ruleValue) {
         int column = ruleKey.equals("type") ? 0 : ruleKey.equals("name") ? 2 : 1;
         int ans = 0;

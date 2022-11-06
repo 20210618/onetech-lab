@@ -725,6 +725,14 @@ interface ISolution {
     int maximumWealth(int[][] accounts);
 
     /**
+     * 1678. 设计 Goal 解析器
+     *
+     * @param command 给你字符串 command
+     * @return 返回 Goal 解析器对 command 的解释结果
+     */
+    String interpret(String command);
+
+    /**
      * 1773. 统计匹配检索规则的物品数量
      *
      * @param items     items[i] = [type_i, color_i, name_i] ，描述第 i 件物品的类型、颜色以及名称。

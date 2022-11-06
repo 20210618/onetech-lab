@@ -56,6 +56,7 @@ public class Main {
         System.out.println(solution.levelOrder(nodeValue));
         System.out.println(solution.majorityElement(ints));
         System.out.println(solution.reachNumber(intValue));
+        System.out.println(solution.interpret(stringValue));
         System.out.println(solution.sortedArrayToBst(ints));
         System.out.println(solution.isPowerOfTwo(intValue));
         System.out.println(solution.fallingSquares(matrix));
