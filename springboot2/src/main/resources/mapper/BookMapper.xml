@@ -12,20 +12,29 @@
     </resultMap>
 
     <sql id="Base_Column_List">
-        id,type,name,
-        description
+        id,type,name,description
     </sql>
 
-    <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+    <select id="selectByPrimaryKey" parameterType="java.lang.Integer" resultMap="BaseResultMap">
         select
         <include refid="Base_Column_List" />
         from book
-        where  id = #{id,jdbcType=INTEGER} 
+        where  id = #{id,jdbcType=INTEGER}
+    </select>
+    <select id="count" parameterType="Integer" resultType="java.lang.Integer">
+        select count(id)
+        from book
+    </select>
+    <select id="selectByPage" parameterType="com.itheima.springboot2.controller.Page" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from book
+        limit #{offsetNumber}, #{limitNumber}
     </select>
 
     <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
         delete from book
-        where  id = #{id,jdbcType=INTEGER} 
+        where  id = #{id,jdbcType=INTEGER}
     </delete>
     <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.itheima.springboot2.entity.Book" useGeneratedKeys="true">
         insert into book
@@ -62,14 +71,14 @@
                     description = #{description,jdbcType=VARCHAR},
                 </if>
         </set>
-        where   id = #{id,jdbcType=INTEGER} 
+        where   id = #{id,jdbcType=INTEGER}
     </update>
     <update id="updateByPrimaryKey" parameterType="com.itheima.springboot2.entity.Book">
         update book
-        set 
+        set
             type =  #{type,jdbcType=VARCHAR},
             name =  #{name,jdbcType=VARCHAR},
             description =  #{description,jdbcType=VARCHAR}
-        where   id = #{id,jdbcType=INTEGER} 
+        where   id = #{id,jdbcType=INTEGER}
     </update>
 </mapper>

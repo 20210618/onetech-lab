@@ -1,17 +1,14 @@
 package com.itheima.springboot2.controller;
 
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import com.itheima.springboot2.entity.Book;
+import com.itheima.springboot2.entity.Response;
 
 /**
- * BookController
+ * com.itheima.springboot2.controller.BookController
  *
  * @author xinyuxinyuan
- * @since 2022/10/29
+ * @since 2022/11/5 22:13
  */
-@Slf4j
-@RestController
-@RequestMapping("/books")
-public class BookController {
+public interface BookController {
+    Response<Page<Book>> getBookPage(Integer currentPage, Integer pageSize);
 }

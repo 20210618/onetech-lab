@@ -10,18 +10,26 @@ import lombok.Data;
  */
 @Data
 public class Response<T> {
-    private boolean result;
+    private String result;
+
+    private String msg;
+
     private T data;
 
     public Response() {
     }
 
-    public Response(boolean result) {
-        this.result = result;
+    public static <T> Response<T> success(T data) {
+        Response<T> response = new Response<>();
+        response.result = "SUCCESS";
+        response.data = data;
+        return response;
     }
 
-    public Response(boolean result, T data) {
-        this.result = result;
-        this.data = data;
+    public static <T> Response<T> error(String msg) {
+        Response<T> response = new Response<>();
+        response.result = "ERROR";
+        response.msg = msg;
+        return response;
     }
 }
