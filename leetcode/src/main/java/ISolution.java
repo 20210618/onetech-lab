@@ -598,6 +598,22 @@ interface ISolution {
     double largestTriangleArea(int[][] points);
 
     /**
+     * 816. 模糊坐标
+     *
+     * @param s 一个字符串S
+     * @return 返回所有可能的原始字符串到一个列表中
+     */
+    List<String> ambiguousCoordinates(String s);
+
+    /**
+     * 856. 括号的分数
+     *
+     * @param s 给定一个平衡括号字符串 S
+     * @return 返回该字符串的分数
+     */
+    int scoreOfParentheses(String s);
+
+    /**
      * 875. 爱吃香蕉的珂珂
      *
      * @param piles piles

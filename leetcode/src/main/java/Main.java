@@ -88,6 +88,7 @@ public class Main {
         System.out.println(solution.threeSumClosest(ints, intValue));
         System.out.println(solution.findContentChildren(ints, ints));
         System.out.println(solution.preorderTraversal(treeNodeValue));
+        System.out.println(solution.ambiguousCoordinates(stringValue));
         System.out.println(solution.postorderTraversal(treeNodeValue));
         System.out.println(solution.findTheWinner(intValue, intValue));
         System.out.println(solution.removeOuterParentheses(stringValue));

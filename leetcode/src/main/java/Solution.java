@@ -1149,6 +1149,49 @@ class Solution implements ISolution {
     }
 
     @Override
+    public List<String> ambiguousCoordinates(String s) {
+        int length = s.length() - 2;
+        s = s.substring(1, length + 1);
+        List<String> ans = new ArrayList<>();
+        for (int i = 1; i < length; i++) {
+            List<String> ls = getString(s.substring(0, i));
+            if (ls.isEmpty()) {
+                continue;
+            }
+            List<String> rs = getString(s.substring(i));
+            if (rs.isEmpty()) {
+                continue;
+            }
+            for (String l : ls) {
+                for (String r : rs) {
+                    ans.add("(" + l + ", " + r + ")");
+                }
+            }
+        }
+        return ans;
+    }
+
+    private List<String> getString(String s) {
+        List<String> list = new ArrayList<>();
+        if (s.charAt(0) != '0' || "0".equals(s)) {
+            list.add(s);
+        }
+        int length = s.length();
+        for (int i = 1; i < length; i++) {
+            if ((i != 1 && s.charAt(0) == 0) || s.charAt(length - 1) == '0') {
+                continue;
+            }
+            list.add(s.substring(0, i) + "." + s.substring(i));
+        }
+        return list;
+    }
+
+    @Override
+    public int scoreOfParentheses(String s) {
+        return 0;
+    }
+
+    @Override
     public int minEatingSpeed(int[] piles, int h) {
         int left = 1;
         int right = 0;

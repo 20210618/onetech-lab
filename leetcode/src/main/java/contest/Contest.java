@@ -1,3 +1,5 @@
+package contest;
+
 /**
  * PACKAGE_NAME.IContest
  *

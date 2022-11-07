@@ -1,8 +1,10 @@
+package contest;
+
 import java.util.HashSet;
 import java.util.Set;
 
 /**
- * PACKAGE_NAME.Contest
+ * PACKAGE_NAME.contest.Contest
  *
  * @author xinyuxinyuan
  * @since 2022/11/6 11:25
