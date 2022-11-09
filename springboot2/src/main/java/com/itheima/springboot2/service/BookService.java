@@ -11,5 +11,13 @@ import com.itheima.springboot2.entity.Response;
  * @since 2022/10/30
  */
 public interface BookService {
+    boolean addBook(Book book);
+
+    boolean deleteBookByIsDelete(Integer id);
+
+    boolean updateBook(Book book);
+
     Response<Page<Book>> getRecordsPage(Integer curPage, Integer pageSize);
+
+    Book selectById(Integer id);
 }

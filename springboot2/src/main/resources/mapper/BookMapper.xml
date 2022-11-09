@@ -5,10 +5,10 @@
 <mapper namespace="com.itheima.springboot2.dao.BookDao">
 
     <resultMap id="BaseResultMap" type="com.itheima.springboot2.entity.Book">
-            <id property="bookId" column="id" jdbcType="INTEGER"/>
-            <result property="bookType" column="type" jdbcType="VARCHAR"/>
-            <result property="bookName" column="name" jdbcType="VARCHAR"/>
-            <result property="bookDescription" column="description" jdbcType="VARCHAR"/>
+        <id property="bookId" column="id" jdbcType="INTEGER"/>
+        <result property="bookType" column="type" jdbcType="VARCHAR"/>
+        <result property="bookName" column="name" jdbcType="VARCHAR"/>
+        <result property="bookDescription" column="description" jdbcType="VARCHAR"/>
     </resultMap>
 
     <sql id="Base_Column_List">
@@ -17,68 +17,84 @@
 
     <select id="selectByPrimaryKey" parameterType="java.lang.Integer" resultMap="BaseResultMap">
         select
-        <include refid="Base_Column_List" />
+        <include refid="Base_Column_List"/>
         from book
-        where  id = #{id,jdbcType=INTEGER}
+        where id = #{id,jdbcType=INTEGER} and is_deleted = 0
     </select>
+
+
     <select id="count" parameterType="Integer" resultType="java.lang.Integer">
         select count(id)
         from book
+        where is_deleted = 0
     </select>
+
+
     <select id="selectByPage" parameterType="com.itheima.springboot2.controller.Page" resultMap="BaseResultMap">
         select
         <include refid="Base_Column_List"/>
         from book
+        where is_deleted = 0
         limit #{offsetNumber}, #{limitNumber}
     </select>
 
-    <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
-        delete from book
-        where  id = #{id,jdbcType=INTEGER}
-    </delete>
-    <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.itheima.springboot2.entity.Book" useGeneratedKeys="true">
-        insert into book
-        ( id,type,name
-        ,description)
-        values (#{id,jdbcType=INTEGER},#{type,jdbcType=VARCHAR},#{name,jdbcType=VARCHAR}
-        ,#{description,jdbcType=VARCHAR})
+
+    <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.itheima.springboot2.entity.Book"
+            useGeneratedKeys="true">
+        insert into book(id, type, name, description, is_deleted) values
+        (#{id,jdbcType=INTEGER}, #{type,jdbcType=VARCHAR}, #{name,jdbcType=VARCHAR}, #{description,jdbcType=VARCHAR}, 0)
     </insert>
-    <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.itheima.springboot2.entity.Book" useGeneratedKeys="true">
+
+
+    <insert id="insertSelective" keyColumn="id" keyProperty="bookId"
+            parameterType="com.itheima.springboot2.entity.Book" useGeneratedKeys="true">
         insert into book
         <trim prefix="(" suffix=")" suffixOverrides=",">
-                <if test="id != null">id,</if>
-                <if test="type != null">type,</if>
-                <if test="name != null">name,</if>
-                <if test="description != null">description,</if>
+            <if test="bookId != null">id,</if>
+            <if test="bookType != null">type,</if>
+            <if test="bookName != null">name,</if>
+            <if test="bookDescription != null">description,</if>
+            <if test="true">is_deleted,</if>
         </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
-                <if test="id != null">#{id,jdbcType=INTEGER},</if>
-                <if test="type != null">#{type,jdbcType=VARCHAR},</if>
-                <if test="name != null">#{name,jdbcType=VARCHAR},</if>
-                <if test="description != null">#{description,jdbcType=VARCHAR},</if>
+            <if test="bookId != null">#{bookId,jdbcType=INTEGER},</if>
+            <if test="bookType != null">#{bookType,jdbcType=VARCHAR},</if>
+            <if test="bookName != null">#{bookName,jdbcType=VARCHAR},</if>
+            <if test="bookDescription != null">#{bookDescription,jdbcType=VARCHAR},</if>
+            <if test="true">0,</if>
         </trim>
     </insert>
+
+
+    <update id="updateIsDeleted" parameterType="Integer">
+        update book
+        set is_deleted = 1
+        where id = #{id,jdbcType=INTEGER}
+    </update>
+
+
     <update id="updateByPrimaryKeySelective" parameterType="com.itheima.springboot2.entity.Book">
         update book
         <set>
-                <if test="type != null">
-                    type = #{type,jdbcType=VARCHAR},
-                </if>
-                <if test="name != null">
-                    name = #{name,jdbcType=VARCHAR},
-                </if>
-                <if test="description != null">
-                    description = #{description,jdbcType=VARCHAR},
-                </if>
+            <if test="bookType != null">
+                type = #{bookType,jdbcType=VARCHAR},
+            </if>
+            <if test="bookName != null">
+                name = #{bookName,jdbcType=VARCHAR},
+            </if>
+            <if test="bookDescription != null">
+                description = #{bookDescription,jdbcType=VARCHAR},
+            </if>
         </set>
-        where   id = #{id,jdbcType=INTEGER}
+        where id = #{bookId,jdbcType=INTEGER}
     </update>
+
+
     <update id="updateByPrimaryKey" parameterType="com.itheima.springboot2.entity.Book">
         update book
-        set
-            type =  #{type,jdbcType=VARCHAR},
-            name =  #{name,jdbcType=VARCHAR},
-            description =  #{description,jdbcType=VARCHAR}
-        where   id = #{id,jdbcType=INTEGER}
+        set type        = #{type,jdbcType=VARCHAR},
+            name        = #{name,jdbcType=VARCHAR},
+            description = #{description,jdbcType=VARCHAR}
+        where id = #{id,jdbcType=INTEGER}
     </update>
 </mapper>

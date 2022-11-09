@@ -13,6 +13,12 @@ import java.util.List;
  */
 @Mapper
 public interface BookDao {
+    int insertSelective(Book book);
+
+    int updateIsDeleted(Integer id);
+
+    int updateByPrimaryKeySelective(Book book);
+
     Book selectByPrimaryKey(Integer id);
 
     int count();

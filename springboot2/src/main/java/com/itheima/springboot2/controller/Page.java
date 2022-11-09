@@ -20,9 +20,6 @@ public class Page<T> {
     private Integer limitNumber;
     private Integer offsetNumber;
 
-    public Page() {
-    }
-
     public Page(int curPage, int pageSize, int totalNumber) {
         this.totalPage = (int) Math.ceil((double) totalNumber / pageSize);
         curPage = Math.max(curPage, 1);
