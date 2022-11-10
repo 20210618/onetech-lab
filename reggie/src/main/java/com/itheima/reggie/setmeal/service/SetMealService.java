@@ -1,7 +1,7 @@
 package com.itheima.reggie.setmeal.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.itheima.reggie.dto.SetMealDto;
+import com.itheima.reggie.setmeal.dto.SetMealDto;
 import com.itheima.reggie.entity.Setmeal;
 
 /**

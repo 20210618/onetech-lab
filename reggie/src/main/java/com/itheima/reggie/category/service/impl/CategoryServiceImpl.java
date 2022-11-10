@@ -1,14 +1,14 @@
-package com.itheima.reggie.service.impl;
+package com.itheima.reggie.category.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.itheima.reggie.common.CustomException;
+import com.itheima.reggie.dish.service.DishService;
+import com.itheima.reggie.category.service.CategoryService;
 import com.itheima.reggie.entity.Category;
 import com.itheima.reggie.entity.Dish;
 import com.itheima.reggie.entity.Setmeal;
 import com.itheima.reggie.mapper.CategoryMapper;
-import com.itheima.reggie.service.CategoryService;
-import com.itheima.reggie.dish.service.DishService;
 import com.itheima.reggie.setmeal.service.SetMealService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;

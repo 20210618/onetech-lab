@@ -3,7 +3,7 @@ package com.itheima.reggie.setmeal.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.itheima.reggie.common.CustomException;
-import com.itheima.reggie.dto.SetMealDto;
+import com.itheima.reggie.setmeal.dto.SetMealDto;
 import com.itheima.reggie.entity.Setmeal;
 import com.itheima.reggie.entity.SetmealDish;
 import com.itheima.reggie.mapper.SetMealMapper;

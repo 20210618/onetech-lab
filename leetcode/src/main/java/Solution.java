@@ -1512,6 +1512,26 @@ class Solution implements ISolution {
     }
 
     @Override
+    public int countConsistentStrings(String allowed, String[] words) {
+        int ans = 0;
+        Set<Character> distinct = new HashSet<>();
+        for (char c : allowed.toCharArray()) {
+            distinct.add(c);
+        }
+        for (String word : words) {
+            boolean exist = true;
+            for (char c : word.toCharArray()) {
+                if (!distinct.contains(c)) {
+                    exist = false;
+                    break;
+                }
+            }
+            ans += exist ? 1 : 0;
+        }
+        return ans;
+    }
+
+    @Override
     public int countMatches(List<List<String>> items, String ruleKey, String ruleValue) {
         int column = ruleKey.equals("type") ? 0 : ruleKey.equals("name") ? 2 : 1;
         int ans = 0;

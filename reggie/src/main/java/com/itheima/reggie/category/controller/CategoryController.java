@@ -1,11 +1,11 @@
-package com.itheima.reggie.controller;
+package com.itheima.reggie.category.controller;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.itheima.reggie.category.service.CategoryService;
 import com.itheima.reggie.common.Response;
 import com.itheima.reggie.entity.Category;
-import com.itheima.reggie.service.CategoryService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;

@@ -1,4 +1,4 @@
-package com.itheima.reggie.dto;
+package com.itheima.reggie.setmeal.dto;
 
 import com.itheima.reggie.entity.Setmeal;
 import com.itheima.reggie.entity.SetmealDish;

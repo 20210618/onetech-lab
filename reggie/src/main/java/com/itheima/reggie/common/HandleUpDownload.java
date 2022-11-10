@@ -1,7 +1,5 @@
-package com.itheima.reggie.controller;
+package com.itheima.reggie.common;
 
-import com.itheima.reggie.common.CustomException;
-import com.itheima.reggie.common.Response;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -26,7 +24,7 @@ import java.util.UUID;
 @Slf4j
 @RestController
 @RequestMapping("/common")
-public class CommonController {
+public class HandleUpDownload {
     @Value("${baseUrl.path}")
     private String baseUrl;
 

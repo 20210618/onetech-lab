@@ -1,7 +1,7 @@
 package com.itheima.reggie.dish.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.itheima.reggie.dto.DishDto;
+import com.itheima.reggie.dish.dao.DishDto;
 import com.itheima.reggie.entity.Dish;
 
 /**

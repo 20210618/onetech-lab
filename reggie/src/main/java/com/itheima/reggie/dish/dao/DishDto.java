@@ -1,4 +1,4 @@
-package com.itheima.reggie.dto;
+package com.itheima.reggie.dish.dao;
 
 import com.itheima.reggie.entity.Dish;
 import com.itheima.reggie.entity.DishFlavor;

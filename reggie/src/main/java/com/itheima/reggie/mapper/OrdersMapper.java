@@ -15,7 +15,3 @@ import org.apache.ibatis.annotations.Mapper;
 public interface OrdersMapper extends BaseMapper<Orders> {
 
 }
-
-
-
-

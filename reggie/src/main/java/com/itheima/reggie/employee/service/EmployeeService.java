@@ -1,4 +1,4 @@
-package com.itheima.reggie.service;
+package com.itheima.reggie.employee.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.itheima.reggie.entity.Employee;

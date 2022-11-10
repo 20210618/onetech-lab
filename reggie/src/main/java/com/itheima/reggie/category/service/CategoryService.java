@@ -1,7 +1,7 @@
-package com.itheima.reggie.service;
+package com.itheima.reggie.category.service;
 
-import com.itheima.reggie.entity.Category;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.itheima.reggie.entity.Category;
 
 /**
  * CategoryService

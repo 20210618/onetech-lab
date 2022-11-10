@@ -749,6 +749,15 @@ interface ISolution {
     String interpret(String command);
 
     /**
+     * 1684. 统计一致字符串的数目
+     *
+     * @param allowed 一个由不同字符组成的字符串 allowed
+     * @param words   一个字符串数组 words
+     * @return 返回 words 数组中一致字符串的数目
+     */
+    int countConsistentStrings(String allowed, String[] words);
+
+    /**
      * 1773. 统计匹配检索规则的物品数量
      *
      * @param items     items[i] = [type_i, color_i, name_i] ，描述第 i 件物品的类型、颜色以及名称。
