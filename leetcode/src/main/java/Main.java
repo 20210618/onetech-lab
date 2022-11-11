@@ -75,6 +75,7 @@ public class Main {
         System.out.println(solution.parseBoolExpr(stringValue));
         System.out.println(solution.countSegments(stringValue));
         System.out.println(solution.isSymmetric(treeNodeValue));
+        System.out.println(solution.halvesAreAlike(stringValue));
         System.out.println(solution.validIPAddress(stringValue));
         System.out.println(solution.isUnivalTree(treeNodeValue));
         System.out.println(solution.largestTriangleArea(matrix));

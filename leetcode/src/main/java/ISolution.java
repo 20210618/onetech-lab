@@ -758,6 +758,14 @@ interface ISolution {
     int countConsistentStrings(String allowed, String[] words);
 
     /**
+     * 1704. 判断字符串的两半是否相似
+     *
+     * @param s 给你一个偶数长度的字符串 s。将其拆分成长度相同的两半，前一半为 a ，后一半为 b
+     * @return 如果 a 和 b 相似，返回 true ；否则，返回 false
+     */
+    boolean halvesAreAlike(String s);
+
+    /**
      * 1773. 统计匹配检索规则的物品数量
      *
      * @param items     items[i] = [type_i, color_i, name_i] ，描述第 i 件物品的类型、颜色以及名称。

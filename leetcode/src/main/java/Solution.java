@@ -1532,6 +1532,24 @@ class Solution implements ISolution {
     }
 
     @Override
+    public boolean halvesAreAlike(String s) {
+        Set<Character> meta = new HashSet<>();
+        meta.add('a');
+        meta.add('e');
+        meta.add('i');
+        meta.add('o');
+        meta.add('u');
+        int balance = 0;
+        int left = 0;
+        int right = s.length() - 1;
+        while (left < right) {
+            balance += meta.contains(Character.toLowerCase(s.charAt(left++))) ? 1 : 0;
+            balance -= meta.contains(Character.toLowerCase(s.charAt(right--))) ? 1 : 0;
+        }
+        return balance == 0;
+    }
+
+    @Override
     public int countMatches(List<List<String>> items, String ruleKey, String ruleValue) {
         int column = ruleKey.equals("type") ? 0 : ruleKey.equals("name") ? 2 : 1;
         int ans = 0;
