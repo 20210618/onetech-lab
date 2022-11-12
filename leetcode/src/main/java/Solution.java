@@ -1024,6 +1024,20 @@ class Solution implements ISolution {
     }
 
     @Override
+    public int numTilings(int n) {
+        int mod = 1000000007;
+        int[][] dp = new int[n + 1][4];
+        dp[0][3] = 1;
+        for (int i = 0; i < n; i++) {
+            dp[i + 1][0] = dp[i][3];
+            dp[i + 1][1] = (dp[i][0] + dp[i][2]) % mod;
+            dp[i + 1][2] = (dp[i][0] + dp[i][1]) % mod;
+            dp[i + 1][3] = ((((dp[i][0] + dp[i][1]) % mod) + dp[i][2]) % mod + dp[i][3]) % mod;
+        }
+        return dp[n][3];
+    }
+
+    @Override
     public int smallestDistancePair(int[] nums, int k) {
         // TODO
         return -1;

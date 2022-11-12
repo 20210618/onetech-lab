@@ -529,6 +529,14 @@ interface ISolution {
     List<Integer> fallingSquares(int[][] positions);
 
     /**
+     * 790. 多米诺和托米诺平铺
+     *
+     * @param n 给定整数 n
+     * @return 返回可以平铺 2 x n 的面板的方法的数量。对 1000000007 取模
+     */
+    int numTilings(int n);
+
+    /**
      * 719. 找出第 K 小的数对距离
      *
      * @param nums nums

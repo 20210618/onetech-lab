@@ -47,6 +47,7 @@ public class Main {
         System.out.println(solution.missingNumber(ints));
         System.out.println(solution.isBoomerang(matrix));
         System.out.println(solution.heightChecker(ints));
+        System.out.println(solution.numTilings(intValue));
         System.out.println(solution.findDuplicates(ints));
         System.out.println(solution.repeatedNTimes(ints));
         System.out.println(solution.minimumSum(intValue));
