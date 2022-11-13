@@ -109,6 +109,7 @@ public class Main {
         System.out.println(solution.rotateString(stringValue, stringValue));
         System.out.println(solution.isSubsequence(stringValue, stringValue));
         System.out.println(solution.selfDividingNumbers(intValue, intValue));
+        System.out.println(solution.customSortString(stringValue, stringValue));
         System.out.println(Arrays.deepToString(solution.imageSmoother(matrix)));
         System.out.println(solution.licenseKeyFormatting(stringValue, intValue));
         System.out.println(solution.findTheDifference(stringValue, stringValue));

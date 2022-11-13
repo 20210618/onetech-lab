@@ -1,12 +1,21 @@
 package contest;
 
 /**
- * PACKAGE_NAME.IContest
+ * contest.Contest
  *
  * @author xinyuxinyuan
  * @since 2022/11/6 11:25
  */
 public interface Contest {
+    /**
+     * 2461. 长度为 K 子数组中的最大和
+     *
+     * @param nums 给你一个整数数组 nums
+     * @param k    给你一个整数 k
+     * @return 返回满足题面要求的最大子数组和。如果不存在子数组满足这些条件，返回 0
+     */
+    long maximumSubarraySum(int[] nums, int k);
+
     /**
      * 6229. 对数组执行操作
      *
@@ -15,5 +24,20 @@ public interface Contest {
      */
     int[] applyOperations(int[] nums);
 
-    long maximumSubarraySum(int[] nums, int k);
+    /**
+     * 6233. 温度转换 显示英文描述
+     *
+     * @param celsius 给你一个四舍五入到两位小数的非负浮点数 celsius 来表示温度
+     * @return 你需要将摄氏度转换为 开氏度（Kelvin）和 华氏度（Fahrenheit），
+     * 并以数组 ans = [kelvin, fahrenheit] 的形式返回结果。
+     */
+    double[] convertTemperature(double celsius);
+
+    /**
+     * 6237. 不同的平均值数目
+     *
+     * @param nums 给你一个下标从 0 开始长度为 偶数 的整数数组 nums
+     * @return 返回能得到的不同平均值的数目
+     */
+    int distinctAverages(int[] nums);
 }

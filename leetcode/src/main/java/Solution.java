@@ -1037,6 +1037,36 @@ class Solution implements ISolution {
         return dp[n][3];
     }
 
+    /**
+     * 791. 自定义字符串排序
+     *
+     * @param order 给定两个字符串 order 和 s
+     * @param s     给定两个字符串 order 和 s
+     * @return 返回满足这个性质的 s 的任意排列
+     */
+    @Override
+    public String customSortString(String order, String s) {
+        int[] chars = new int[26];
+        for (char c : s.toCharArray()) {
+            chars[c - 'a']++;
+        }
+        StringBuilder ans = new StringBuilder();
+        for (char c : order.toCharArray()) {
+            int index = c - 'a';
+            while (chars[index] > 0) {
+                ans.append(c);
+                chars[index]--;
+            }
+        }
+        for (int i = 0; i < 26; i++) {
+            while (chars[i] > 0) {
+                ans.append((char) (i + 'a'));
+                chars[i]--;
+            }
+        }
+        return ans.toString();
+    }
+
     @Override
     public int smallestDistancePair(int[] nums, int k) {
         // TODO

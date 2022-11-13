@@ -1,15 +1,50 @@
 package contest;
 
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
 
 /**
- * PACKAGE_NAME.contest.Contest
+ * contest.ContestImpl
  *
  * @author xinyuxinyuan
  * @since 2022/11/6 11:25
  */
 public class ContestImpl implements Contest {
+    /**
+     * 2461. 长度为 K 子数组中的最大和
+     *
+     * @param nums 给你一个整数数组 nums
+     * @param k    给你一个整数 k
+     * @return 返回满足题面要求的最大子数组和。如果不存在子数组满足这些条件，返回 0
+     */
+    @Override
+    public long maximumSubarraySum(int[] nums, int k) {
+        long max = 0;
+        int length = nums.length;
+        for (int i = 0; i < length + 1 - k; i++) {
+            long sum = 0;
+            Set<Integer> distinct = new HashSet<>();
+            for (int j = 0; j < k; j++) {
+                int val = nums[i + j];
+                if (distinct.contains(val)) {
+                    sum = 0;
+                    break;
+                }
+                distinct.add(val);
+                sum += val;
+            }
+            max = Math.max(max, sum);
+        }
+        return max;
+    }
+
+    /**
+     * 6229. 对数组执行操作
+     *
+     * @param nums 一个下标从 0 开始的数组 nums，数组大小为 n，且由非负整数组成
+     * @return 返回结果数组
+     */
     @Override
     public int[] applyOperations(int[] nums) {
         int length = nums.length;
@@ -34,24 +69,33 @@ public class ContestImpl implements Contest {
         return nums;
     }
 
+    /**
+     * 6233. 温度转换 显示英文描述
+     *
+     * @param celsius 给你一个四舍五入到两位小数的非负浮点数 celsius 来表示温度
+     * @return 你需要将摄氏度转换为 开氏度（Kelvin）和 华氏度（Fahrenheit），
+     * 并以数组 ans = [kelvin, fahrenheit] 的形式返回结果。
+     */
     @Override
-    public long maximumSubarraySum(int[] nums, int k) {
-        long max = 0;
-        int length = nums.length;
-        for (int i = 0; i < length + 1 - k; i++) {
-            long sum = 0;
-            Set<Integer> distinct = new HashSet<>();
-            for (int j = 0; j < k; j++) {
-                int val = nums[i + j];
-                if (distinct.contains(val)) {
-                    sum = 0;
-                    break;
-                }
-                distinct.add(val);
-                sum += val;
-            }
-            max = Math.max(max, sum);
+    public double[] convertTemperature(double celsius) {
+        return new double[]{celsius + 273.15, celsius * 1.80 + 32.00};
+    }
+
+    /**
+     * 6237. 不同的平均值数目
+     *
+     * @param nums 给你一个下标从 0 开始长度为 偶数 的整数数组 nums
+     * @return 返回能得到的不同平均值的数目
+     */
+    @Override
+    public int distinctAverages(int[] nums) {
+        Arrays.sort(nums);
+        Set<Integer> distinct = new HashSet<>();
+        int left = 0;
+        int right = nums.length - 1;
+        while (left < right) {
+            distinct.add(nums[left++] + nums[right--]);
         }
-        return max;
+        return distinct.size();
     }
 }

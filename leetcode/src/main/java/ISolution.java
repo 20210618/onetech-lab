@@ -537,6 +537,15 @@ interface ISolution {
     int numTilings(int n);
 
     /**
+     * 791. 自定义字符串排序
+     *
+     * @param order 给定两个字符串 order 和 s
+     * @param s     给定两个字符串 order 和 s
+     * @return 返回满足这个性质的 s 的任意排列
+     */
+    String customSortString(String order, String s);
+
+    /**
      * 719. 找出第 K 小的数对距离
      *
      * @param nums nums
