@@ -607,6 +607,16 @@ interface ISolution {
     int uniqueMorseRepresentations(String[] words);
 
     /**
+     * 805. 数组的均值分割
+     *
+     * @param nums 给定你一个整数数组 nums
+     * @return 要将 nums 数组中的每个元素移动到 A 数组 或者 B 数组中，
+     * 使得 A 数组和 B 数组不为空，average(A) == average(B) 。
+     * 如果可以完成则返回true ，否则返回 false  。
+     */
+    boolean splitArraySameAverage(int[] nums);
+
+    /**
      * 812. 最大三角形面积
      *
      * @param points Given an array of points on the X-Y plane points

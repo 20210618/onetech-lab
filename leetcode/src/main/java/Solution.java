@@ -1172,6 +1172,54 @@ class Solution implements ISolution {
         return transformations.size();
     }
 
+    /**
+     * 805. 数组的均值分割
+     *
+     * @param nums 给定你一个整数数组 nums
+     * @return 要将 nums 数组中的每个元素移动到 A 数组 或者 B 数组中，
+     * 使得 A 数组和 B 数组不为空，average(A) == average(B) 。
+     * 如果可以完成则返回true ，否则返回 false  。
+     */
+    @Override
+    public boolean splitArraySameAverage(int[] nums) {
+        if (nums.length == 1) {
+            return false;
+        }
+        int n = nums.length;
+        int m = n / 2;
+        int sum = 0;
+        for (int num : nums) {
+            sum += num;
+        }
+        boolean isPossible = false;
+        for (int i = 1; i <= m; i++) {
+            if (sum * i % n == 0) {
+                isPossible = true;
+                break;
+            }
+        }
+        if (!isPossible) {
+            return false;
+        }
+        Set<Integer>[] dp = new Set[m + 1];
+        for (int i = 0; i <= m; i++) {
+            dp[i] = new HashSet<>();
+        }
+        dp[0].add(0);
+        for (int num : nums) {
+            for (int i = m; i >= 1; i--) {
+                for (int x : dp[i - 1]) {
+                    int curr = x + num;
+                    if (curr * n == sum * i) {
+                        return true;
+                    }
+                    dp[i].add(curr);
+                }
+            }
+        }
+        return false;
+    }
+
     @Override
     public double largestTriangleArea(int[][] points) {
         int ans = 0;
