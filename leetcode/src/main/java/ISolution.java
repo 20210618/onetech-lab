@@ -21,88 +21,12 @@ interface ISolution {
     boolean isMatch(String s, String p);
 
     /**
-     * 15. 三数之和
-     *
-     * @param nums Given an integer array nums
-     * @return All the triplets [nums[i], nums[j], nums[k]] such that i != j, i != k, and j !=k, and nums[i] +
-     * nums[j] + nums[k] == 0.
-     */
-    List<List<Integer>> threeSum(int[] nums);
-
-    /**
-     * 16. 最接近的三数之和
-     *
-     * @param nums   Given an integer array nums of length n
-     * @param target An integer
-     * @return The sum of the three integer
-     */
-    int threeSumClosest(int[] nums, int target);
-
-    /**
-     * 18. 四数之和
-     *
-     * @param nums   An array of n integers nums
-     * @param target A target value
-     * @return Non-repeated quadruples that meet conditions
-     */
-    List<List<Integer>> fourSum(int[] nums, int target);
-
-    /**
      * 32. 最长有效括号
      *
      * @param s 给你一个只包含 '(' 和 ')' 的字符串s
      * @return 返回最长有效（格式正确且连续）括号子串的长度
      */
     int longestValidParentheses(String s);
-
-    /**
-     * 45. 跳跃游戏 II
-     *
-     * @param nums An integer array nums
-     * @return The least time of jump
-     */
-    int jump(int[] nums);
-
-    /**
-     * 55. 跳跃游戏
-     *
-     * @param nums A integer nums
-     * @return if you can reach the last index return true, or false otherwise.
-     */
-    boolean canJump(int[] nums);
-
-    /**
-     * 67. 二进制求和
-     *
-     * @param a One of the binary String
-     * @param b One of the binary String
-     * @return The sum of two binary String
-     */
-    String addBinary(String a, String b);
-
-    /**
-     * 94. 二叉树的中序遍历
-     *
-     * @param root The root node of a binary tree
-     * @return The result of the middle order traversal
-     */
-    List<Integer> inorderTraversal(TreeNode root);
-
-    /**
-     * 101. 对称二叉树 easy
-     *
-     * @param root 入参
-     * @return 是否为对称二叉树
-     */
-    boolean isSymmetric(TreeNode root);
-
-    /**
-     * 102. 二叉树的层序遍历
-     *
-     * @param root 根节点
-     * @return 其节点值的层序遍历
-     */
-    List<List<Integer>> levelOrder(TreeNode root);
 
     /**
      * 108. 将有序数组转换为二叉搜索树
@@ -791,6 +715,16 @@ interface ISolution {
      * @return 如果 a 和 b 相似，返回 true ；否则，返回 false
      */
     boolean halvesAreAlike(String s);
+
+    /**
+     * 1710. 卡车上的最大单元数
+     *
+     * @param boxTypes  给你一个二维数组 boxTypes ，
+     *                  其中 boxTypes[i] = [numberOfBoxes[i], numberOfUnitsPerBoxi]
+     * @param truckSize 整数 truckSize 表示卡车上可以装载 箱子 的 最大数量
+     * @return 返回卡车可以装载单元的最大总数
+     */
+    int maximumUnits(int[][] boxTypes, int truckSize);
 
     /**
      * 1773. 统计匹配检索规则的物品数量

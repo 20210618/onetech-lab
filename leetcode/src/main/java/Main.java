@@ -35,10 +35,7 @@ public class Main {
 
         ISolution solution = new Solution();
 
-        System.out.println(solution.jump(ints));
         System.out.println(solution.candy(ints));
-        System.out.println(solution.canJump(ints));
-        System.out.println(solution.threeSum(ints));
         System.out.println(solution.minMoves2(ints));
         System.out.println(solution.divideArray(ints));
         System.out.println(solution.fizzBuzz(intValue));
@@ -62,7 +59,6 @@ public class Main {
         System.out.println(solution.isPowerOfTwo(intValue));
         System.out.println(solution.fallingSquares(matrix));
         System.out.println(solution.magicalString(intValue));
-        System.out.println(solution.fourSum(ints, intValue));
         System.out.println(solution.minDepth(treeNodeValue));
         System.out.println(solution.islandPerimeter(matrix));
         System.out.println(solution.hammingWeight(intValue));
@@ -71,11 +67,9 @@ public class Main {
         System.out.println(solution.findPairs(ints, intValue));
         System.out.println(solution.minimumMoves(stringValue));
         System.out.println(solution.invertTree(treeNodeValue));
-        System.out.println(solution.levelOrder(treeNodeValue));
         System.out.println(solution.readBinaryWatch(intValue));
         System.out.println(solution.parseBoolExpr(stringValue));
         System.out.println(solution.countSegments(stringValue));
-        System.out.println(solution.isSymmetric(treeNodeValue));
         System.out.println(solution.splitArraySameAverage(ints));
         System.out.println(solution.halvesAreAlike(stringValue));
         System.out.println(solution.validIPAddress(stringValue));
@@ -83,12 +77,11 @@ public class Main {
         System.out.println(solution.largestTriangleArea(matrix));
         System.out.println(solution.validPalindrome(stringValue));
         System.out.println(solution.hasAlternatingBits(intValue));
+        System.out.println(solution.maximumUnits(matrix, intValue));
         System.out.println(solution.minEatingSpeed(ints, intValue));
         System.out.println(solution.longestPalindrome(stringValue));
         System.out.println(solution.sumOfLeftLeaves(treeNodeValue));
         System.out.println(solution.canPlaceFlowers(ints, intValue));
-        System.out.println(solution.inorderTraversal(treeNodeValue));
-        System.out.println(solution.threeSumClosest(ints, intValue));
         System.out.println(solution.findContentChildren(ints, ints));
         System.out.println(solution.preorderTraversal(treeNodeValue));
         System.out.println(solution.ambiguousCoordinates(stringValue));
@@ -96,7 +89,6 @@ public class Main {
         System.out.println(solution.findTheWinner(intValue, intValue));
         System.out.println(solution.removeOuterParentheses(stringValue));
         System.out.println(solution.rangeBitwiseAnd(intValue, intValue));
-        System.out.println(solution.addBinary(stringValue, stringValue));
         System.out.println(solution.hasPathSum(treeNodeValue, intValue));
         System.out.println(solution.uniqueMorseRepresentations(strings));
         System.out.println(solution.isAlienSorted(strings, stringValue));

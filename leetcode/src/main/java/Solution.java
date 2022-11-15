@@ -31,243 +31,9 @@ class Solution implements ISolution {
     }
 
     @Override
-    public List<List<Integer>> threeSum(int[] nums) {
-        int length = nums.length;
-        Arrays.sort(nums);
-        List<List<Integer>> ans = new ArrayList<>();
-        for (int i = 0; i < length - 2; i++) {
-            int left = i + 1;
-            int right = length - 1;
-            while (left < right) {
-                if (nums[left] + nums[right] > -nums[i]) {
-                    right--;
-                } else if (nums[left] + nums[right] < -nums[i]) {
-                    left++;
-                } else {
-                    List<Integer> tri = new ArrayList<>();
-                    for (int j : new int[]{i, left, right}) {
-                        tri.add(nums[j]);
-                    }
-                    if (!ans.contains(tri)) {
-                        ans.add(tri);
-                    }
-                    right--;
-                    left++;
-                }
-            }
-        }
-        return ans;
-    }
-
-    @Override
-    public int threeSumClosest(int[] nums, int target) {
-        int length = nums.length;
-        int sum = 0;
-        int difference = Integer.MAX_VALUE;
-        Arrays.sort(nums);
-        for (int i = 0; i < length - 2; i++) {
-            int left = i + 1;
-            int right = length - 1;
-            while (left < right) {
-                int value = nums[i] + nums[left] + nums[right];
-                if (difference > Math.abs(value - target)) {
-                    difference = Math.abs(value - target);
-                    sum = value;
-                }
-                if (value > target) {
-                    right--;
-                } else if (value < target) {
-                    left++;
-                } else {
-                    return target;
-                }
-            }
-        }
-        return sum;
-    }
-
-    @Override
-    public List<List<Integer>> fourSum(int[] nums, int target) {
-        List<List<Integer>> ans = new ArrayList<>();
-        Arrays.sort(nums);
-        int length = nums.length;
-        for (int i = 0; i < length - 3; i++) {
-            if (i > 0 && nums[i] == nums[i - 1]) {
-                continue;
-            }
-            if ((long) nums[i] + nums[i + 1] + nums[i + 2] + nums[i + 3] > target) {
-                break;
-            }
-            if ((long) nums[i] + nums[length - 3] + nums[length - 2] + nums[length - 1] < target) {
-                continue;
-            }
-            for (int j = i + 1; j < length - 2; j++) {
-                if (j > i + 1 && nums[j] == nums[j - 1]) {
-                    continue;
-                }
-                if ((long) nums[j] + nums[j + 1] + nums[j + 2] + nums[i] > target) {
-                    break;
-                }
-                if ((long) nums[i] + nums[j] + nums[length - 2] + nums[length - 1] < target) {
-                    continue;
-                }
-                int left = j + 1;
-                int right = length - 1;
-                while (left < right) {
-                    int sum = nums[i] + nums[j] + nums[left] + nums[right];
-                    if (sum > target) {
-                        right--;
-                    } else if (sum < target) {
-                        left++;
-                    } else {
-                        List<Integer> qua = new ArrayList<>();
-                        for (int index : new int[]{i, j, left, right}) {
-                            qua.add(nums[index]);
-                        }
-                        if (!ans.contains(qua)) {
-                            ans.add(qua);
-                        }
-                        left++;
-                        right--;
-                    }
-                }
-            }
-        }
-        return ans;
-    }
-
-    @Override
     public int longestValidParentheses(String s) {
         //TODO
         return 0;
-    }
-
-    public int jump(int[] nums) {
-        int length = nums.length - 1;
-        int end = 0;
-        int cnt = 0;
-        int max = 0;
-        for (int i = 0; i < length; i++) {
-            max = Math.max(max, i + nums[i]);
-            if (i == end) {
-                end = max;
-                cnt++;
-            }
-        }
-        return cnt;
-    }
-
-    @Override
-    public boolean canJump(int[] nums) {
-        int length = nums.length;
-        int maxJump = 0;
-        for (int i = 0; i < length; i++) {
-            if (i > maxJump) {
-                return false;
-            }
-            if (i + nums[i] > maxJump) {
-                maxJump = i + nums[i];
-            }
-            if (maxJump >= length) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    @Override
-    public String addBinary(String a, String b) {
-        int len1 = a.length();
-        int len2 = b.length();
-        int length = Math.max(len1, len2);
-        StringBuilder ans = new StringBuilder();
-        int carry = 0;
-        for (int i = 0; i < length; i++) {
-            carry += i < len1 ? (a.charAt(len1 - 1 - i) - '0') : 0;
-            carry += i < len2 ? (b.charAt(len2 - 1 - i) - '0') : 0;
-            ans.append(carry % 2);
-            carry /= 2;
-        }
-        if (carry == 1) {
-            ans.append(1);
-        }
-        return ans.reverse().toString();
-    }
-
-    @Override
-    public List<Integer> inorderTraversal(TreeNode root) {
-        List<Integer> ans = new ArrayList<>();
-        while (root != null) {
-            if (root.left == null) {
-                ans.add(root.val);
-                root = root.right;
-            } else {
-                TreeNode predecessor = root.left;
-                while (predecessor.right != null && predecessor.right != root) {
-                    predecessor = predecessor.right;
-                }
-                if (predecessor.right == null) {
-                    predecessor.right = root;
-                    root = root.left;
-                } else {
-                    ans.add(root.val);
-                    predecessor.right = null;
-                    root = root.right;
-                }
-            }
-        }
-        return ans;
-    }
-
-    @Override
-    public boolean isSymmetric(TreeNode root) {
-        LinkedList<TreeNode> aid = new LinkedList<>();
-        TreeNode x = root, y = root;
-        aid.offer(x);
-        aid.offer(y);
-        while (!aid.isEmpty()) {
-            x = aid.poll();
-            y = aid.poll();
-            if (x == null && y == null) {
-                continue;
-            }
-            boolean orIsNull = x == null || y == null;
-            if (orIsNull || (x.val != y.val)) {
-                return false;
-            }
-            aid.offer(x.left);
-            aid.offer(y.right);
-            aid.offer(x.right);
-            aid.offer(y.left);
-        }
-        return true;
-    }
-
-    @Override
-    public List<List<Integer>> levelOrder(TreeNode root) {
-        List<List<Integer>> ans = new ArrayList<>();
-        Queue<TreeNode> aid = new LinkedList<>();
-        aid.offer(root);
-        while (!aid.isEmpty()) {
-            List<Integer> column = new ArrayList<>();
-            int size = aid.size();
-            TreeNode tmp;
-            for (int i = 0; i < size; i++) {
-                tmp = aid.poll();
-                if (tmp == null) {
-                    return new ArrayList<>();
-                }
-                if (tmp.left != null) {
-                    aid.offer(tmp.left);
-                }
-                if (tmp.right != null) {
-                    aid.offer(tmp.right);
-                }
-                column.add(tmp.val);
-            }
-            ans.add(column);
-        }
-        return ans;
     }
 
     @Override
@@ -1639,6 +1405,31 @@ class Solution implements ISolution {
             balance -= meta.contains(Character.toLowerCase(s.charAt(right--))) ? 1 : 0;
         }
         return balance == 0;
+    }
+
+    /**
+     * 1710. 卡车上的最大单元数
+     *
+     * @param boxTypes  给你一个二维数组 boxTypes ，
+     *                  其中 boxTypes[i] = [numberOfBoxes[i], numberOfUnitsPerBoxi]
+     * @param truckSize 整数 truckSize 表示卡车上可以装载 箱子 的 最大数量
+     * @return 返回卡车可以装载单元的最大总数
+     */
+    @Override
+    public int maximumUnits(int[][] boxTypes, int truckSize) {
+        Arrays.sort(boxTypes, (a, b) -> b[1] - a[1]);
+        int ans = 0;
+        for (int[] boxType : boxTypes) {
+            int size = boxType[1];
+            if (size < truckSize) {
+                truckSize -= size;
+                ans += boxType[0] * size;
+            } else {
+                ans += boxType[0] * truckSize;
+                break;
+            }
+        }
+        return ans;
     }
 
     @Override
