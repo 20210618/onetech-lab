@@ -789,6 +789,23 @@ class Solution implements ISolution {
         return heights;
     }
 
+    /**
+     * 775. 全局倒置与局部倒置
+     *
+     * @param nums 给你一个长度为 n 的整数数组 nums
+     * @return 当数组 nums 中全局倒置的数量等于局部倒置的数量时，返回 true ；否则，返回 false
+     */
+    @Override
+    public boolean isIdealPermutation(int[] nums) {
+        int length = nums.length;
+        for (int i = 0; i < length; i++) {
+            if (Math.abs(i - nums[i]) > 1) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     @Override
     public int numTilings(int n) {
         int mod = 1000000007;

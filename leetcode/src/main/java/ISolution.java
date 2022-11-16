@@ -453,6 +453,14 @@ interface ISolution {
     List<Integer> fallingSquares(int[][] positions);
 
     /**
+     * 775. 全局倒置与局部倒置
+     *
+     * @param nums 给你一个长度为 n 的整数数组 nums
+     * @return 当数组 nums 中全局倒置的数量等于局部倒置的数量时，返回 true ；否则，返回 false
+     */
+    boolean isIdealPermutation(int[] nums);
+
+    /**
      * 790. 多米诺和托米诺平铺
      *
      * @param n 给定整数 n
