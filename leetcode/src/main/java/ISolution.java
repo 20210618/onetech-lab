@@ -478,6 +478,15 @@ interface ISolution {
     String customSortString(String order, String s);
 
     /**
+     * 792. 匹配子序列的单词数
+     *
+     * @param s     给定字符串 s
+     * @param words 给定字符串数组 words
+     * @return 返回 words[i] 中是s的子序列的单词个数
+     */
+    int numMatchingSubseq(String s, String[] words);
+
+    /**
      * 719. 找出第 K 小的数对距离
      *
      * @param nums nums

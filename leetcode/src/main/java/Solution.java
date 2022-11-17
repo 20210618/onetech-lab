@@ -850,6 +850,40 @@ class Solution implements ISolution {
         return ans.toString();
     }
 
+    /**
+     * 792. 匹配子序列的单词数
+     *
+     * @param s     给定字符串 s
+     * @param words 给定字符串数组 words
+     * @return 返回 words[i] 中是s的子序列的单词个数
+     */
+    @Override
+    public int numMatchingSubseq(String s, String[] words) {
+        Queue<int[]>[] p = new Queue[26];
+        for (int i = 0; i < 26; ++i) {
+            p[i] = new ArrayDeque<int[]>();
+        }
+        for (int i = 0; i < words.length; ++i) {
+            p[words[i].charAt(0) - 'a'].offer(new int[]{i, 0});
+        }
+        int res = 0;
+        for (int i = 0; i < s.length(); ++i) {
+            char c = s.charAt(i);
+            int len = p[c - 'a'].size();
+            while (len > 0) {
+                int[] t = p[c - 'a'].poll();
+                if (t[1] == words[t[0]].length() - 1) {
+                    ++res;
+                } else {
+                    ++t[1];
+                    p[words[t[0]].charAt(t[1]) - 'a'].offer(t);
+                }
+                --len;
+            }
+        }
+        return res;
+    }
+
     @Override
     public int smallestDistancePair(int[] nums, int k) {
         // TODO
