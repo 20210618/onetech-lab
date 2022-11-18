@@ -600,6 +600,14 @@ interface ISolution {
     List<String> findAndReplacePattern(String[] words, String pattern);
 
     /**
+     * 891. 子序列宽度之和
+     *
+     * @param nums 给你一个整数数组 nums
+     * @return 返回 nums 的所有非空 子序列 的 宽度之和
+     */
+    int sumSubseqWidths(int[] nums);
+
+    /**
      * 929. 独特的电子邮件地址
      *
      * @param emails emails

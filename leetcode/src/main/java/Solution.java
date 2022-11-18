@@ -1149,6 +1149,28 @@ class Solution implements ISolution {
         return list;
     }
 
+    /**
+     * 891. 子序列宽度之和
+     *
+     * @param nums 给你一个整数数组 nums
+     * @return 返回 nums 的所有非空 子序列 的 宽度之和
+     */
+    @Override
+    public int sumSubseqWidths(int[] nums) {
+        Arrays.sort(nums);
+        final int mod = 1000000007;
+        int length = nums.length;
+        long x = nums[0];
+        long ans = 0;
+        long y = 2;
+        for (int i = 1; i < length; i++) {
+            ans = (ans + nums[i] * (y - 1) - x) % mod;
+            x = (x * 2 + nums[i]) % mod;
+            y = y * 2 % mod;
+        }
+        return (int) ((ans + mod) % mod);
+    }
+
     @Override
     public int numUniqueEmails(String[] emails) {
         Set<String> set = new HashSet<>();
