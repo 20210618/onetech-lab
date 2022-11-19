@@ -752,6 +752,15 @@ interface ISolution {
     int maximumUnits(int[][] boxTypes, int truckSize);
 
     /**
+     * 1732. 找到最高海拔
+     *
+     * @param gain 给你一个长度为 n 的整数数组 gain ，其中 gain[i] 是点 i 和点 i + 1
+     *             的净海拔高度差（0 <= i < n）
+     * @return 返回最高点的海拔
+     */
+    int largestAltitude(int[] gain);
+
+    /**
      * 1773. 统计匹配检索规则的物品数量
      *
      * @param items     items[i] = [type_i, color_i, name_i] ，描述第 i 件物品的类型、颜色以及名称。

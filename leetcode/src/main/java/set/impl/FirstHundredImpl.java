@@ -1,6 +1,7 @@
 package set.impl;
 
 import set.FirstHundred;
+import utils.ListNode;
 import utils.TreeNode;
 
 import java.util.ArrayList;
@@ -16,6 +17,9 @@ import java.util.Map;
  * @since 2022/11/15 21:31
  */
 public class FirstHundredImpl implements FirstHundred {
+
+    private int ans;
+
     /**
      * 1. 两数之和
      *
@@ -39,6 +43,155 @@ public class FirstHundredImpl implements FirstHundred {
             }
         }
         return new int[2];
+    }
+
+    /**
+     * 2. 两数相加
+     *
+     * @param l1 给你两个非空的链表，表示两个非负的整数。
+     *           它们每位数字都是按照逆序的方式存储的，并且每个节点只能存储一位数字
+     * @param l2 给你两个非空的链表，表示两个非负的整数。
+     *           它们每位数字都是按照逆序的方式存储的，并且每个节点只能存储一位数字
+     * @return 返回一个将两个数相加，并以相同形式表示和的链表
+     */
+    @Override
+    public ListNode addTwoNumbers(ListNode l1, ListNode l2) {
+        ListNode head = null;
+        ListNode tail = null;
+        int carry = 0;
+        while (l1 != null || l2 != null) {
+            int oneValue = l1 != null ? l1.val : 0;
+            int twoValue = l2 != null ? l2.val : 0;
+            int sum = oneValue + twoValue + carry;
+            if (tail == null) {
+                head = new ListNode(sum % 10);
+                tail = head;
+            } else {
+                tail.next = new ListNode(sum % 10);
+                tail = tail.next;
+            }
+            carry = sum / 10;
+            if (l1 != null) {
+                l1 = l1.next;
+            }
+            if (l2 != null) {
+                l2 = l2.next;
+            }
+        }
+        if (carry != 0) {
+            tail.next = new ListNode(carry);
+        }
+        return head;
+    }
+
+    /**
+     * 3. 无重复字符的最长子串
+     *
+     * @param s 给定一个字符串 s
+     * @return 返回其中不含有重复字符的最长子串的长度。
+     */
+    @Override
+    public int lengthOfLongestSubstring(String s) {
+        Map<Character, Integer> distinct = new HashMap<>();
+        int ans = 0;
+        int left = 0;
+        int length = s.length();
+        for (int i = 0; i < length; i++) {
+            char c = s.charAt(i);
+            if (distinct.containsKey(c)) {
+                left = Math.max(left, distinct.get(c) + 1);
+            }
+            distinct.put(c, i);
+            ans = Math.max(ans, i - left + 1);
+        }
+        return ans;
+    }
+
+    /**
+     * 4. 寻找两个正序数组的中位数
+     *
+     * @param nums1 给定大小为 m 的正序（从小到大）数组 nums1
+     * @param nums2 给定大小为 n 的正序（从小到大）数组 nums2
+     * @return 返回这两个正序数组的中位数
+     */
+    @Override
+    public double findMedianSortedArrays(int[] nums1, int[] nums2) {
+        return 0;
+    }
+
+    /**
+     * 5. 最长回文子串
+     *
+     * @param s 给你一个字符串 s
+     * @return 找到 s 中最长的回文子串
+     */
+    @Override
+    public String longestPalindrome(String s) {
+        int length = s.length();
+        for (int i = 0; i < length; i++) {
+            for (int j = 0; j < i + 1; j++) {
+                String sub = s.substring(j, j + length - i);
+                if (!"".equals(sub) && isPalindrome(sub)) {
+                    return sub;
+                }
+            }
+        }
+        return s;
+    }
+
+    private boolean isPalindrome(String str) {
+        int left = 0;
+        int right = str.length() - 1;
+        while (left < right) {
+            if (str.charAt(left) != str.charAt(right)) {
+                break;
+            }
+            left++;
+            right--;
+        }
+        return left >= right;
+    }
+
+    /**
+     * 6. Z 字形变换
+     *
+     * @param s       给定一个字符串 s
+     * @param numRows 给定一个行数 numRows
+     * @return 以从上往下、从左到右进行 Z 字形排列。之后，你的输出需要从左往右逐行读取，产生出一个新的字符串
+     */
+    @Override
+    public String convert(String s, int numRows) {
+        return null;
+    }
+
+    /**
+     * 7. 整数反转
+     *
+     * @param x 给你一个 32 位的有符号整数 x
+     * @return 返回将 x 中的数字部分反转后的结果
+     */
+    @Override
+    public int reverse(int x) {
+        return 0;
+    }
+
+    /**
+     * 9. 回文数
+     *
+     * @param x 给你一个整数 x
+     * @return 如果 x 是一个回文整数，返回 true ；否则，返回 false
+     */
+    @Override
+    public boolean isPalindrome(int x) {
+        if (x != 0 && x % 10 == 0 || x < 0) {
+            return false;
+        }
+        int half = 0;
+        while (half < x) {
+            half = half * 10 + x % 10;
+            x /= 10;
+        }
+        return half / 10 == x || half == x;
     }
 
     /**

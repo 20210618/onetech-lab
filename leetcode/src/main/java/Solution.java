@@ -1505,6 +1505,24 @@ class Solution implements ISolution {
         return ans;
     }
 
+    /**
+     * 1732. 找到最高海拔
+     *
+     * @param gain 给你一个长度为 n 的整数数组 gain ，其中 gain[i] 是点 i 和点 i + 1
+     *             的净海拔高度差（0 <= i < n）
+     * @return 返回最高点的海拔
+     */
+    @Override
+    public int largestAltitude(int[] gain) {
+        int ans = 0;
+        int current = 0;
+        for (int i : gain) {
+            current += i;
+            ans = Math.max(ans, current);
+        }
+        return ans;
+    }
+
     @Override
     public int countMatches(List<List<String>> items, String ruleKey, String ruleValue) {
         int column = ruleKey.equals("type") ? 0 : ruleKey.equals("name") ? 2 : 1;

@@ -14,4 +14,8 @@ public class ListNode {
     public ListNode() {
         this.next = null;
     }
+
+    public ListNode(int val) {
+        this.val = val;
+    }
 }
