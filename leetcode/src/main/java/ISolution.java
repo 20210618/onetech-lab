@@ -540,6 +540,16 @@ interface ISolution {
     boolean rotateString(String s, String goal);
 
     /**
+     * 799. 香槟塔
+     *
+     * @param poured      倾倒香槟总杯数
+     * @param query_row   行数
+     * @param query_glass 杯子的位置数
+     * @return 返回第 i 行 j 个玻璃杯所盛放的香槟占玻璃杯容积的比例（ i 和 j 都从0开始）。
+     */
+    double champagneTower(int poured, int query_row, int query_glass);
+
+    /**
      * 804. 唯一摩尔斯密码词
      *
      * @param words Given an array of strings

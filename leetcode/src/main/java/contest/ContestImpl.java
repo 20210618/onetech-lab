@@ -1,7 +1,11 @@
 package contest;
 
+import utils.TreeNode;
+
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -97,5 +101,67 @@ public class ContestImpl implements Contest {
             distinct.add(nums[left++] + nums[right--]);
         }
         return distinct.size();
+    }
+
+    /**
+     * 6241. 数组中不等三元组的数目
+     *
+     * @param nums 给你一个下标从 0 开始的正整数数组 nums
+     * @return 返回满足条件三元组的数目
+     */
+    @Override
+    public int unequalTriplets(int[] nums) {
+        int ans = 0;
+        Arrays.sort(nums);
+        int length = nums.length;
+        for (int i = 0; i < length; i++) {
+            int a = nums[i];
+            for (int j = i + 1; j < length; j++) {
+                int b = nums[j];
+                for (int k = j + 1; k < length; k++) {
+                    int c = nums[k];
+                    boolean diff = a != b && a != c && b != c;
+                    if (diff) {
+                        ans++;
+                    }
+                }
+            }
+        }
+        return ans;
+    }
+
+    /**
+     * 6242. 二叉搜索树最近节点查询
+     *
+     * @param root    给你一个二叉搜索树的根节点 root
+     * @param queries 给你一个由正整数组成、长度为 n 的数组 queries
+     * @return 返回一个长度为 n 的 二维 答案数组 answer ，其中 answer[i] = [mini, maxi]
+     */
+    @Override
+    public List<List<Integer>> closestNodes(TreeNode root, List<Integer> queries) {
+        List<List<Integer>> ans = new ArrayList<>();
+        for (Integer query : queries) {
+            TreeNode node = root;
+            int mini = -1;
+            int maxi = Integer.MAX_VALUE;
+            while (node != null) {
+                int val = node.val;
+                if (val < query) {
+                    mini = Math.max(mini, val);
+                    node = node.right;
+                } else if (val > query) {
+                    maxi = Math.min(maxi, val);
+                    node = node.left;
+                } else {
+                    maxi = mini = query;
+                    break;
+                }
+            }
+            List<Integer> list = new ArrayList<>();
+            list.add(mini);
+            list.add(maxi != Integer.MAX_VALUE ? maxi : -1);
+            ans.add(list);
+        }
+        return ans;
     }
 }

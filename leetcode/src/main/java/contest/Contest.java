@@ -1,5 +1,9 @@
 package contest;
 
+import utils.TreeNode;
+
+import java.util.List;
+
 /**
  * contest.Contest
  *
@@ -40,4 +44,20 @@ public interface Contest {
      * @return 返回能得到的不同平均值的数目
      */
     int distinctAverages(int[] nums);
+
+    /**
+     * 6241. 数组中不等三元组的数目
+     *
+     * @param nums 给你一个下标从 0 开始的正整数数组 nums
+     * @return 返回满足条件三元组的数目
+     */
+    int unequalTriplets(int[] nums);
+
+    /**
+     * 6242. 二叉搜索树最近节点查询
+     * @param root 给你一个二叉搜索树的根节点 root
+     * @param queries 给你一个由正整数组成、长度为 n 的数组 queries
+     * @return 返回一个长度为 n 的 二维 答案数组 answer ，其中 answer[i] = [mini, maxi]
+     */
+    List<List<Integer>> closestNodes(TreeNode root, List<Integer> queries);
 }

@@ -973,6 +973,31 @@ class Solution implements ISolution {
         return s.length() == goal.length() && (s + s).contains(goal);
     }
 
+    /**
+     * 799. 香槟塔
+     *
+     * @param poured      倾倒香槟总杯数
+     * @param query_row   行数
+     * @param query_glass 杯子的位置数
+     * @return 返回第 i 行 j 个玻璃杯所盛放的香槟占玻璃杯容积的比例（ i 和 j 都从0开始）。
+     */
+    @Override
+    public double champagneTower(int poured, int query_row, int query_glass) {
+        double[] row = {poured};
+        for (int i = 1; i <= query_row; i++) {
+            double[] nextRow = new double[i + 1];
+            for (int j = 0; j < i; j++) {
+                double volume = row[j];
+                if (volume > 1) {
+                    nextRow[j] += (volume - 1) / 2;
+                    nextRow[j + 1] += (volume - 1) / 2;
+                }
+            }
+            row = nextRow;
+        }
+        return Math.min(1, row[query_glass]);
+    }
+
     @Override
     public int uniqueMorseRepresentations(String[] words) {
         String[] MORSE = {".-", "-...", "-.-.", "-..", ".", "..-.", "--.", "....", "..",
