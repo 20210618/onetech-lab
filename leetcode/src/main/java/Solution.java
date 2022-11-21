@@ -1062,6 +1062,34 @@ class Solution implements ISolution {
         return false;
     }
 
+    /**
+     * 808. 分汤
+     *
+     * @param n 有 A 和 B 两种类型 的汤。一开始每种类型的汤有 n 毫升
+     * @return 需要返回的值：汤 A 先分配完的概率 + 汤 A 和汤 B 同时分配完的概率 / 2。
+     */
+    @Override
+    public double soupServings(int n) {
+        n = (int) Math.ceil((double) n / 25);
+        if (n >= 179) {
+            return 1.0;
+        }
+        double[][] dp = new double[n + 1][n + 1];
+        dp[0][0] = 0.5;
+        for (int i = 1; i <= n; i++) {
+            dp[0][i] = 1;
+        }
+        for (int i = 1; i < n + 1; i++) {
+            for (int j = 1; j < n + 1; j++) {
+                dp[i][j] = (dp[Math.max(0, i - 4)][j] +
+                        dp[Math.max(0, i - 3)][Math.max(0, j - 1)] +
+                        dp[Math.max(0, i - 2)][Math.max(0, j - 2)] +
+                        dp[Math.max(0, i - 1)][Math.max(0, j - 3)]) / 4;
+            }
+        }
+        return dp[n][n];
+    }
+
     @Override
     public double largestTriangleArea(int[][] points) {
         int ans = 0;

@@ -568,6 +568,14 @@ interface ISolution {
     boolean splitArraySameAverage(int[] nums);
 
     /**
+     * 808. 分汤
+     *
+     * @param n 有 A 和 B 两种类型 的汤。一开始每种类型的汤有 n 毫升
+     * @return 需要返回的值： 汤A 先分配完的概率 +  汤A和汤B 同时分配完的概率 / 2。
+     */
+    double soupServings(int n);
+
+    /**
      * 812. 最大三角形面积
      *
      * @param points Given an array of points on the X-Y plane points
