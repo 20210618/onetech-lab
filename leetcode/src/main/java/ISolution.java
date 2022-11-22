@@ -609,6 +609,16 @@ interface ISolution {
     int minEatingSpeed(int[] piles, int h);
 
     /**
+     * 878. 第 N 个神奇数字
+     *
+     * @param n 给定三个整数 n , a , b
+     * @param a 给定三个整数 n , a , b
+     * @param b 给定三个整数 n , a , b
+     * @return 返回第 n 个神奇的数字。因为答案可能很大，所以返回答案对 1000000007 取模后的值
+     */
+    int nthMagicalNumber(int n, int a, int b);
+
+    /**
      * 890. 查找和替换模式
      *
      * @param words   words

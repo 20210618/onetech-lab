@@ -1176,6 +1176,39 @@ class Solution implements ISolution {
         return ans;
     }
 
+    /**
+     * 878. 第 N 个神奇数字
+     *
+     * @param n 给定三个整数 n , a , b
+     * @param a 给定三个整数 n , a , b
+     * @param b 给定三个整数 n , a , b
+     * @return 返回第 n 个神奇的数字。因为答案可能很大，所以返回答案对 1000000007 取模后的值
+     */
+    @Override
+    public int nthMagicalNumber(int n, int a, int b) {
+        long left = Math.min(a, b);
+        long right = (long) n * Math.min(a, b);
+        int c = lcm(a, b);
+        while (left <= right) {
+            long mid = left + (right - left) / 2;
+            long cnt = mid / a + mid / b - mid / c;
+            if (cnt >= n) {
+                right = mid - 1;
+            } else {
+                left = mid + 1;
+            }
+        }
+        return (int) ((right + 1) % 1000000007);
+    }
+
+    private int lcm(int a, int b) {
+        return a * b / gcd(a, b);
+    }
+
+    private int gcd(int a, int b) {
+        return b != 0 ? gcd(b, a % b) : a;
+    }
+
     @Override
     public List<String> findAndReplacePattern(String[] words, String pattern) {
         List<String> list = new ArrayList<>();
