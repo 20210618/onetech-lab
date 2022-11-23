@@ -1609,6 +1609,31 @@ class Solution implements ISolution {
         return ans;
     }
 
+    /**
+     * 1742. 盒子中小球的最大数量
+     *
+     * @param lowLimit  给你一个整数 lowLimit
+     * @param highLimit 给你一个整数 highLimit
+     * @return 返回放有最多小球的盒子中的小球数量
+     */
+    @Override
+    public int countBalls(int lowLimit, int highLimit) {
+        int ans = 0;
+        Map<Integer, Integer> storage = new HashMap<>();
+        for (int i = lowLimit; i < highLimit + 1; i++) {
+            int sum = 0;
+            int val = i;
+            while (val > 0) {
+                sum += val % 10;
+                val /= 10;
+            }
+            val = storage.getOrDefault(sum, 0) + 1;
+            storage.put(sum, val);
+            ans = Math.max(ans, val);
+        }
+        return ans;
+    }
+
     @Override
     public int countMatches(List<List<String>> items, String ruleKey, String ruleValue) {
         int column = ruleKey.equals("type") ? 0 : ruleKey.equals("name") ? 2 : 1;

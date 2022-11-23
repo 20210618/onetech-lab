@@ -789,6 +789,15 @@ interface ISolution {
     int largestAltitude(int[] gain);
 
     /**
+     * 1742. 盒子中小球的最大数量
+     *
+     * @param lowLimit  给你一个整数 lowLimit
+     * @param highLimit 给你一个整数 highLimit
+     * @return 返回放有最多小球的盒子中的小球数量
+     */
+    int countBalls(int lowLimit, int highLimit);
+
+    /**
      * 1773. 统计匹配检索规则的物品数量
      *
      * @param items     items[i] = [type_i, color_i, name_i] ，描述第 i 件物品的类型、颜色以及名称。
