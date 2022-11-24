@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2022 心语心愿
+ */
+
 package set.impl;
 
 import set.FirstHundred;
@@ -195,6 +199,19 @@ public class FirstHundredImpl implements FirstHundred {
     }
 
     /**
+     * 10. 正则表达式匹配
+     *
+     * @param s 目标字符串
+     * @param p 匹配模式
+     * @return 匹配结果
+     */
+    @Override
+    public boolean isMatch(String s, String p) {
+        // todo
+        return false;
+    }
+
+    /**
      * 15. 三数之和
      *
      * @param nums Given an integer array nums
@@ -319,6 +336,18 @@ public class FirstHundredImpl implements FirstHundred {
             }
         }
         return ans;
+    }
+
+    /**
+     * 32. 最长有效括号
+     *
+     * @param s 给你一个只包含 '(' 和 ')' 的字符串s
+     * @return 返回最长有效（格式正确且连续）括号子串的长度
+     */
+    @Override
+    public int longestValidParentheses(String s) {
+        // todo
+        return 0;
     }
 
     /**

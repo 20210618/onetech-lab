@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2022 心语心愿
+ */
+
 package set;
 
 import utils.ListNode;
@@ -83,6 +87,15 @@ public interface FirstHundred {
     boolean isPalindrome(int x);
 
     /**
+     * 10. 正则表达式匹配
+     *
+     * @param s 目标字符串
+     * @param p 匹配模式
+     * @return 匹配结果
+     */
+    boolean isMatch(String s, String p);
+
+    /**
      * 15. 三数之和
      *
      * @param nums Given an integer array nums
@@ -108,6 +121,14 @@ public interface FirstHundred {
      * @return Non-repeated quadruples that meet conditions
      */
     List<List<Integer>> fourSum(int[] nums, int target);
+
+    /**
+     * 32. 最长有效括号
+     *
+     * @param s 给你一个只包含 '(' 和 ')' 的字符串s
+     * @return 返回最长有效（格式正确且连续）括号子串的长度
+     */
+    int longestValidParentheses(String s);
 
     /**
      * 45. 跳跃游戏 II
