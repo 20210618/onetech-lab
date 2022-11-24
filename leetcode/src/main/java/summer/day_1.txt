@@ -74,7 +74,7 @@ public boolean isPalindrome(ListNode head) {
 }
 
 //递归
-class Solution {
+class set.impl.OthersImpl {
     ListNode front;
 
     public boolean isPalindrome(ListNode head) {

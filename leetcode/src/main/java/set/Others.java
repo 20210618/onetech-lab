@@ -2,17 +2,19 @@
  * Copyright (c) 2022 心语心愿
  */
 
+package set;
+
 import utils.TreeNode;
 
 import java.util.List;
 
 /**
- * ISolution
+ * set.ISolution
  *
  * @author xinyuxinyuan
  * @since 2022/11/2
  */
-interface ISolution {
+public interface Others {
     /**
      * 532. 数组中的 k-diff 数对
      *

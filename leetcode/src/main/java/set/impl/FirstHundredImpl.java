@@ -21,9 +21,6 @@ import java.util.Map;
  * @since 2022/11/15 21:31
  */
 public class FirstHundredImpl implements FirstHundred {
-
-    private int ans;
-
     /**
      * 1. 两数之和
      *
