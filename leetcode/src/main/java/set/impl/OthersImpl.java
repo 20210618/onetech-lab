@@ -506,6 +506,48 @@ class OthersImpl implements Others {
         return dp[n][n];
     }
 
+    /**
+     * 809. 情感丰富的文字
+     *
+     * @param s     给定一个字符串 S
+     * @param words 输入一组查询单词
+     * @return 输出其中可扩张的单词数量
+     */
+    @Override
+    public int expressiveWords(String s, String[] words) {
+        int ans = 0;
+        int length = s.length();
+        for (String word : words) {
+            int index = 0;
+            int indexBack = 0;
+            int size = word.length();
+            while (index < length && indexBack < size) {
+                char c = s.charAt(index);
+                if (c != word.charAt(indexBack)) {
+                    break;
+                }
+                int count = 0;
+                while (index < length && c == s.charAt(index)) {
+                    count++;
+                    index++;
+                }
+                int cnt = 0;
+                while (indexBack < size && c == word.charAt(indexBack)) {
+                    indexBack++;
+                    cnt++;
+                }
+                if (count < cnt || count != cnt && count < 3) {
+                    indexBack = 0;
+                    break;
+                }
+            }
+            if (index == length && indexBack == size) {
+                ans++;
+            }
+        }
+        return ans;
+    }
+
     @Override
     public double largestTriangleArea(int[][] points) {
         int ans = 0;

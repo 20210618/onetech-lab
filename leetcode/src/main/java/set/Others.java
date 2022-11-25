@@ -218,6 +218,15 @@ public interface Others {
     double soupServings(int n);
 
     /**
+     * 809. 情感丰富的文字
+     *
+     * @param s     给定一个字符串 S
+     * @param words 输入一组查询单词
+     * @return 输出其中可扩张的单词数量
+     */
+    int expressiveWords(String s, String[] words);
+
+    /**
      * 812. 最大三角形面积
      *
      * @param points Given an array of points on the X-Y plane points
