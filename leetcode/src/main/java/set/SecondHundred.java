@@ -84,31 +84,6 @@ public interface SecondHundred {
     /**
      * 145. 二叉树的后序遍历
      * 给你一棵二叉树的根节点 root ，返回其节点值的 后序遍历 。
-     * { @snippet :
-     * // 栈stack
-     * List<Integer> ans = new ArrayList<>();
-     * if (root == null) {
-     * return ans;
-     * }
-     * Stack<TreeNode> stack = new Stack<>();
-     * TreeNode predecessor = null;
-     * while (root != null || !stack.isEmpty()) {
-     * while (root != null) {
-     * stack.add(root);
-     * root = root.left;
-     * }
-     * root = stack.pop();
-     * if (root.right == null || root.right == predecessor) {
-     * ans.add(root.val);
-     * predecessor = root;
-     * root = null;
-     * } else {
-     * stack.add(root);
-     * root = root.right;
-     * }
-     * }
-     * return ans;
-     * }
      *
      * @param root The root of a binary tree
      * @return the postorder traversal of its nodes' values

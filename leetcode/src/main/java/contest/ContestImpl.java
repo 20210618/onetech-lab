@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2022 心语心愿
+ */
+
 package contest;
 
 import utils.TreeNode;
@@ -161,6 +165,45 @@ public class ContestImpl implements Contest {
             list.add(mini);
             list.add(maxi != Integer.MAX_VALUE ? maxi : -1);
             ans.add(list);
+        }
+        return ans;
+    }
+
+    /**
+     * 6249. 分割圆的最少切割次数
+     *
+     * @param n 给你一个整数 n
+     * @return 请你返回将圆切割成相等的 n 等分的最少切割次数
+     */
+    @Override
+    public int numberOfCuts(int n) {
+        return n == 1 || n % 2 == 0 ? n / 2 : n;
+    }
+
+    /**
+     * 6277. 行和列中一和零的差值
+     *
+     * @param grid 给你一个下标从 0 开始的 m x n 二进制矩阵 grid
+     * @return 请你返回差值矩阵 diff
+     */
+    @Override
+    public int[][] onesMinusZeros(int[][] grid) {
+        int row = grid.length;
+        int column = grid[0].length;
+        int[] rowValue = new int[row];
+        int[] columnValue = new int[column];
+        for (int i = 0; i < row; i++) {
+            for (int j = 0; j < column; j++) {
+                int val = grid[i][j] == 1 ? 1 : -1;
+                rowValue[i] += val;
+                columnValue[j] += val;
+            }
+        }
+        int[][] ans = new int[row][column];
+        for (int i = 0; i < row; i++) {
+            for (int j = 0; j < column; j++) {
+                ans[i][j] += rowValue[i] + columnValue[j];
+            }
         }
         return ans;
     }

@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2022 心语心愿
+ */
+
 package contest;
 
 import utils.TreeNode;
@@ -55,9 +59,26 @@ public interface Contest {
 
     /**
      * 6242. 二叉搜索树最近节点查询
-     * @param root 给你一个二叉搜索树的根节点 root
+     *
+     * @param root    给你一个二叉搜索树的根节点 root
      * @param queries 给你一个由正整数组成、长度为 n 的数组 queries
      * @return 返回一个长度为 n 的 二维 答案数组 answer ，其中 answer[i] = [mini, maxi]
      */
     List<List<Integer>> closestNodes(TreeNode root, List<Integer> queries);
+
+    /**
+     * 6249. 分割圆的最少切割次数
+     *
+     * @param n 给你一个整数 n
+     * @return 请你返回将圆切割成相等的 n 等分的最少切割次数
+     */
+    int numberOfCuts(int n);
+
+    /**
+     * 6277. 行和列中一和零的差值
+     *
+     * @param grid 给你一个下标从 0 开始的 m x n 二进制矩阵 grid
+     * @return 请你返回差值矩阵 diff
+     */
+    int[][] onesMinusZeros(int[][] grid);
 }

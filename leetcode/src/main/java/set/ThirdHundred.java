@@ -26,6 +26,14 @@ public interface ThirdHundred {
     int rangeBitwiseAnd(int left, int right);
 
     /**
+     * 202. 快乐数
+     *
+     * @param n 一个正整数 n
+     * @return 如果 n 是快乐数 就返回 true ；不是，则返回 false
+     */
+    boolean isHappy(int n);
+
+    /**
      * 204. 计数质数
      *
      * @param n Given a integer

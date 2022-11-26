@@ -12,10 +12,12 @@ import utils.TreeNode;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Queue;
+import java.util.Set;
 
 /**
  * set.impl.ThirdHundredImpl
@@ -40,6 +42,29 @@ public class ThirdHundredImpl implements ThirdHundred {
             shift++;
         }
         return left << shift;
+    }
+
+    /**
+     * 202. 快乐数
+     *
+     * @param n 一个正整数 n
+     * @return 如果 n 是快乐数 就返回 true ；不是，则返回 false
+     */
+    @Override
+    public boolean isHappy(int n) {
+        Set<Integer> circle = new HashSet<>(Arrays.asList(4, 16, 37, 58, 89, 145, 42, 20));
+        while (n != 1) {
+            int sum = 0;
+            while (n > 0) {
+                sum += (n % 10) * (n % 10);
+                n /= 10;
+            }
+            n = sum;
+            if (circle.contains(n)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**
