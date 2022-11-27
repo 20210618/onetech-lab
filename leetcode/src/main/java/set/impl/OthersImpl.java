@@ -1092,6 +1092,33 @@ class OthersImpl implements Others {
         return ans;
     }
 
+    /**
+     * 1752. 检查数组是否经排序和轮转得到
+     *
+     * @param nums 给你一个数组 nums
+     * @return 返回 nums 是否能够由源数组轮转若干位置（包括 0 个位置）得到
+     */
+    @Override
+    public boolean check(int[] nums) {
+        int spot = 0;
+        int length = nums.length;
+        for (int i = 0; i < length - 1; i++) {
+            if (nums[i] - nums[i + 1] > 0) {
+                spot = i + 1;
+                break;
+            }
+        }
+        if (spot == 0) {
+            return true;
+        }
+        for (int i = spot; i < length - 1; i++) {
+            if (nums[i] - nums[i + 1] > 0) {
+                return false;
+            }
+        }
+        return nums[length - 1] <= nums[0];
+    }
+
     @Override
     public int countMatches(List<List<String>> items, String ruleKey, String ruleValue) {
         int column = ruleKey.equals("type") ? 0 : ruleKey.equals("name") ? 2 : 1;

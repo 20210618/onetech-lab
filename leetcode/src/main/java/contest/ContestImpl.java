@@ -170,6 +170,41 @@ public class ContestImpl implements Contest {
     }
 
     /**
+     * 6245. 找出中枢整数
+     *
+     * @param n 给你一个正整数 n
+     * @return 返回满足下述条件的中枢整数 x
+     */
+    @Override
+    public int pivotInteger(int n) {
+        for (int i = 0; i < n; i++) {
+            if (((i + 1) + 1) * (i + 1) == (n + (i + 1)) * (n - i)) {
+                return i + 1;
+            }
+        }
+        return -1;
+    }
+
+    /**
+     * 6246. 追加字符以获得子序列
+     *
+     * @param s 给你两个仅由小写英文字母组成的字符串 s 和 t
+     * @param t 给你两个仅由小写英文字母组成的字符串 s 和 t
+     * @return 返回需要追加的最少字符数
+     */
+    @Override
+    public int appendCharacters(String s, String t) {
+        int index = 0;
+        int length = t.length();
+        for (char c : s.toCharArray()) {
+            if (index < length && c == t.charAt(index)) {
+                index++;
+            }
+        }
+        return length - index;
+    }
+
+    /**
      * 6249. 分割圆的最少切割次数
      *
      * @param n 给你一个整数 n

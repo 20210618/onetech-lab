@@ -67,6 +67,23 @@ public interface Contest {
     List<List<Integer>> closestNodes(TreeNode root, List<Integer> queries);
 
     /**
+     * 6245. 找出中枢整数
+     *
+     * @param n 给你一个正整数 n
+     * @return 返回满足下述条件的中枢整数 x
+     */
+    int pivotInteger(int n);
+
+    /**
+     * 6246. 追加字符以获得子序列
+     *
+     * @param s 给你两个仅由小写英文字母组成的字符串 s 和 t
+     * @param t 给你两个仅由小写英文字母组成的字符串 s 和 t
+     * @return 返回需要追加的最少字符数
+     */
+    int appendCharacters(String s, String t);
+
+    /**
      * 6249. 分割圆的最少切割次数
      *
      * @param n 给你一个整数 n

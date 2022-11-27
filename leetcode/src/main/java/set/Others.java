@@ -449,6 +449,14 @@ public interface Others {
     int countBalls(int lowLimit, int highLimit);
 
     /**
+     * 1752. 检查数组是否经排序和轮转得到
+     *
+     * @param nums 给你一个数组 nums
+     * @return 返回 nums 是否能够由源数组轮转若干位置（包括 0 个位置）得到
+     */
+    boolean check(int[] nums);
+
+    /**
      * 1773. 统计匹配检索规则的物品数量
      *
      * @param items     items[i] = [type_i, color_i, name_i] ，描述第 i 件物品的类型、颜色以及名称。
