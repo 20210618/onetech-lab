@@ -4,8 +4,8 @@
 
 package cn.leetcode.set;
 
-import utils.ListNode;
-import utils.TreeNode;
+import cn.leetcode.utils.ListNode;
+import cn.leetcode.utils.TreeNode;
 
 import java.util.List;
 
