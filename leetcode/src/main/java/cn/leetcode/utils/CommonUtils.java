@@ -1,4 +1,8 @@
-package utils;
+/*
+ * Copyright (c) 2022 心语心愿
+ */
+
+package cn.leetcode.utils;
 
 import com.eclipsesource.json.JsonArray;
 
@@ -32,7 +36,7 @@ public class CommonUtils {
         nodeQueue.add(root);
 
         int index = 1;
-        while(!nodeQueue.isEmpty()) {
+        while (!nodeQueue.isEmpty()) {
             TreeNode node = nodeQueue.remove();
             if (index == parts.length) {
                 break;
@@ -66,7 +70,7 @@ public class CommonUtils {
         StringBuilder output = new StringBuilder();
         Queue<TreeNode> nodeQueue = new LinkedList<>();
         nodeQueue.add(root);
-        while(!nodeQueue.isEmpty()) {
+        while (!nodeQueue.isEmpty()) {
             TreeNode node = nodeQueue.remove();
             if (node == null) {
                 output.append("null, ");
@@ -78,6 +82,7 @@ public class CommonUtils {
         }
         return "[" + output.substring(0, output.length() - 2) + "]";
     }
+
     /**
      * 将形如"[...]"数组的字符串转化为int型数组
      *
@@ -93,7 +98,7 @@ public class CommonUtils {
 
         String[] parts = input.split(",");
         int[] output = new int[parts.length];
-        for(int index = 0; index < parts.length; index++) {
+        for (int index = 0; index < parts.length; index++) {
             String part = parts[index].trim();
             output[index] = Integer.parseInt(part);
         }
@@ -160,6 +165,7 @@ public class CommonUtils {
 
     /**
      * 获取吃完香蕉所需时间
+     *
      * @param array The number of banana
      * @param speed Speed
      * @return Time

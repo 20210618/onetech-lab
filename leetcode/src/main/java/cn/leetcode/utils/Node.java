@@ -1,4 +1,8 @@
-package utils;
+/*
+ * Copyright (c) 2022 心语心愿
+ */
+
+package cn.leetcode.utils;
 
 import java.util.List;
 

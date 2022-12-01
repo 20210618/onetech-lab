@@ -2,15 +2,11 @@
  * Copyright (c) 2022 心语心愿
  */
 
-package contest;
+package cn.leetcode.contest;
 
-import utils.TreeNode;
+import cn.leetcode.utils.TreeNode;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 /**
  * contest.ContestImpl

@@ -2,7 +2,7 @@
  * Copyright (c) 2022 心语心愿
  */
 
-package set;
+package cn.leetcode.set;
 
 import utils.TreeNode;
 

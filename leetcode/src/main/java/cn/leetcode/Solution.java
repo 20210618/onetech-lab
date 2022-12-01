@@ -2,6 +2,8 @@
  * Copyright (c) 2022 心语心愿
  */
 
+package cn.leetcode;
+
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
