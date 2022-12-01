@@ -1,8 +1,6 @@
-/reggie/target/
-/leetcode/target
-/springboot2/target
-/website/target
 !.mvn/wrapper/maven-wrapper.jar
+/out
+/**/target/
 !**/src/main/**/target/
 !**/src/test/**/target/
 
