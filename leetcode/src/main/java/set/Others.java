@@ -467,6 +467,16 @@ public interface Others {
     int countMatches(List<List<String>> items, String ruleKey, String ruleValue);
 
     /**
+     * 1779. 找到最近的有相同 X 或 Y 坐标的点
+     *
+     * @param x      给你两个整数 x 和 y ，表示一个坐标
+     * @param y      给你两个整数 x 和 y ，表示一个坐标
+     * @param points 在同一个坐标系下给你一个数组 points
+     * @return 请返回距离你当前位置曼哈顿距离最近的有效点的下标(下标从 0 开始)
+     */
+    int nearestValidPoint(int x, int y, int[][] points);
+
+    /**
      * 1823. 找出游戏的获胜者
      *
      * @param n The number of partners

@@ -8,18 +8,7 @@ import set.Others;
 import utils.CommonUtils;
 import utils.TreeNode;
 
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Queue;
-import java.util.Set;
-import java.util.Stack;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -1125,6 +1114,37 @@ class OthersImpl implements Others {
         int ans = 0;
         for (List<String> item : items) {
             ans += item.get(column).equals(ruleValue) ? 1 : 0;
+        }
+        return ans;
+    }
+
+    /**
+     * 1779. 找到最近的有相同 X 或 Y 坐标的点
+     *
+     * @param x      给你两个整数 x 和 y ，表示一个坐标
+     * @param y      给你两个整数 x 和 y ，表示一个坐标
+     * @param points 在同一个坐标系下给你一个数组 points
+     * @return 请返回距离你当前位置曼哈顿距离最近的有效点的下标(下标从 0 开始)
+     */
+    @Override
+    public int nearestValidPoint(int x, int y, int[][] points) {
+        int ans = -1;
+        int min = 10000;
+        int length = points.length;
+        for (int i = 0; i < length; i++) {
+            if (points[i][0] == x) {
+                int val = Math.abs(points[i][1] - y);
+                if (min > val) {
+                    min = val;
+                    ans = i;
+                }
+            } else if (points[i][1] == y) {
+                int val = Math.abs(points[i][0] - x);
+                if (min > val) {
+                    min = val;
+                    ans = i;
+                }
+            }
         }
         return ans;
     }
