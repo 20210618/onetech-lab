@@ -6,6 +6,7 @@ package cn.leetcode.set.impl;
 
 import cn.leetcode.set.Others;
 import cn.leetcode.utils.CommonUtils;
+import cn.leetcode.utils.ListNode;
 import cn.leetcode.utils.TreeNode;
 
 import java.util.ArrayDeque;
@@ -15,6 +16,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Queue;
 import java.util.Set;
@@ -1118,6 +1120,38 @@ class OthersImpl implements Others {
         return nums[length - 1] <= nums[0];
     }
 
+    /**
+     * 1769. 移动所有球到每个盒子所需的最小操作数
+     *
+     * @param boxes 给你一个长度为 n 的二进制字符串 boxes
+     * @return 返回一个长度为 n 的数组
+     */
+    @Override
+    public int[] minOperations(String boxes) {
+        int length = boxes.length();
+        List<Integer> list = new ArrayList<>();
+        for (int i = 0; i < length; i++) {
+            if (boxes.charAt(i) == '1') {
+                list.add(i);
+            }
+        }
+        int[] ans = new int[length];
+        for (int i = 0; i < length; i++) {
+            for (Integer integer : list) {
+                ans[i] += Math.abs(integer - i);
+            }
+        }
+        return ans;
+    }
+
+    /**
+     * 1773. 统计匹配检索规则的物品数量
+     *
+     * @param items     items[i] = [type_i, color_i, name_i] ，描述第 i 件物品的类型、颜色以及名称。
+     * @param ruleKey   ruleKey 和 ruleValue 表示的检索规则。
+     * @param ruleValue ruleKey 和 ruleValue 表示的检索规则。
+     * @return 匹配检索规则的物品数量
+     */
     @Override
     public int countMatches(List<List<String>> items, String ruleKey, String ruleValue) {
         int column = ruleKey.equals("type") ? 0 : ruleKey.equals("name") ? 2 : 1;
@@ -1153,6 +1187,30 @@ class OthersImpl implements Others {
                 if (min > val) {
                     min = val;
                     ans = i;
+                }
+            }
+        }
+        return ans;
+    }
+
+    /**
+     * 1796. 字符串中第二大的数字
+     *
+     * @param s 一个混合字符串 s
+     * @return 返回 s 中 第二大 的数字，如果不存在第二大的数字，请你返回 -1
+     */
+    @Override
+    public int secondHighest(String s) {
+        int ans = -1;
+        int max = -1;
+        for (char c : s.toCharArray()) {
+            if (Character.isDigit(c)) {
+                int val = c - '0';
+                if (val > max) {
+                    ans = max;
+                    max = val;
+                } else if (val < max) {
+                    ans = Math.max(ans, val);
                 }
             }
         }
@@ -1314,4 +1372,53 @@ class OthersImpl implements Others {
         return cnt;
     }
 
+    /**
+     * 2487. 从链表中移除节点
+     *
+     * @param head 给你一个链表的头节点 head
+     * @return 返回修改后链表的头节点 head
+     */
+    @Override
+    public ListNode removeNodes(ListNode head) {
+        if (head == null || head.next == null) {
+            return head;
+        }
+        ListNode node = removeNodes(head.next);
+        if (head.next == null) {
+            return node;
+        }
+        if (head.val < node.val) {
+            return node;
+        }
+        head.next = node;
+        return head;
+    }
+
+    /**
+     * 2488. 统计中位数为 K 的子数组
+     *
+     * @param nums 给你一个长度为 n 的数组 nums
+     * @param k    给你一个正整数 k
+     * @return 统计并返回 num 中的 中位数 等于 k 的非空子数组的数目
+     */
+    @Override
+    public int countSubArrays(int[] nums, int k) {
+        int pos = 0;
+        int length = nums.length;
+        while (pos < length && nums[pos] != k) {
+            pos++;
+        }
+        Map<Integer, Integer> map = new HashMap<>();
+        map.put(0, 1);
+        for (int c = 0, i = pos + 1; i < length; i++) {
+            c += nums[i] > k ? 1 : -1;
+            map.put(c, map.getOrDefault(c, 0) + 1);
+        }
+        int ans = map.get(0) + map.getOrDefault(1, 0);
+        for (int c = 0, i = pos - 1; i >= 0; i--) {
+            c += nums[i] < k ? 1 : -1;
+            ans += map.getOrDefault(c, 0) + map.getOrDefault(c + 1, 0);
+        }
+        return ans;
+    }
 }

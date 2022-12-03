@@ -4,6 +4,7 @@
 
 package cn.leetcode.set;
 
+import cn.leetcode.utils.ListNode;
 import cn.leetcode.utils.TreeNode;
 
 import java.util.List;
@@ -457,6 +458,14 @@ public interface Others {
     boolean check(int[] nums);
 
     /**
+     * 1769. 移动所有球到每个盒子所需的最小操作数
+     *
+     * @param boxes 给你一个长度为 n 的二进制字符串 boxes
+     * @return 返回一个长度为 n 的数组
+     */
+    int[] minOperations(String boxes);
+
+    /**
      * 1773. 统计匹配检索规则的物品数量
      *
      * @param items     items[i] = [type_i, color_i, name_i] ，描述第 i 件物品的类型、颜色以及名称。
@@ -475,6 +484,14 @@ public interface Others {
      * @return 请返回距离你当前位置曼哈顿距离最近的有效点的下标(下标从 0 开始)
      */
     int nearestValidPoint(int x, int y, int[][] points);
+
+    /**
+     * 1796. 字符串中第二大的数字
+     *
+     * @param s 一个混合字符串 s
+     * @return 返回 s 中 第二大 的数字，如果不存在第二大的数字，请你返回 -1
+     */
+    int secondHighest(String s);
 
     /**
      * 1823. 找出游戏的获胜者
@@ -544,4 +561,21 @@ public interface Others {
      * @return Return the number of hills and valleys in nums.
      */
     int countHillValley(int[] nums);
+
+    /**
+     * 2487. 从链表中移除节点
+     *
+     * @param head 给你一个链表的头节点 head
+     * @return 返回修改后链表的头节点 head
+     */
+    ListNode removeNodes(ListNode head);
+
+    /**
+     * 2488. 统计中位数为 K 的子数组
+     *
+     * @param nums 给你一个长度为 n 的数组 nums
+     * @param k    给你一个正整数 k
+     * @return 统计并返回 num 中的 中位数 等于 k 的非空子数组的数目
+     */
+    int countSubArrays(int[] nums, int k);
 }
