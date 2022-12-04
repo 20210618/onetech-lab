@@ -8,8 +8,10 @@ import cn.leetcode.utils.TreeNode;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -213,6 +215,70 @@ public class ContestImpl implements Contest {
     @Override
     public int numberOfCuts(int n) {
         return n == 1 || n % 2 == 0 ? n / 2 : n;
+    }
+
+    /**
+     * 6253. 回环句
+     *
+     * @param sentence 给你一个字符串 sentence
+     * @return 判断它是不是一个回环句。如果是，返回 true ；否则，返回 false
+     */
+    @Override
+    public boolean isCircularSentence(String sentence) {
+        char last = 'A';
+        int length = sentence.length();
+        for (int i = 0; i < length; i++) {
+            char c = sentence.charAt(i++);
+            while (i < length && c != ' ') {
+                last = c;
+                c = sentence.charAt(i++);
+            }
+            if (i < length) {
+                if (sentence.charAt(i) != last) {
+                    return false;
+                }
+            }
+        }
+        return sentence.charAt(0) == sentence.charAt(length - 1);
+    }
+
+    /**
+     * 6254. 划分技能点相等的团队
+     *
+     * @param skill 给你一个正整数数组 skill ，数组长度为偶数 n
+     * @return 返回所有团队的化学反应之和，如果无法使每个团队的技能点之和相等，则返回 -1
+     */
+    @Override
+    public long dividePlayers(int[] skill) {
+        long ans = 0L;
+        Map<Integer, Integer> map = new HashMap<>();
+        for (int i : skill) {
+            ans += i;
+            map.put(i, map.getOrDefault(i, 0) + 1);
+        }
+        int length = skill.length / 2;
+        int ave = (int) (ans % length);
+        if (ave != 0) {
+            return -1;
+        }
+        ave = (int) (ans / length);
+        ans = 0L;
+        for (int i = 0; i < length; i++) {
+            for (Map.Entry<Integer, Integer> entry : map.entrySet()) {
+                if (entry.getValue() == 0) {
+                    continue;
+                }
+                Integer key = entry.getKey();
+                int abs = Math.abs(ave - key);
+                if (!map.containsKey(abs) || map.getOrDefault(abs, 0) == 0) {
+                    return -1;
+                }
+                ans += (long) abs * key;
+                map.put(key, map.get(key) - 1);
+                map.put(abs, map.get(abs) - 1);
+            }
+        }
+        return ans;
     }
 
     /**

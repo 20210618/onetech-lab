@@ -93,6 +93,22 @@ public interface Contest {
     int numberOfCuts(int n);
 
     /**
+     * 6253. 回环句
+     *
+     * @param sentence 给你一个字符串 sentence
+     * @return 判断它是不是一个回环句。如果是，返回 true ；否则，返回 false
+     */
+    boolean isCircularSentence(String sentence);
+
+    /**
+     * 6254. 划分技能点相等的团队
+     *
+     * @param skill 给你一个正整数数组 skill ，数组长度为偶数 n
+     * @return 返回所有团队的化学反应之和，如果无法使每个团队的技能点之和相等，则返回 -1
+     */
+    long dividePlayers(int[] skill);
+
+    /**
      * 6277. 行和列中一和零的差值
      *
      * @param grid 给你一个下标从 0 开始的 m x n 二进制矩阵 grid
