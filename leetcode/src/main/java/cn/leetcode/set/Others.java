@@ -26,6 +26,15 @@ public interface Others {
     int findPairs(int[] nums, int k);
 
     /**
+     * 541. 反转字符串 II
+     *
+     * @param s 给定一个字符串 s
+     * @param k 给定一个整数 k
+     * @return 返回反转字符串
+     */
+    String reverseStr(String s, int k);
+
+    /**
      * 605. 种花问题
      *
      * @param flowerbed flowerbed
@@ -492,6 +501,14 @@ public interface Others {
      * @return 返回 s 中 第二大 的数字，如果不存在第二大的数字，请你返回 -1
      */
     int secondHighest(String s);
+
+    /**
+     * 1805. 字符串中不同整数的数目
+     *
+     * @param word 给你一个字符串 word ,该字符串由数字和小写英文字母组成
+     * @return 返回对 word 完成替换后形成的不同整数的数目
+     */
+    int numDifferentIntegers(String word);
 
     /**
      * 1823. 找出游戏的获胜者

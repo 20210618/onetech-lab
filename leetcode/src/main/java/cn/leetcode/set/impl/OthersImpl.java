@@ -57,6 +57,31 @@ class OthersImpl implements Others {
         return ans;
     }
 
+    /**
+     * 541. 反转字符串 II
+     *
+     * @param s 给定一个字符串 s
+     * @param k 给定一个整数 k
+     * @return 返回反转字符串
+     */
+    @Override
+    public String reverseStr(String s, int k) {
+        int length = s.length();
+        char[] chars = s.toCharArray();
+        for (int i = 0; i < length; i += 2 * k) {
+            int j = Math.min(i + k, length) - 1;
+            int l = i;
+            while (l < j) {
+                chars[l] = (char) (chars[l] ^ chars[j]);
+                chars[j] = (char) (chars[l] ^ chars[j]);
+                chars[l] = (char) (chars[l] ^ chars[j]);
+                l++;
+                j--;
+            }
+        }
+        return String.valueOf(chars);
+    }
+
     @Override
     public boolean canPlaceFlowers(int[] flowerbed, int n) {
         int length = flowerbed.length;
@@ -1215,6 +1240,38 @@ class OthersImpl implements Others {
             }
         }
         return ans;
+    }
+
+    /**
+     * 1805. 字符串中不同整数的数目
+     *
+     * @param word 给你一个字符串 word ,该字符串由数字和小写英文字母组成
+     * @return 返回对 word 完成替换后形成的不同整数的数目
+     */
+    @Override
+    public int numDifferentIntegers(String word) {
+        Set<String> set = new HashSet<>();
+        int length = word.length();
+        int right = 0;
+        int left = 0;
+        while (right < length) {
+            while (left < length && !Character.isDigit(word.charAt(left))) {
+                left++;
+            }
+            if (left == length) {
+                break;
+            }
+            right = left + 1;
+            while (right < length && Character.isDigit(word.charAt(right))) {
+                right++;
+            }
+            while (right - left > 1 && word.charAt(left) == '0') {
+                left++;
+            }
+            set.add(word.substring(left, right));
+            left = right;
+        }
+        return set.size();
     }
 
     @Override
