@@ -485,6 +485,15 @@ public interface Others {
     int countMatches(List<List<String>> items, String ruleKey, String ruleValue);
 
     /**
+     * 1775. 通过最少操作次数使数组的和相等
+     *
+     * @param nums1 给你两个长度可能不等的整数数组 nums1 和 nums2
+     * @param nums2 给你两个长度可能不等的整数数组 nums1 和 nums2
+     * @return 返回使 nums1 中所有数的和与 nums2 中所有数的和相等的最少操作次数
+     */
+    int minOperations(int[] nums1, int[] nums2);
+
+    /**
      * 1779. 找到最近的有相同 X 或 Y 坐标的点
      *
      * @param x      给你两个整数 x 和 y ，表示一个坐标

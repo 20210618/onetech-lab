@@ -1188,6 +1188,46 @@ class OthersImpl implements Others {
     }
 
     /**
+     * 1775. 通过最少操作次数使数组的和相等
+     *
+     * @param nums1 给你两个长度可能不等的整数数组 nums1 和 nums2
+     * @param nums2 给你两个长度可能不等的整数数组 nums1 和 nums2
+     * @return 返回使 nums1 中所有数的和与 nums2 中所有数的和相等的最少操作次数
+     */
+    @Override
+    public int minOperations(int[] nums1, int[] nums2) {
+        if (nums1.length * 6 < nums2.length || nums2.length * 6 < nums1.length) {
+            return -1;
+        }
+        int diff = 0;
+        for (int i : nums1) {
+            diff -= i;
+        }
+        for (int i : nums2) {
+            diff += i;
+        }
+        if (diff < 0) {
+            return minOperations(nums2, nums1);
+        }
+        int[] cnt = new int[6];
+        for (int i : nums1) {
+            cnt[6 - i]++;
+        }
+        for (int i : nums2) {
+            cnt[i - 1]++;
+        }
+        int ans = 0;
+        for (int i = 5; i >= 0; i--) {
+            if (cnt[i] * i >= diff) {
+                return ans + (diff + i - 1) / i;
+            }
+            ans += cnt[i];
+            diff -= cnt[i] * i;
+        }
+        return -1;
+    }
+
+    /**
      * 1779. 找到最近的有相同 X 或 Y 坐标的点
      *
      * @param x      给你两个整数 x 和 y ，表示一个坐标
