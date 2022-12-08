@@ -520,6 +520,14 @@ public interface Others {
     int numDifferentIntegers(String word);
 
     /**
+     * 1812. 判断国际象棋棋盘中一个格子的颜色
+     *
+     * @param coordinates 给你一个字符串坐标 coordinates,表示国际象棋棋盘中一个格子的坐标
+     * @return 如果所给格子的颜色是白色，请你返回 true，如果是黑色，请返回 false
+     */
+    boolean squareIsWhite(String coordinates);
+
+    /**
      * 1823. 找出游戏的获胜者
      *
      * @param n The number of partners

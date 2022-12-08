@@ -1314,6 +1314,17 @@ class OthersImpl implements Others {
         return set.size();
     }
 
+    /**
+     * 1812. 判断国际象棋棋盘中一个格子的颜色
+     *
+     * @param coordinates 给你一个字符串坐标 coordinates,表示国际象棋棋盘中一个格子的坐标
+     * @return 如果所给格子的颜色是白色，请你返回 true，如果是黑色，请返回 false
+     */
+    @Override
+    public boolean squareIsWhite(String coordinates) {
+        return (coordinates.charAt(0) - 'a') % 2 == (coordinates.charAt(1) - '0') % 2;
+    }
+
     @Override
     public int findTheWinner(int n, int k) {
         List<Integer> list = new ArrayList<>();
