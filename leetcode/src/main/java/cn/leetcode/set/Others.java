@@ -35,6 +35,14 @@ public interface Others {
     String reverseStr(String s, int k);
 
     /**
+     * 557. 反转字符串中的单词 III
+     *
+     * @param s 给定一个字符串 s
+     * @return 反转字符串中每个单词的字符顺序，同时仍保留空格和单词的初始顺序
+     */
+    String reverseWords(String s);
+
+    /**
      * 605. 种花问题
      *
      * @param flowerbed flowerbed
@@ -84,6 +92,14 @@ public interface Others {
      * @return true or false
      */
     boolean hasAlternatingBits(int n);
+
+    /**
+     * 696. 计数二进制子串
+     *
+     * @param s 给定一个字符串 s
+     * @return 返回具有相同数量 0 和 1 的非空（连续）子字符串的数量
+     */
+    int countBinarySubstrings(String s);
 
     /**
      * 699. 掉落的方块
@@ -502,6 +518,14 @@ public interface Others {
      * @return 请返回距离你当前位置曼哈顿距离最近的有效点的下标(下标从 0 开始)
      */
     int nearestValidPoint(int x, int y, int[][] points);
+
+    /**
+     * 1780. 判断一个数字是否可以表示成三的幂的和
+     *
+     * @param n 给你一个整数 n
+     * @return 如果可以将 n 表示成若干个不同的三的幂之和，返回 true ，否则返回 false
+     */
+    boolean checkPowersOfThree(int n);
 
     /**
      * 1796. 字符串中第二大的数字

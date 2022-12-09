@@ -70,16 +70,40 @@ class OthersImpl implements Others {
         char[] chars = s.toCharArray();
         for (int i = 0; i < length; i += 2 * k) {
             int j = Math.min(i + k, length) - 1;
-            int l = i;
-            while (l < j) {
-                chars[l] = (char) (chars[l] ^ chars[j]);
-                chars[j] = (char) (chars[l] ^ chars[j]);
-                chars[l] = (char) (chars[l] ^ chars[j]);
-                l++;
-                j--;
-            }
+            swap(chars, i, j);
         }
         return String.valueOf(chars);
+    }
+
+    /**
+     * 557. 反转字符串中的单词 III
+     *
+     * @param s 给定一个字符串 s
+     * @return 反转字符串中每个单词的字符顺序，同时仍保留空格和单词的初始顺序
+     */
+    @Override
+    public String reverseWords(String s) {
+        int length = s.length();
+        char[] chars = s.toCharArray();
+        for (int i = 0; i < length; i++) {
+            int left = i;
+            while (i < length && s.charAt(i) != ' ') {
+                i++;
+            }
+            int right = i - 1;
+            swap(chars, left, right);
+        }
+        return String.valueOf(chars);
+    }
+
+    private void swap(char[] chars, int left, int right) {
+        while (left < right) {
+            chars[left] = (char) (chars[left] ^ chars[right]);
+            chars[right] = (char) (chars[left] ^ chars[right]);
+            chars[left] = (char) (chars[left] ^ chars[right]);
+            left++;
+            right--;
+        }
     }
 
     @Override
@@ -178,6 +202,30 @@ class OthersImpl implements Others {
             sum = sum * 4 + (sum % 2 == 0 ? 2 : 1);
         }
         return sum == n;
+    }
+
+    /**
+     * 696. 计数二进制子串
+     *
+     * @param s 给定一个字符串 s
+     * @return 返回具有相同数量 0 和 1 的非空（连续）子字符串的数量
+     */
+    @Override
+    public int countBinarySubstrings(String s) {
+        int ans = 0;
+        int latest = 0;
+        int length = s.length();
+        for (int i = 0; i < length; ) {
+            int cnt = 0;
+            char c = s.charAt(i);
+            while (i < length && s.charAt(i) == c) {
+                i++;
+                cnt++;
+            }
+            ans += Math.min(cnt, latest);
+            latest = cnt;
+        }
+        return ans;
     }
 
     @Override
@@ -1256,6 +1304,23 @@ class OthersImpl implements Others {
             }
         }
         return ans;
+    }
+
+    /**
+     * 1780. 判断一个数字是否可以表示成三的幂的和
+     *
+     * @param n 给你一个整数 n
+     * @return 如果可以将 n 表示成若干个不同的三的幂之和，返回 true ，否则返回 false
+     */
+    @Override
+    public boolean checkPowersOfThree(int n) {
+        while (n > 0) {
+            if (n % 3 == 2) {
+                return false;
+            }
+            n /= 3;
+        }
+        return true;
     }
 
     /**
