@@ -1406,6 +1406,23 @@ class OthersImpl implements Others {
         return list.get(0) + 1;
     }
 
+    /**
+     * 1827. 最少操作使数组递增
+     *
+     * @param nums 一个整数数组 nums
+     * @return 返回使 nums 严格递增的最少操作次数
+     */
+    @Override
+    public int minOperations(int[] nums) {
+        int ans = 0;
+        int pre = nums[0] - 1;
+        for (int num : nums) {
+            pre = Math.max(pre + 1, num);
+            ans += pre - num;
+        }
+        return ans;
+    }
+
     @Override
     public int maxConsecutiveAnswers(String answerKey, int k) {
         int ans = 0;

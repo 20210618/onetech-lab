@@ -282,6 +282,80 @@ public class ContestImpl implements Contest {
     }
 
     /**
+     * 6257. 删除每行中的最大值
+     *
+     * @param grid 一个 m x n 大小的矩阵 grid
+     * @return 从每一行删除值最大的元素, 将删除元素中的最大值与答案相加. 返回执行上述操作后的答案
+     */
+    @Override
+    public int deleteGreatestValue(int[][] grid) {
+        int length = grid[0].length;
+        int[] maxS = new int[length];
+        for (int[] ints : grid) {
+            Arrays.sort(ints);
+            for (int i = 0; i < length; i++) {
+                maxS[i] = Math.max(maxS[i], ints[i]);
+            }
+        }
+        return Arrays.stream(maxS).sum();
+    }
+
+    /**
+     * 6258. 数组中最长的方波
+     *
+     * @param nums 一个整数数组 nums
+     * @return 返回 nums 中 最长方波 的长度
+     */
+    @Override
+    public int longestSquareStreak(int[] nums) {
+        Arrays.sort(nums);
+        Set<Integer> set = new HashSet<>();
+        for (int num : nums) {
+            set.add(num);
+        }
+        int ans = -1;
+        int length = nums.length;
+        for (int i = 0; i < length - 1; i++) {
+            int cnt = 1;
+            int val = nums[i];
+            while (!set.isEmpty() && set.contains(val * val)) {
+                set.remove(val * val);
+                val *= val;
+                cnt++;
+            }
+            if (cnt == 1) {
+                cnt = -1;
+            }
+            ans = Math.max(ans, cnt);
+        }
+        return ans;
+    }
+
+    /**
+     * 6261. 数组中字符串的最大值
+     *
+     * @param strs 一个字符串数组 strs
+     * @return 返回 strs 中字符串的 最大值
+     */
+    @Override
+    public int maximumValue(String[] strs) {
+        int ans = 0;
+        for (String str : strs) {
+            int sum = 0;
+            for (char c : str.toCharArray()) {
+                if (Character.isDigit(c)) {
+                    sum = sum * 10 + c - '0';
+                } else {
+                    sum = str.length();
+                    break;
+                }
+            }
+            ans = Math.max(ans, sum);
+        }
+        return ans;
+    }
+
+    /**
      * 6277. 行和列中一和零的差值
      *
      * @param grid 给你一个下标从 0 开始的 m x n 二进制矩阵 grid

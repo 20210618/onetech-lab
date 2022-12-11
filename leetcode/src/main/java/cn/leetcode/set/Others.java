@@ -561,6 +561,14 @@ public interface Others {
     int findTheWinner(int n, int k);
 
     /**
+     * 1827. 最少操作使数组递增
+     *
+     * @param nums 一个整数数组 nums
+     * @return 返回使 nums 严格递增的最少操作次数
+     */
+    int minOperations(int[] nums);
+
+    /**
      * 2024. 考试的最大困扰度
      *
      * @param answerKey String of answers
