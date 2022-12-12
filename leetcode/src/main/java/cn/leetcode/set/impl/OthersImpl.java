@@ -1324,6 +1324,34 @@ class OthersImpl implements Others {
     }
 
     /**
+     * 1781. 所有子字符串美丽值之和
+     *
+     * @param s 一个字符串 s
+     * @return 返回它所有子字符串的 美丽值 之和
+     */
+    @Override
+    public int beautySum(String s) {
+        int ans = 0;
+        int length = s.length();
+        for (int i = 0; i < length - 1; i++) {
+            int[] chars = new int[26];
+            for (int j = i; j < length; j++) {
+                ++chars[s.charAt(j) - 'a'];
+                int max = Integer.MIN_VALUE;
+                int min = Integer.MAX_VALUE;
+                for (int val : chars) {
+                    if (val > 0) {
+                        max = Math.max(max, val);
+                        min = Math.min(min, val);
+                    }
+                }
+                ans += max - min;
+            }
+        }
+        return ans;
+    }
+
+    /**
      * 1796. 字符串中第二大的数字
      *
      * @param s 一个混合字符串 s

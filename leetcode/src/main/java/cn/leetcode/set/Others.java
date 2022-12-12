@@ -528,6 +528,14 @@ public interface Others {
     boolean checkPowersOfThree(int n);
 
     /**
+     * 1781. 所有子字符串美丽值之和
+     *
+     * @param s 一个字符串 s
+     * @return 返回它所有子字符串的 美丽值 之和
+     */
+    int beautySum(String s);
+
+    /**
      * 1796. 字符串中第二大的数字
      *
      * @param s 一个混合字符串 s
