@@ -577,6 +577,14 @@ public interface Others {
     int minOperations(int[] nums);
 
     /**
+     * 1832. 判断句子是否为全字母句
+     *
+     * @param sentence 一个仅由小写英文字母组成的字符串 sentence
+     * @return 判断 sentence 是否为全字母句
+     */
+    boolean checkIfPangram(String sentence);
+
+    /**
      * 2024. 考试的最大困扰度
      *
      * @param answerKey String of answers

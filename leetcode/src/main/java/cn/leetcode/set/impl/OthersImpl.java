@@ -1451,6 +1451,21 @@ class OthersImpl implements Others {
         return ans;
     }
 
+    /**
+     * 1832. 判断句子是否为全字母句
+     *
+     * @param sentence 一个仅由小写英文字母组成的字符串 sentence
+     * @return 判断 sentence 是否为全字母句
+     */
+    @Override
+    public boolean checkIfPangram(String sentence) {
+        int ans = 0;
+        for (char c : sentence.toCharArray()) {
+            ans |= 1 << (c - 'a');
+        }
+        return ans == (1 << 26) - 1;
+    }
+
     @Override
     public int maxConsecutiveAnswers(String answerKey, int k) {
         int ans = 0;
