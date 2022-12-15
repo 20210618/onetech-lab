@@ -1466,6 +1466,33 @@ class OthersImpl implements Others {
         return ans == (1 << 26) - 1;
     }
 
+    /**
+     * 1945. 字符串转化后的各位数字之和
+     *
+     * @param s 一个由小写字母组成的字符串 s
+     * @param k 一个整数 k
+     * @return 返回执行上述操作后得到的结果整数
+     */
+    @Override
+    public int getLucky(String s, int k) {
+        StringBuilder str = new StringBuilder();
+        for (int i = 0; i < k; i++) {
+            int sum = 0;
+            if (i == 0) {
+                for (char c : s.toCharArray()) {
+                    str.append(c - 'a' + 1);
+                }
+            }
+            String temp = str.toString();
+            for (char c : temp.toCharArray()) {
+                sum += c - '0';
+            }
+            str.delete(0, str.length());
+            str.append(sum);
+        }
+        return Integer.parseInt(str.toString());
+    }
+
     @Override
     public int maxConsecutiveAnswers(String answerKey, int k) {
         int ans = 0;

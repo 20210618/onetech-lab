@@ -585,6 +585,15 @@ public interface Others {
     boolean checkIfPangram(String sentence);
 
     /**
+     * 1945. 字符串转化后的各位数字之和
+     *
+     * @param s 一个由小写字母组成的字符串 s
+     * @param k 一个整数 k
+     * @return 返回执行上述操作后得到的结果整数
+     */
+    int getLucky(String s, int k);
+
+    /**
      * 2024. 考试的最大困扰度
      *
      * @param answerKey String of answers
