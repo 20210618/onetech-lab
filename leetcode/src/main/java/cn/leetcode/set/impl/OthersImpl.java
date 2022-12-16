@@ -1352,6 +1352,23 @@ class OthersImpl implements Others {
     }
 
     /**
+     * 1785. 构成特定和需要添加的最少元素
+     *
+     * @param nums  一个整数数组 nums
+     * @param limit 两个整数 limit 与 goal
+     * @param goal  两个整数 limit 与 goal
+     * @return 返回使数组元素总和等于 goal 所需要向数组中添加的最少元素数量
+     */
+    @Override
+    public int minElements(int[] nums, int limit, int goal) {
+        long sum = -goal;
+        for (int num : nums) {
+            sum += num;
+        }
+        return (int) ((Math.abs(sum) + limit - 1) / limit);
+    }
+
+    /**
      * 1796. 字符串中第二大的数字
      *
      * @param s 一个混合字符串 s

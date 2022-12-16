@@ -536,6 +536,16 @@ public interface Others {
     int beautySum(String s);
 
     /**
+     * 1785. 构成特定和需要添加的最少元素
+     *
+     * @param nums  一个整数数组 nums
+     * @param limit 两个整数 limit 与 goal
+     * @param goal  两个整数 limit 与 goal
+     * @return 返回使数组元素总和等于 goal 所需要向数组中添加的最少元素数量
+     */
+    int minElements(int[] nums, int limit, int goal);
+
+    /**
      * 1796. 字符串中第二大的数字
      *
      * @param s 一个混合字符串 s
