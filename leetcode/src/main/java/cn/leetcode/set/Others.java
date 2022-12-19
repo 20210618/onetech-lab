@@ -483,6 +483,34 @@ public interface Others {
     boolean check(int[] nums);
 
     /**
+     * 1753. 移除石子的最大得分
+     *
+     * @param a 三个整数 a 、b 和 c
+     * @param b 三个整数 a 、b 和 c
+     * @param c 三个整数 a 、b 和 c
+     * @return 返回可以得到的最大分数
+     */
+    int maximumScore(int a, int b, int c);
+
+    /**
+     * 1760. 袋子里最少数目的球
+     *
+     * @param nums          一个整数数组 nums
+     * @param maxOperations 一个整数 maxOperations
+     * @return 返回进行上述操作后的最小开销
+     */
+    int minimumSize(int[] nums, int maxOperations);
+
+    /**
+     * 1763. 最长的美好子字符串
+     *
+     * @param s 一个字符串 s
+     * @return 返回 s 最长的美好子字符串。如果有多个答案，请你返回最早出现的一个。
+     * 如果不存在美好子字符串，请你返回一个空字符串
+     */
+    String longestNiceSubstring(String s);
+
+    /**
      * 1769. 移动所有球到每个盒子所需的最小操作数
      *
      * @param boxes 给你一个长度为 n 的二进制字符串 boxes
@@ -602,6 +630,25 @@ public interface Others {
      * @return 返回执行上述操作后得到的结果整数
      */
     int getLucky(String s, int k);
+
+    /**
+     * 1971. 寻找图中是否存在路径
+     *
+     * @param n           一个具有 n 个顶点的双向图
+     * @param edges       图中的边用一个二维整数数组 edges 表示
+     * @param source      顶点 source
+     * @param destination 顶点 destination
+     * @return 是否存在从顶点 source 开始，到顶点 destination 结束的有效路径
+     */
+    boolean validPath(int n, int[][] edges, int source, int destination);
+
+    /**
+     * 2011. 执行操作后的变量值
+     *
+     * @param operations 一个字符串数组 operations
+     * @return 返回执行所有操作后，X 的最终值
+     */
+    int finalValueAfterOperations(String[] operations);
 
     /**
      * 2024. 考试的最大困扰度

@@ -356,6 +356,52 @@ public class ContestImpl implements Contest {
     }
 
     /**
+     * 6269. 到目标字符串的最短距离
+     *
+     * @param words      给一个下标从 0 开始的环形字符串数组 words
+     * @param target     一个字符串 target
+     * @param startIndex 从 startIndex 开始，你一次可以用 1 步移动到下一个或者前一个单词
+     * @return 返回到达目标字符串 target 所需的最短距离。如果 words 中不存在字符串 target ，返回 -1
+     */
+    @Override
+    public int closetTarget(String[] words, String target, int startIndex) {
+        int length = words.length;
+        int ans = length;
+        for (int i = 0; i < length; i++) {
+            if (words[i].equals(target)) {
+                ans = Math.min(ans, Math.min(Math.abs(i - startIndex), length - Math.abs(i - startIndex)));
+            }
+        }
+        return ans == length ? -1 : ans;
+    }
+
+    /**
+     * 6273. 最多可以摧毁的敌人城堡数目
+     *
+     * @param forts 一个长度为 n，下标从 0 开始的整数数组 forts
+     * @return 返回最多可以摧毁的敌人城堡数目
+     */
+    @Override
+    public int captureForts(int[] forts) {
+        int ans = 0;
+        int length = forts.length;
+        for (int i = 0; i < length; i++) {
+            int start = i;
+            if (forts[start] == -1 || forts[start] == 1) {
+                i++;
+                while (i < length && forts[i] == 0) {
+                    i++;
+                }
+                if (i < length && Math.abs(forts[i] - forts[start]) == 2) {
+                    ans = Math.max(ans, i - start - 1);
+                }
+                i--;
+            }
+        }
+        return ans;
+    }
+
+    /**
      * 6277. 行和列中一和零的差值
      *
      * @param grid 给你一个下标从 0 开始的 m x n 二进制矩阵 grid

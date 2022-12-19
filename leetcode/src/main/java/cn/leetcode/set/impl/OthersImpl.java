@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -1194,6 +1195,85 @@ class OthersImpl implements Others {
     }
 
     /**
+     * 1753. 移除石子的最大得分
+     *
+     * @param a 三个整数 a 、b 和 c
+     * @param b 三个整数 a 、b 和 c
+     * @param c 三个整数 a 、b 和 c
+     * @return 返回可以得到的最大分数
+     */
+    @Override
+    public int maximumScore(int a, int b, int c) {
+        int sum = a + b + c;
+        int maxValue = Math.max(a, Math.max(b, c));
+        return Math.min(sum / 2, sum - maxValue);
+    }
+
+    /**
+     * 1760. 袋子里最少数目的球
+     *
+     * @param nums          一个整数数组 nums
+     * @param maxOperations 一个整数 maxOperations
+     * @return 返回进行上述操作后的最小开销
+     */
+    @Override
+    public int minimumSize(int[] nums, int maxOperations) {
+        int left = 1;
+        int right = -1;
+        if (Arrays.stream(nums).max().isPresent()) {
+            right = Arrays.stream(nums).max().getAsInt();
+        }
+        int ans = 0;
+        while (left <= right) {
+            int y = left + (right - left) / 2;
+            long ops = 0L;
+            for (int num : nums) {
+                ops += (num - 1) / y;
+            }
+            if (ops <= maxOperations) {
+                ans = y;
+                right = y - 1;
+            } else {
+                left = y + 1;
+            }
+        }
+        return ans;
+    }
+
+    /**
+     * 1763. 最长的美好子字符串
+     *
+     * @param s 一个字符串 s
+     * @return 返回 s 最长的美好子字符串。如果有多个答案，请你返回最早出现的一个。
+     * 如果不存在美好子字符串，请你返回一个空字符串
+     */
+    @Override
+    public String longestNiceSubstring(String s) {
+        int len = 0;
+        int start = 0;
+        int length = s.length();
+        for (int size = length; size > 0; size--) {
+            for (int i = 0; i + size <= length; i++) {
+                int lower = 0;
+                int upper = 0;
+                String substring = s.substring(i, i + size);
+                for (char c : substring.toCharArray()) {
+                    if (Character.isUpperCase(c)) {
+                        upper |= 1 << (c - 'A');
+                    } else {
+                        lower |= 1 << (c - 'a');
+                    }
+                }
+                if (lower == upper && size > len) {
+                    start = i;
+                    len = size;
+                }
+            }
+        }
+        return s.substring(start, start + len);
+    }
+
+    /**
      * 1769. 移动所有球到每个盒子所需的最小操作数
      *
      * @param boxes 给你一个长度为 n 的二进制字符串 boxes
@@ -1508,6 +1588,62 @@ class OthersImpl implements Others {
             str.append(sum);
         }
         return Integer.parseInt(str.toString());
+    }
+
+    /**
+     * 1971. 寻找图中是否存在路径
+     *
+     * @param n           一个具有 n 个顶点的双向图
+     * @param edges       图中的边用一个二维整数数组 edges 表示
+     * @param source      顶点 source
+     * @param destination 顶点 destination
+     * @return 是否存在从顶点 source 开始，到顶点 destination 结束的有效路径
+     */
+    @Override
+    public boolean validPath(int n, int[][] edges, int source, int destination) {
+        List<List<Integer>> matrix = new ArrayList<>();
+        for (int i = 0; i < n; i++) {
+            matrix.add(new ArrayList<>());
+        }
+        for (int[] edge : edges) {
+            int x = edge[0];
+            int y = edge[1];
+            matrix.get(x).add(y);
+            matrix.get(y).add(x);
+        }
+        boolean[] visited = new boolean[n];
+        Deque<Integer> deque = new ArrayDeque<>();
+        deque.push(source);
+        visited[source] = true;
+        while (!deque.isEmpty()) {
+            int vertex = deque.poll();
+            if (vertex == destination) {
+                break;
+            }
+            List<Integer> list = matrix.get(vertex);
+            for (Integer integer : list) {
+                if (!visited[integer]) {
+                    deque.push(integer);
+                    visited[integer] = true;
+                }
+            }
+        }
+        return visited[destination];
+    }
+
+    /**
+     * 2011. 执行操作后的变量值
+     *
+     * @param operations 一个字符串数组 operations
+     * @return 返回执行所有操作后，X 的最终值
+     */
+    @Override
+    public int finalValueAfterOperations(String[] operations) {
+        int ans = 0;
+        for (String operation : operations) {
+            ans += operation.charAt(1) == '-' ? -1 : 1;
+        }
+        return ans;
     }
 
     @Override

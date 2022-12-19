@@ -133,6 +133,24 @@ public interface Contest {
     int maximumValue(String[] strs);
 
     /**
+     * 6269. 到目标字符串的最短距离
+     *
+     * @param words      给一个下标从 0 开始的环形字符串数组 words
+     * @param target     一个字符串 target
+     * @param startIndex 从 startIndex 开始，你一次可以用 1 步移动到下一个或者前一个单词
+     * @return 返回到达目标字符串 target 所需的最短距离。如果 words 中不存在字符串 target ，返回 -1
+     */
+    int closetTarget(String[] words, String target, int startIndex);
+
+    /**
+     * 6273. 最多可以摧毁的敌人城堡数目
+     *
+     * @param forts 一个长度为 n，下标从 0 开始的整数数组 forts
+     * @return 返回最多可以摧毁的敌人城堡数目
+     */
+    int captureForts(int[] forts);
+
+    /**
      * 6277. 行和列中一和零的差值
      *
      * @param grid 给你一个下标从 0 开始的 m x n 二进制矩阵 grid
