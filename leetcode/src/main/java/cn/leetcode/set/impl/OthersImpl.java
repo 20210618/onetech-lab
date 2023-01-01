@@ -1143,6 +1143,23 @@ class OthersImpl implements Others {
     }
 
     /**
+     * 1739. 放置盒子
+     *
+     * @param n 一个整数 n
+     * @return 返回接触地面的盒子的最少可能数量
+     */
+    @Override
+    public int minimumBoxes(int n) {
+        int i = (int) Math.pow(6.0 * n, 1.0 / 3);
+        if (((long) i * (i + 1) * (i + 2) / 6) - n < 0) {
+            i++;
+        }
+        n -= (long) i * (i - 1) * (i + 1) / 6;
+        int j = (int) Math.ceil((Math.sqrt((long) 8 * n + 1) - 1) / 2);
+        return (i - 1) * i / 2 + j;
+    }
+
+    /**
      * 1742. 盒子中小球的最大数量
      *
      * @param lowLimit  给你一个整数 lowLimit
@@ -1165,6 +1182,28 @@ class OthersImpl implements Others {
             ans = Math.max(ans, val);
         }
         return ans;
+    }
+
+    /**
+     * 1750. 删除字符串两端相同字符后的最短长度
+     *
+     * @param s 一个只包含字符 'a'，'b' 和 'c' 的字符串 s
+     * @return 返回对字符串 s 执行上面操作任意次以后（可能 0 次），能得到的最短长度
+     */
+    @Override
+    public int minimumLength(String s) {
+        int left = 0;
+        int right = s.length() - 1;
+        while (left < right && s.charAt(left) == s.charAt(right)) {
+            char val = s.charAt(left++);
+            while (left <= right && s.charAt(left) == val) {
+                left++;
+            }
+            while (left <= right && s.charAt(right) == val) {
+                right--;
+            }
+        }
+        return right - left + 1;
     }
 
     /**
@@ -1207,6 +1246,33 @@ class OthersImpl implements Others {
         int sum = a + b + c;
         int maxValue = Math.max(a, Math.max(b, c));
         return Math.min(sum / 2, sum - maxValue);
+    }
+
+    /**
+     * 1759. 统计同构子字符串的数目
+     *
+     * @param s 一个字符串 s
+     * @return 返回 s 中同构子字符串的数目。由于答案可能很大，只需返回对 1000000007 取余后的结果
+     */
+    @Override
+    public int countHomogenous(String s) {
+        int cnt = 0;
+        long ans = 0;
+        char pre = s.charAt(0);
+        final int MOD = 1000000007;
+        int length = s.length();
+        for (int i = 0; i < length; i++) {
+            char val = s.charAt(i);
+            if (pre == val) {
+                cnt++;
+            } else {
+                ans += (long) cnt * (cnt + 1) / 2;
+                cnt = 1;
+                pre = val;
+            }
+        }
+        ans += (long) cnt * (cnt + 1) / 2;
+        return (int) (ans % MOD);
     }
 
     /**
@@ -1706,6 +1772,55 @@ class OthersImpl implements Others {
         return ans;
     }
 
+    /**
+     * 2032. 至少在两个数组中出现的值
+     *
+     * @param nums1 三个整数数组 nums1
+     * @param nums2 三个整数数组 nums2
+     * @param nums3 三个整数数组 nums3
+     * @return 构造并返回一个 元素各不相同的数组，且由至少在两个数组中出现的所有值组成
+     */
+    @Override
+    public List<Integer> twoOutOfThree(int[] nums1, int[] nums2, int[] nums3) {
+        Map<Integer, Integer> map = new HashMap<>();
+        for (int i : nums1) {
+            map.put(i, 1);
+        }
+        for (int i : nums2) {
+            map.put(i, map.getOrDefault(i, 0) | 2);
+        }
+        for (int i : nums3) {
+            map.put(i, map.getOrDefault(i, 0) | 4);
+        }
+        List<Integer> ans = new ArrayList<>();
+        for (Map.Entry<Integer, Integer> entry : map.entrySet()) {
+            Integer value = entry.getValue();
+            if ((value & (value - 1)) != 0) {
+                ans.add(entry.getKey());
+            }
+        }
+        return ans;
+    }
+
+    /**
+     * 2037. 使每位学生都有座位的最少移动次数
+     *
+     * @param seats    一个长度为 n 的数组 seats
+     * @param students 一个长度为 n 的数组 students
+     * @return 返回使所有学生都有座位坐的最少移动次数
+     */
+    @Override
+    public int minMovesToSeat(int[] seats, int[] students) {
+        Arrays.sort(seats);
+        Arrays.sort(students);
+        int ans = 0;
+        int length = seats.length;
+        for (int i = 0; i < length; i++) {
+            ans += Math.abs(students[i] - seats[i]);
+        }
+        return ans;
+    }
+
     @Override
     public int minimumSum(int num) {
         int[] array = new int[4];
@@ -1783,6 +1898,24 @@ class OthersImpl implements Others {
             }
         }
         return cnt;
+    }
+
+    /**
+     * 2351. 第一个出现两次的字母
+     *
+     * @param s 一个由小写英文字母组成的字符串 s
+     * @return 返回第一个出现两次的字母
+     */
+    @Override
+    public char repeatedCharacter(String s) {
+        Set<Character> set = new HashSet<>();
+        for (char c : s.toCharArray()) {
+            if (set.contains(c)) {
+                return c;
+            }
+            set.add(c);
+        }
+        return s.charAt(0);
     }
 
     /**

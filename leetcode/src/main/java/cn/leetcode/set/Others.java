@@ -466,6 +466,14 @@ public interface Others {
     int largestAltitude(int[] gain);
 
     /**
+     * 1739. 放置盒子
+     *
+     * @param n 一个整数 n
+     * @return 返回接触地面的盒子的最少可能数量
+     */
+    int minimumBoxes(int n);
+
+    /**
      * 1742. 盒子中小球的最大数量
      *
      * @param lowLimit  给你一个整数 lowLimit
@@ -473,6 +481,14 @@ public interface Others {
      * @return 返回放有最多小球的盒子中的小球数量
      */
     int countBalls(int lowLimit, int highLimit);
+
+    /**
+     * 1750. 删除字符串两端相同字符后的最短长度
+     *
+     * @param s 一个只包含字符 'a'，'b' 和 'c' 的字符串 s
+     * @return 返回对字符串 s 执行上面操作任意次以后（可能 0 次），能得到的最短长度
+     */
+    int minimumLength(String s);
 
     /**
      * 1752. 检查数组是否经排序和轮转得到
@@ -491,6 +507,14 @@ public interface Others {
      * @return 返回可以得到的最大分数
      */
     int maximumScore(int a, int b, int c);
+
+    /**
+     * 1759. 统计同构子字符串的数目
+     *
+     * @param s 一个字符串 s
+     * @return 返回 s 中同构子字符串的数目。由于答案可能很大，只需返回对 1000000007 取余后的结果
+     */
+    int countHomogenous(String s);
 
     /**
      * 1760. 袋子里最少数目的球
@@ -678,6 +702,25 @@ public interface Others {
     int[] missingRolls(int[] rolls, int mean, int n);
 
     /**
+     * 2032. 至少在两个数组中出现的值
+     *
+     * @param nums1 三个整数数组 nums1
+     * @param nums2 三个整数数组 nums2
+     * @param nums3 三个整数数组 nums3
+     * @return 构造并返回一个 元素各不相同的数组，且由至少在两个数组中出现的所有值组成
+     */
+    List<Integer> twoOutOfThree(int[] nums1, int[] nums2, int[] nums3);
+
+    /**
+     * 2037. 使每位学生都有座位的最少移动次数
+     *
+     * @param seats    一个长度为 n 的数组 seats
+     * @param students 一个长度为 n 的数组 students
+     * @return 返回使所有学生都有座位坐的最少移动次数
+     */
+    int minMovesToSeat(int[] seats, int[] students);
+
+    /**
      * 2160. 拆分数位后四位数字的最小和
      *
      * @param num num
@@ -709,6 +752,14 @@ public interface Others {
      * @return Return the number of hills and valleys in nums.
      */
     int countHillValley(int[] nums);
+
+    /**
+     * 2351. 第一个出现两次的字母
+     *
+     * @param s 一个由小写英文字母组成的字符串 s
+     * @return 返回第一个出现两次的字母
+     */
+    char repeatedCharacter(String s);
 
     /**
      * 2487. 从链表中移除节点
