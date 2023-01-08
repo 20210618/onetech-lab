@@ -12,6 +12,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.PriorityQueue;
 import java.util.Set;
 
 /**
@@ -218,6 +219,34 @@ public class ContestImpl implements Contest {
     }
 
     /**
+     * 6250. 行和列中一和零的差值
+     *
+     * @param grid 给你一个下标从 0 开始的 m x n 二进制矩阵 grid
+     * @return 请你返回差值矩阵 diff
+     */
+    @Override
+    public int[][] onesMinusZeros(int[][] grid) {
+        int row = grid.length;
+        int column = grid[0].length;
+        int[] rowValue = new int[row];
+        int[] columnValue = new int[column];
+        for (int i = 0; i < row; i++) {
+            for (int j = 0; j < column; j++) {
+                int val = grid[i][j] == 1 ? 1 : -1;
+                rowValue[i] += val;
+                columnValue[j] += val;
+            }
+        }
+        int[][] ans = new int[row][column];
+        for (int i = 0; i < row; i++) {
+            for (int j = 0; j < column; j++) {
+                ans[i][j] += rowValue[i] + columnValue[j];
+            }
+        }
+        return ans;
+    }
+
+    /**
      * 6253. 回环句
      *
      * @param sentence 给你一个字符串 sentence
@@ -402,30 +431,67 @@ public class ContestImpl implements Contest {
     }
 
     /**
-     * 6277. 行和列中一和零的差值
+     * 6281. 正整数和负整数的最大计数
      *
-     * @param grid 给你一个下标从 0 开始的 m x n 二进制矩阵 grid
-     * @return 请你返回差值矩阵 diff
+     * @param nums 一个按非递减顺序排列的数组 nums
+     * @return 返回正整数数目和负整数数目中的最大值
      */
     @Override
-    public int[][] onesMinusZeros(int[][] grid) {
-        int row = grid.length;
-        int column = grid[0].length;
-        int[] rowValue = new int[row];
-        int[] columnValue = new int[column];
-        for (int i = 0; i < row; i++) {
-            for (int j = 0; j < column; j++) {
-                int val = grid[i][j] == 1 ? 1 : -1;
-                rowValue[i] += val;
-                columnValue[j] += val;
+    public int maximumCount(int[] nums) {
+        int neg = 0;
+        int zero = 0;
+        for (int num : nums) {
+            if (num < 0) {
+                neg++;
+            } else if (num == 0) {
+                zero++;
             }
         }
-        int[][] ans = new int[row][column];
-        for (int i = 0; i < row; i++) {
-            for (int j = 0; j < column; j++) {
-                ans[i][j] += rowValue[i] + columnValue[j];
-            }
+        return Math.max(nums.length - neg - zero, neg);
+    }
+
+    /**
+     * 6282. 执行 K 次操作后的最大分数
+     *
+     * @param nums 一个下标从 0 开始的整数数组 nums
+     * @param k    一个整数 k
+     * @return 返回在恰好执行 k 次操作后，你可能获得的最大分数
+     */
+    @Override
+    public long maxKelements(int[] nums, int k) {
+        PriorityQueue<Integer> priorityQueue = new PriorityQueue<>((a, b) -> b - a);
+        for (int num : nums) {
+            priorityQueue.add(num);
         }
-        return ans;
+        long sum = 0;
+        for (int i = 0; i < k && !priorityQueue.isEmpty(); i++) {
+            Integer poll = priorityQueue.poll();
+            sum += poll;
+            priorityQueue.add((int) Math.ceil(poll / 3.0));
+        }
+        return sum;
+    }
+
+    /**
+     * 6285. 根据规则将箱子分类
+     *
+     * @param length 四个整数之一 length
+     * @param width  四个整数之一 width
+     * @param height 四个整数之一 height
+     * @param mass   四个整数之一 mass
+     * @return 返回一个表示箱子类别的字符串
+     */
+    @Override
+    public String categorizeBox(int length, int width, int height, int mass) {
+        boolean bulky = Math.max(length, Math.max(width, height)) >= 10000 || length * width * height >= Math.pow(10, 9);
+        boolean heavy = mass >= 100;
+        if (heavy && bulky) {
+            return "Both";
+        } else if (heavy) {
+            return "Heavy";
+        } else if (bulky) {
+            return "Bulky";
+        }
+        return "Neither";
     }
 }

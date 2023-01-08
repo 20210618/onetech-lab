@@ -19,6 +19,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.PriorityQueue;
 import java.util.Queue;
 import java.util.Set;
 import java.util.Stack;
@@ -1539,6 +1540,58 @@ class OthersImpl implements Others {
     }
 
     /**
+     * 1801. 积压订单中的订单总数
+     *
+     * @param orders 一个二维整数数组 orders
+     * @return 返回积压订单中的订单总数
+     */
+    @Override
+    public int getNumberOfBacklogOrders(int[][] orders) {
+        PriorityQueue<int[]> buy = new PriorityQueue<>((a, b) -> b[0] - a[0]);
+        PriorityQueue<int[]> sell = new PriorityQueue<>(Comparator.comparingInt(a -> a[0]));
+        for (int[] order : orders) {
+            int price = order[0];
+            int amount = order[1];
+            if (order[2] == 0) {
+                while (amount > 0 && !sell.isEmpty() && sell.peek()[0] <= price) {
+                    int[] sellItem = sell.poll();
+                    int value = Math.min(amount, sellItem[1]);
+                    sellItem[1] -= value;
+                    amount -= value;
+                    if (sellItem[1] > 0) {
+                        sell.offer(sellItem);
+                    }
+                }
+                if (amount > 0) {
+                    buy.offer(new int[]{price, amount});
+                }
+            } else {
+                while (amount > 0 && !buy.isEmpty() && buy.peek()[0] >= price) {
+                    int[] buyItem = buy.poll();
+                    int value = Math.min(amount, buyItem[1]);
+                    amount -= value;
+                    buyItem[1] -= value;
+                    if (buyItem[1] > 0) {
+                        buy.offer(buyItem);
+                    }
+                }
+                if (amount > 0) {
+                    sell.offer(new int[]{price, amount});
+                }
+            }
+        }
+        int ans = 0;
+        final int MOD = 1000000007;
+        for (int[] ints : sell) {
+            ans = (ans + ints[1]) % MOD;
+        }
+        for (int[] ints : buy) {
+            ans = (ans + ints[1]) % MOD;
+        }
+        return ans;
+    }
+
+    /**
      * 1805. 字符串中不同整数的数目
      *
      * @param word 给你一个字符串 word ,该字符串由数字和小写英文字母组成
@@ -1821,6 +1874,32 @@ class OthersImpl implements Others {
         return ans;
     }
 
+    /**
+     * 2042. 检查句子中的数字是否递增
+     *
+     * @param s 一个表示句子的字符串 s
+     * @return 如果s 中的全部数字是否从左到右严格递增, 返回 true, 否则返回 false
+     */
+    @Override
+    public boolean areNumbersAscending(String s) {
+        int pre = -1;
+        int length = s.length();
+        for (int i = 0; i < length; i++) {
+            if (Character.isDigit(s.charAt(i))) {
+                int sum = 0;
+                while (i < length && Character.isDigit(s.charAt(i))) {
+                    sum = sum * 10 + s.charAt(i) - '0';
+                    i++;
+                }
+                if (sum <= pre) {
+                    return false;
+                }
+                pre = sum;
+            }
+        }
+        return true;
+    }
+
     @Override
     public int minimumSum(int num) {
         int[] array = new int[4];
@@ -1856,6 +1935,40 @@ class OthersImpl implements Others {
             }
         }
         return ans;
+    }
+
+    /**
+     * 2180. 统计各位数字之和为偶数的整数个数
+     *
+     * @param num 一个正整数 num
+     * @return 返回小于或等于 num 且各位数字之和为偶数的正整数的数目
+     */
+    @Override
+    public int countEven(int num) {
+        int count = 0;
+        for (int i = 1; i < num + 1; i++) {
+            String value = Integer.toString(i);
+            int sum = 0;
+            for (int j = 0; j < value.length(); j++) {
+                sum = value.charAt(j) - '0' + sum;
+            }
+            if (sum % 2 == 0) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    /**
+     * 2185. 统计包含给定前缀的字符串
+     *
+     * @param words 一个字符串数组 words
+     * @param pref  一个字符串 pref
+     * @return 返回 words 中以 pref 作为 前缀 的字符串的数目
+     */
+    @Override
+    public int prefixCount(String[] words, String pref) {
+        return (int) Arrays.stream(words).filter(word -> word.startsWith(pref)).count();
     }
 
     @Override

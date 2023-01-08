@@ -93,6 +93,14 @@ public interface Contest {
     int numberOfCuts(int n);
 
     /**
+     * 6250. 行和列中一和零的差值
+     *
+     * @param grid 给你一个下标从 0 开始的 m x n 二进制矩阵 grid
+     * @return 请你返回差值矩阵 diff
+     */
+    int[][] onesMinusZeros(int[][] grid);
+
+    /**
      * 6253. 回环句
      *
      * @param sentence 给你一个字符串 sentence
@@ -151,10 +159,30 @@ public interface Contest {
     int captureForts(int[] forts);
 
     /**
-     * 6277. 行和列中一和零的差值
+     * 6281. 正整数和负整数的最大计数
      *
-     * @param grid 给你一个下标从 0 开始的 m x n 二进制矩阵 grid
-     * @return 请你返回差值矩阵 diff
+     * @param nums 一个按非递减顺序排列的数组 nums
+     * @return 返回正整数数目和负整数数目中的最大值
      */
-    int[][] onesMinusZeros(int[][] grid);
+    int maximumCount(int[] nums);
+
+    /**
+     * 6282. 执行 K 次操作后的最大分数
+     *
+     * @param nums 一个下标从 0 开始的整数数组 nums
+     * @param k    一个整数 k
+     * @return 返回在恰好执行 k 次操作后，你可能获得的最大分数
+     */
+    long maxKelements(int[] nums, int k);
+
+    /**
+     * 6285. 根据规则将箱子分类
+     *
+     * @param length 四个整数之一 length
+     * @param width  四个整数之一 width
+     * @param height 四个整数之一 height
+     * @param mass   四个整数之一 mass
+     * @return 返回一个表示箱子类别的字符串
+     */
+    String categorizeBox(int length, int width, int height, int mass);
 }

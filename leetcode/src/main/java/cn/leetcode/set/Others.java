@@ -606,6 +606,15 @@ public interface Others {
     int secondHighest(String s);
 
     /**
+     * 1801. 积压订单中的订单总数
+     *
+     * @param orders 一个二维整数数组 orders,
+     *               其中每个 orders[i] = [price, amount, orderType]表示有 amount 笔类型为 orderType 、价格为 price 的订单
+     * @return 返回积压订单中的订单总数
+     */
+    int getNumberOfBacklogOrders(int[][] orders);
+
+    /**
      * 1805. 字符串中不同整数的数目
      *
      * @param word 给你一个字符串 word ,该字符串由数字和小写英文字母组成
@@ -721,6 +730,14 @@ public interface Others {
     int minMovesToSeat(int[] seats, int[] students);
 
     /**
+     * 2042. 检查句子中的数字是否递增
+     *
+     * @param s 一个表示句子的字符串 s
+     * @return 如果s 中的全部数字是否从左到右严格递增, 返回 true, 否则返回 false
+     */
+    boolean areNumbersAscending(String s);
+
+    /**
      * 2160. 拆分数位后四位数字的最小和
      *
      * @param num num
@@ -736,6 +753,23 @@ public interface Others {
      * @return Result array after rearrangement of the nums array
      */
     int[] pivotArray(int[] nums, int pivot);
+
+    /**
+     * 2180. 统计各位数字之和为偶数的整数个数
+     *
+     * @param num 一个正整数 num
+     * @return 返回小于或等于 num 且各位数字之和为偶数的正整数的数目
+     */
+    int countEven(int num);
+
+    /**
+     * 2185. 统计包含给定前缀的字符串
+     *
+     * @param words 一个字符串数组 words
+     * @param pref  一个字符串 pref
+     * @return 返回 words 中以 pref 作为 前缀 的字符串的数目
+     */
+    int prefixCount(String[] words, String pref);
 
     /**
      * 2206. 将数组划分成相等数对
