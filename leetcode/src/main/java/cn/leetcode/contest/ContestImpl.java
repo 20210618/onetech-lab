@@ -494,4 +494,23 @@ public class ContestImpl implements Contest {
         }
         return "Neither";
     }
+
+    /**
+     * 6291. 数组元素和与数字和的绝对差
+     *
+     * @param nums 一个正整数数组 nums
+     * @return 返回元素和与数字和的绝对差
+     */
+    @Override
+    public int differenceOfSum(int[] nums) {
+        int ans = 0;
+        for (int num : nums) {
+            ans += num;
+            while (num > 0) {
+                ans -= num % 10;
+                num /= 10;
+            }
+        }
+        return Math.abs(ans);
+    }
 }

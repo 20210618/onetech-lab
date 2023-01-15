@@ -185,4 +185,12 @@ public interface Contest {
      * @return 返回一个表示箱子类别的字符串
      */
     String categorizeBox(int length, int width, int height, int mass);
+
+    /**
+     * 6291. 数组元素和与数字和的绝对差
+     *
+     * @param nums 一个正整数数组 nums
+     * @return 返回元素和与数字和的绝对差
+     */
+    int differenceOfSum(int[] nums);
 }
