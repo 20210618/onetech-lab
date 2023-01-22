@@ -513,4 +513,73 @@ public class ContestImpl implements Contest {
         }
         return Math.abs(ans);
     }
+
+    /**
+     * 6300. 最小公共值
+     *
+     * @param nums1 一个整数数组 nums1
+     * @param nums2 一个整数数组 nums2
+     * @return 返回两个数组的最小公共整数
+     */
+    @Override
+    public int getCommon(int[] nums1, int[] nums2) {
+        int size = nums1.length;
+        int length = nums2.length;
+        for (int i = 0, j = 0; i < size && j < length; ) {
+            int res = nums1[i] - nums2[j];
+            if (res > 0) {
+                j++;
+            } else if (res < 0) {
+                i++;
+            } else {
+                return nums1[i];
+            }
+        }
+        return -1;
+    }
+
+    /**
+     * 6275. 使数组中所有元素相等的最小操作数 II
+     *
+     * @param nums1 一个整数数组 nums1
+     * @param nums2 一个整数数组 nums2
+     * @param k     一个整数 k
+     * @return 返回使 nums1 等于 nums2 的最少操作数。如果没办法让它们相等,请你返回 -1
+     */
+    @Override
+    public long minOperations(int[] nums1, int[] nums2, int k) {
+        long increase = 0;
+        long decrease = 0;
+        int length = nums1.length;
+        for (int i = 0; i < length; i++) {
+            int diff = nums2[i] - nums1[i];
+            if (k == 0 && diff != 0 || k != 0 && Math.abs(diff) % k != 0) {
+                return -1;
+            }
+            if (diff > 0) {
+                increase += diff / k;
+            }
+            if (diff < 0) {
+                decrease += -diff / k;
+            }
+        }
+        return increase == decrease ? increase : -1;
+    }
+
+    /**
+     * 6296. 交替数字和
+     *
+     * @param n 一个正整数 n
+     * @return 返回所有数字及其对应符号的和
+     */
+    @Override
+    public int alternateDigitSum(int n) {
+        int sum = 0;
+        int neg = 1;
+        for (char ch : Integer.toString(n).toCharArray()) {
+            sum += (ch - '0') * neg;
+            neg *= -1;
+        }
+        return sum;
+    }
 }

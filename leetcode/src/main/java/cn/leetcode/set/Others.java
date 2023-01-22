@@ -66,6 +66,32 @@ public interface Others {
     boolean squareIsWhite(String coordinates);
 
     /**
+     * 1813. 句子相似性 III
+     *
+     * @param sentence1 一个句子 sentence1
+     * @param sentence2 一个句子 sentence2
+     * @return 如果 sentence1 和 sentence2 是相似的,返回 true ,否则返回 false
+     */
+    boolean areSentencesSimilar(String sentence1, String sentence2);
+
+    /**
+     * 1814. 统计一个数组中好对子的数目
+     *
+     * @param nums 一个数组 nums
+     * @return 返回好下标对的数目
+     */
+    int countNicePairs(int[] nums);
+
+    /**
+     * 1817. 查找用户活跃分钟数
+     *
+     * @param logs 一个二维整数数组 logs 表示日志
+     * @param k    统计结果是一个长度为 k 且下标从 1 开始计数的数组 answer
+     * @return 返回上面描述的答案数组 answer
+     */
+    int[] findingUsersActiveMinutes(int[][] logs, int k);
+
+    /**
      * 1823. 找出游戏的获胜者
      *
      * @param n The number of partners
@@ -246,6 +272,14 @@ public interface Others {
      * @return 返回 nums 中剩下的那个数字
      */
     int minMaxGame(int[] nums);
+
+    /**
+     * 2299. 强密码检验器 II
+     *
+     * @param password 一个字符串 password
+     * @return password是一个强密码，返回 true，否则返回 false
+     */
+    boolean strongPasswordCheckerII(String password);
 
     /**
      * 2351. 第一个出现两次的字母

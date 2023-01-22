@@ -208,6 +208,79 @@ class OthersImpl implements Others {
         return (coordinates.charAt(0) - 'a') % 2 == (coordinates.charAt(1) - '0') % 2;
     }
 
+    /**
+     * 1813. 句子相似性 III
+     *
+     * @param sentence1 一个句子 sentence1
+     * @param sentence2 一个句子 sentence2
+     * @return 如果 sentence1 和 sentence2 是相似的,返回 true ,否则返回 false
+     */
+    @Override
+    public boolean areSentencesSimilar(String sentence1, String sentence2) {
+        String[] left = sentence1.split(" ");
+        String[] right = sentence2.split(" ");
+        int size = left.length;
+        int length = right.length;
+        int i = 0;
+        while (i < size && i < length && left[i].equals(right[i])) {
+            i++;
+        }
+        int j = 0;
+        while (j < size - i && j < length - i && left[size - 1 - j].equals(right[length - 1 - j])) {
+            j++;
+        }
+        return i + j == Math.min(size, length);
+    }
+
+    /**
+     * 1814. 统计一个数组中好对子的数目
+     *
+     * @param nums 一个数组 nums
+     * @return 返回好下标对的数目
+     */
+    @Override
+    public int countNicePairs(int[] nums) {
+        Map<Integer, Integer> frequencies = new HashMap<>();
+        for (int num : nums) {
+            int tmp = num;
+            int reverseNum = 0;
+            while (tmp > 0) {
+                reverseNum = reverseNum * 10 + tmp % 10;
+                tmp /= 10;
+            }
+            int value = num - reverseNum;
+            frequencies.put(value, frequencies.getOrDefault(value, 0) + 1);
+        }
+        int ans = 0;
+        final int mod = 1000000007;
+        for (Integer value : frequencies.values()) {
+            ans = (int) ((ans + (long) (value - 1) * value / 2 % mod) % mod);
+        }
+        return ans;
+    }
+
+    /**
+     * 1817. 查找用户活跃分钟数
+     *
+     * @param logs 一个二维整数数组 logs 表示日志
+     * @param k    统计结果是一个长度为 k 且下标从 1 开始计数的数组 answer
+     * @return 返回上面描述的答案数组 answer
+     */
+    @Override
+    public int[] findingUsersActiveMinutes(int[][] logs, int k) {
+        Map<Integer, Set<Integer>> map = new HashMap<>();
+        for (int[] log : logs) {
+            int key = log[0];
+            map.putIfAbsent(key, new HashSet<>());
+            map.get(key).add(log[1]);
+        }
+        int[] answer = new int[k];
+        for (Set<Integer> value : map.values()) {
+            answer[value.size() - 1]++;
+        }
+        return answer;
+    }
+
     @Override
     public int findTheWinner(int n, int k) {
         List<Integer> list = new ArrayList<>();
@@ -652,6 +725,42 @@ class OthersImpl implements Others {
             }
         }
         return nums[0];
+    }
+
+    /**
+     * 2299. 强密码检验器 II
+     *
+     * @param password 一个字符串 password
+     * @return password是一个强密码，返回 true，否则返回 false
+     */
+    @Override
+    public boolean strongPasswordCheckerII(String password) {
+        if (password.length() < 8) {
+            return false;
+        }
+        byte exist = 0;
+        char pre = ' ';
+        for (char ch : password.toCharArray()) {
+            if (Character.isLowerCase(ch)) {
+                exist |= 1;
+            } else if (Character.isUpperCase(ch)) {
+                exist |= 2;
+            } else if (Character.isDigit(ch)) {
+                exist |= 4;
+            } else {
+                for (char c : "!@#$%^&*()-+".toCharArray()) {
+                    if (ch == c) {
+                        exist |= 8;
+                        break;
+                    }
+                }
+            }
+            if (ch == pre) {
+                exist |= 16;
+            }
+            pre = ch;
+        }
+        return exist == 15;
     }
 
     /**

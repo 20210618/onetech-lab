@@ -193,4 +193,31 @@ public interface Contest {
      * @return 返回元素和与数字和的绝对差
      */
     int differenceOfSum(int[] nums);
+
+    /**
+     * 6300. 最小公共值
+     *
+     * @param nums1 一个整数数组 nums1
+     * @param nums2 一个整数数组 nums2
+     * @return 返回两个数组的最小公共整数
+     */
+    int getCommon(int[] nums1, int[] nums2);
+
+    /**
+     * 6275. 使数组中所有元素相等的最小操作数 II
+     *
+     * @param nums1 一个整数数组 nums1
+     * @param nums2 一个整数数组 nums2
+     * @param k     一个整数 k
+     * @return 返回使 nums1 等于 nums2 的最少操作数。如果没办法让它们相等,请你返回 -1
+     */
+    long minOperations(int[] nums1, int[] nums2, int k);
+
+    /**
+     * 6296. 交替数字和
+     *
+     * @param n 一个正整数 n
+     * @return 返回所有数字及其对应符号的和
+     */
+    int alternateDigitSum(int n);
 }
