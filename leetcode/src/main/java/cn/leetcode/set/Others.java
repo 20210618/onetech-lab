@@ -109,6 +109,15 @@ public interface Others {
     int minOperations(int[] nums);
 
     /**
+     * 1828. 统计一个圆中点的数目
+     *
+     * @param points  一个数组 points
+     * @param queries 一个数组 queries
+     * @return 返回一个数组 answer ,其中 answer[j]是第 j 个查询的答案
+     */
+    int[] countPoints(int[][] points, int[][] queries);
+
+    /**
      * 1832. 判断句子是否为全字母句
      *
      * @param sentence 一个仅由小写英文字母组成的字符串 sentence
@@ -280,6 +289,31 @@ public interface Others {
      * @return password是一个强密码，返回 true，否则返回 false
      */
     boolean strongPasswordCheckerII(String password);
+
+    /**
+     * 2303. 计算应缴税款总额
+     *
+     * @param brackets 一个下标从 0 开始的二维整数数组 brackets
+     * @param income   一个整数 income 表示总收入
+     * @return 返回你需要缴纳的税款总额
+     */
+    double calculateTax(int[][] brackets, int income);
+
+    /**
+     * 2309. 兼具大小写的最好英文字母
+     *
+     * @param s 一个由英文字母组成的字符串 s
+     * @return 找出并返回 s 中的最好英文字母
+     */
+    String greatestLetter(String s);
+
+    /**
+     * 2315. 统计星号
+     *
+     * @param s 一个字符串 s
+     * @return 返回不在竖线对之间，s 中 '*' 的数目
+     */
+    int countAsterisks(String s);
 
     /**
      * 2351. 第一个出现两次的字母

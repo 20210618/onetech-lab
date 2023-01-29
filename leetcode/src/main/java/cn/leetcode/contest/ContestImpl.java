@@ -582,4 +582,36 @@ public class ContestImpl implements Contest {
         }
         return sum;
     }
+
+    /**
+     * 6337. 统计桌面上的不同数字
+     *
+     * @param n 一个正整数 n
+     * @return 返回在 10^9 天之后，出现在桌面上的不同整数的数目
+     */
+    @Override
+    public int distinctIntegers(int n) {
+        return Math.max(n - 1, 1);
+    }
+
+    /**
+     * 6338. 猴子碰撞的方法数
+     *
+     * @param n 有一个正凸多边形,其上共有 n 个顶点。顶点按顺时针方向从 0 到 n - 1 依次编号
+     * @return 返回猴子至少发生一次碰撞的移动方法数。由于答案可能非常大，请返回对 10^9+7 取余后的结果
+     */
+    @Override
+    public int monkeyMove(int n) {
+        final int mod = 1000000007;
+        long ans = 1;
+        long x = 2;
+        while (n > 0) {
+            if ((n & 1) == 1) {
+                ans = ans * x % mod;
+            }
+            x = x * x % mod;
+            n >>= 1;
+        }
+        return (int) ((ans + mod) % mod);
+    }
 }

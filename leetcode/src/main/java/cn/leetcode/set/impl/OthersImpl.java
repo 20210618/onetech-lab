@@ -315,6 +315,32 @@ class OthersImpl implements Others {
     }
 
     /**
+     * 1828. 统计一个圆中点的数目
+     *
+     * @param points  一个数组 points
+     * @param queries 一个数组 queries
+     * @return 返回一个数组 answer ,其中 answer[j]是第 j 个查询的答案
+     */
+    @Override
+    public int[] countPoints(int[][] points, int[][] queries) {
+        int length = queries.length;
+        int[] answer = new int[length];
+        for (int i = 0; i < length; i++) {
+            int r = queries[i][2];
+            int cnt = 0;
+            for (int[] point : points) {
+                int x = queries[i][0] - point[0];
+                int y = queries[i][1] - point[1];
+                if (x * x + y * y - r * r <= 0) {
+                    cnt++;
+                }
+            }
+            answer[i] = cnt;
+        }
+        return answer;
+    }
+
+    /**
      * 1832. 判断句子是否为全字母句
      *
      * @param sentence 一个仅由小写英文字母组成的字符串 sentence
@@ -761,6 +787,78 @@ class OthersImpl implements Others {
             pre = ch;
         }
         return exist == 15;
+    }
+
+    /**
+     * 2303. 计算应缴税款总额
+     *
+     * @param brackets 一个下标从 0 开始的二维整数数组 brackets
+     * @param income   一个整数 income 表示总收入
+     * @return 返回你需要缴纳的税款总额
+     */
+    @Override
+    public double calculateTax(int[][] brackets, int income) {
+        double answer = 0;
+        int[] pre = {0, brackets[0][1]};
+        for (int[] bracket : brackets) {
+            int part = bracket[0] - pre[0];
+            if (part >= income) {
+                answer += income * bracket[1];
+                break;
+            } else {
+                income -= part;
+                answer += part * bracket[1];
+            }
+            pre = bracket;
+        }
+        return answer / 100.0;
+    }
+
+    /**
+     * 2309. 兼具大小写的最好英文字母
+     *
+     * @param s 一个由英文字母组成的字符串 s
+     * @return 找出并返回 s 中的最好英文字母
+     */
+    @Override
+    public String greatestLetter(String s) {
+        int upper = 0;
+        int lower = 0;
+        for (char c : s.toCharArray()) {
+            if (Character.isUpperCase(c)) {
+                upper |= 1 << (c - 'A');
+            } else {
+                lower |= 1 << (c - 'a');
+            }
+        }
+        for (int i = 26; i > 0; i--) {
+            if ((upper & lower & (1 << (i - 1))) != 0) {
+                return String.valueOf((char) (i - 1 + 'A'));
+            }
+        }
+        return "";
+    }
+
+    /**
+     * 2315. 统计星号
+     *
+     * @param s 一个字符串 s
+     * @return 返回不在竖线对之间，s 中 '*' 的数目
+     */
+    @Override
+    public int countAsterisks(String s) {
+        int ans = 0;
+        int length = s.length();
+        for (int i = 0; i < length; i++) {
+            if (s.charAt(i) == '|') {
+                i++;
+                while (s.charAt(i) != '|') {
+                    i++;
+                }
+            }
+            ans += s.charAt(i) == '*' ? 1 : 0;
+        }
+        return ans;
     }
 
     /**

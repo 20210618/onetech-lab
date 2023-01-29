@@ -1012,6 +1012,46 @@ public class FourthHundredImpl implements FourthHundred {
         return one.toString().equals(two.toString());
     }
 
+    /**
+     * 1663. 具有给定数值的最小字符串
+     *
+     * @param n 一个整数 n
+     * @param k 一个整数 k
+     * @return 返回长度等于 n 且数值等于 k 的字典序最小的字符串
+     */
+    @Override
+    public String getSmallestString(int n, int k) {
+        char[] ans = new char[n];
+        for (int i = 0; i < n; i++) {
+            int lower = Math.max(1, k - (n - i - 1) * 26);
+            k -= lower;
+            ans[i] = (char) ('a' + lower - 1);
+        }
+        return String.valueOf(ans);
+    }
+
+    /**
+     * 1664. 生成平衡数组的方案数
+     *
+     * @param nums 一个整数数组 nums
+     * @return 返回删除操作后，剩下的数组 nums 是平衡数组的方案数
+     */
+    @Override
+    public int waysToMakeFair(int[] nums) {
+        int s = 0;
+        int length = nums.length;
+        for (int i = 0; i < length; i++) {
+            s += (i & 1) == 0 ? nums[i] : -nums[i];
+        }
+        int ans = 0;
+        for (int i = 0; i < length; i++) {
+            s -= (i & 1) == 0 ? nums[i] : -nums[i];
+            ans += s == 0 ? 1 : 0;
+            s -= (i & 1) == 0 ? nums[i] : -nums[i];
+        }
+        return ans;
+    }
+
     @Override
     public int maxRepeating(String sequence, String word) {
         int k = sequence.length() / word.length();

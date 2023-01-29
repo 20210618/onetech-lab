@@ -404,6 +404,23 @@ public interface FourthHundred {
     boolean arrayStringsAreEqual(String[] word1, String[] word2);
 
     /**
+     * 1663. 具有给定数值的最小字符串
+     *
+     * @param n 一个整数 n
+     * @param k 一个整数 k
+     * @return 返回长度等于 n 且数值等于 k 的字典序最小的字符串
+     */
+    String getSmallestString(int n, int k);
+
+    /**
+     * 1664. 生成平衡数组的方案数
+     *
+     * @param nums 一个整数数组 nums
+     * @return 返回删除操作后，剩下的数组 nums 是平衡数组的方案数
+     */
+    int waysToMakeFair(int[] nums);
+
+    /**
      * 1668. 最大重复子字符串
      *
      * @param sequence 给你一个字符串 sequence
