@@ -861,6 +861,38 @@ class OthersImpl implements Others {
         return ans;
     }
 
+    @Override
+    public boolean checkXMatrix(int[][] grid) {
+        int n = grid.length;
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                if ((grid[i][j] == 0) == (i == j || i + j + 1 == n)) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    @Override
+    public String decodeMessage(String key, String message) {
+        char[] map = new char[26];
+        char cur = 'a';
+        for (char c : key.toCharArray()) {
+            if (c != ' ' && map[c - 'a'] == 0) {
+                map[c - 'a'] = cur++;
+            }
+        }
+        char[] ans = message.toCharArray();
+        int length = message.length();
+        for (int i = 0; i < length; i++) {
+            if (ans[i] != ' ') {
+                ans[i] = map[ans[i] - 'a'];
+            }
+        }
+        return String.valueOf(ans);
+    }
+
     /**
      * 2351. 第一个出现两次的字母
      *
