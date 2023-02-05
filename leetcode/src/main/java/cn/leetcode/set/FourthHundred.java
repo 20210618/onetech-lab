@@ -4,6 +4,7 @@
 
 package cn.leetcode.set;
 
+import cn.leetcode.utils.ListNode;
 import cn.leetcode.utils.TreeNode;
 
 import java.util.List;
@@ -430,6 +431,17 @@ public interface FourthHundred {
     int maxRepeating(String sequence, String word);
 
     /**
+     * 1669. 合并两个链表
+     *
+     * @param list1 一个链表 list1，包含的元素 n 个
+     * @param a     下标 a
+     * @param b     下标 b
+     * @param list2 一个链表 list2，包含的元素 m 个
+     * @return 返回结果链表的头指针
+     */
+    ListNode mergeInBetween(ListNode list1, int a, int b, ListNode list2);
+
+    /**
      * 1672. 最富有客户的资产总量
      *
      * @param accounts Given an m x n integer grid accounts
@@ -612,4 +624,12 @@ public interface FourthHundred {
      * @return 返回使数组元素总和等于 goal 所需要向数组中添加的最少元素数量
      */
     int minElements(int[] nums, int limit, int goal);
+
+    /**
+     * 1798. 你能构造出连续值的最大数目
+     *
+     * @param coins 一个长度为 n 的整数数组 coins
+     * @return 返回从 0 开始(包括 0 ),你最多能构造出多少个连续整数
+     */
+    int getMaximumConsecutive(int[] coins);
 }

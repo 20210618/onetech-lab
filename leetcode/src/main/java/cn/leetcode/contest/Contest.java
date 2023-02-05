@@ -236,4 +236,40 @@ public interface Contest {
      * @return 返回猴子至少发生一次碰撞的移动方法数。由于答案可能非常大，请返回对 10^9+7 取余后的结果
      */
     int monkeyMove(int n);
+
+    /**
+     * 6303. 分割数组中数字的数位
+     *
+     * @param nums 一个正整数数组 nums
+     * @return 返回一个数组 answer
+     */
+    int[] separateDigits(int[] nums);
+
+    /**
+     * 6304. 从一个范围内选择最多整数 I
+     *
+     * @param banned 一个整数数组 banned
+     * @param n      一个整数 n
+     * @param maxSum 一个整数 maxSum
+     * @return 返回按照上述规则最多可以选择的整数数目
+     */
+    int maxCount(int[] banned, int n, int maxSum);
+
+    /**
+     * 6348. 从数量最多的堆取走礼物
+     *
+     * @param gifts 一个整数数组 gifts, 表示各堆礼物的数量。
+     * @param k     k 秒
+     * @return 返回在 k 秒后剩下的礼物数量
+     */
+    long pickGifts(int[] gifts, int k);
+
+    /**
+     * 6347. 统计范围内的元音字符串数
+     *
+     * @param words   一个下标从 0 开始的字符串数组 words
+     * @param queries 一个二维整数数组 queries
+     * @return 返回一个整数数组, 其中数组的第 i 个元素对应第 i 个查询的答案。
+     */
+    int[] vowelStrings(String[] words, int[][] queries);
 }
