@@ -6,7 +6,6 @@ package cn.leetcode.set.impl;
 
 import cn.leetcode.set.FourthHundred;
 import cn.leetcode.utils.CommonUtils;
-import cn.leetcode.utils.ListNode;
 import cn.leetcode.utils.TreeNode;
 
 import java.util.ArrayDeque;
@@ -1065,24 +1064,6 @@ public class FourthHundredImpl implements FourthHundred {
     }
 
     @Override
-    public ListNode mergeInBetween(ListNode list1, int a, int b, ListNode list2) {
-        ListNode dummy = list1;
-        for (int i = 0; i < a - 1; i++) {
-            list1 = list1.next;
-        }
-        ListNode pre = list1;
-        for (int i = 0; i < b - a + 2; i++) {
-            list1 = list1.next;
-        }
-        pre.next = list2;
-        while (list2.next != null) {
-            list2 = list2.next;
-        }
-        list2.next = list1;
-        return dummy;
-    }
-
-    @Override
     public int maximumWealth(int[][] accounts) {
         int max = 0;
         for (int[] wealth : accounts) {
@@ -1569,18 +1550,5 @@ public class FourthHundredImpl implements FourthHundred {
             sum += num;
         }
         return (int) ((Math.abs(sum) + limit - 1) / limit);
-    }
-
-    @Override
-    public int getMaximumConsecutive(int[] coins) {
-        int answer = 1;
-        Arrays.sort(coins);
-        for (int coin : coins) {
-            if (coin > answer) {
-                break;
-            }
-            answer += coin;
-        }
-        return answer;
     }
 }

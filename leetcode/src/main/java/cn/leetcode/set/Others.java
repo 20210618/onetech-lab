@@ -316,23 +316,6 @@ public interface Others {
     int countAsterisks(String s);
 
     /**
-     * 2319. 判断矩阵是否是一个 X 矩阵
-     *
-     * @param grid 一个大小为 n x n 的二维整数数组 grid
-     * @return 如果 grid 是一个 X 矩阵 ，返回 true ；否则，返回 false
-     */
-    boolean checkXMatrix(int[][] grid);
-
-    /**
-     * 2325. 解密消息
-     *
-     * @param key     字符串 key 表示一个加密密钥
-     * @param message 字符串 message 表示一段加密消息
-     * @return 返回解密后的消息
-     */
-    String decodeMessage(String key, String message);
-
-    /**
      * 2351. 第一个出现两次的字母
      *
      * @param s 一个由小写英文字母组成的字符串 s
