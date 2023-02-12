@@ -378,6 +378,22 @@ public interface FourthHundred {
     boolean parseBoolExpr(String expression);
 
     /**
+     * 1138. 字母板上的路径
+     *
+     * @param target 目标 target
+     * @return 返回指令序列，用最小的行动次数让答案和目标 target 相同
+     */
+    String alphabetBoardPath(String target);
+
+    /**
+     * 1233. 删除子文件夹
+     *
+     * @param folder 一份文件夹列表 folder
+     * @return 删除该列表中的所有, 子文件夹返回剩下的文件夹
+     */
+    List<String> removeSubfolders(String[] folder);
+
+    /**
      * 1305. 两棵二叉搜索树中的所有元素
      *
      * @param root1 The binary sorted tree
@@ -385,6 +401,15 @@ public interface FourthHundred {
      * @return A list containing all the integers from both trees sorted in ascending order
      */
     List<Integer> getAllElements(TreeNode root1, TreeNode root2);
+
+    /**
+     * 1604. 警告一小时内使用相同员工卡大于等于三次的人
+     *
+     * @param keyName 给你字符串数组 keyName ,keyName[i] 对应一个人的名字
+     * @param keyTime 给你字符串数组 keyTime ,keyTime[i] 对应一个人在某一天内使用员工卡的时间
+     * @return 返回去重后的收到系统警告的员工名字，将它们按字典序升序排序后返回
+     */
+    List<String> alertNames(String[] keyName, String[] keyTime);
 
     /**
      * 1620. 网络信号最好的坐标

@@ -689,4 +689,41 @@ public class ContestImpl implements Contest {
         }
         return ans;
     }
+
+    @Override
+    public long findTheArrayConcVal(int[] nums) {
+        long ans = 0;
+        int start = 0;
+        int end = nums.length - 1;
+        while (end - start > 0) {
+            ans += Long.parseLong(nums[start++] + String.valueOf(nums[end--]));
+        }
+        return start == end ? ans + nums[end] : ans;
+    }
+
+    @Override
+    public long countFairPairs(int[] nums, int lower, int upper) {
+        Arrays.sort(nums);
+        long ans = 0;
+        int length = nums.length;
+        for (int i = 0; i < length; i++) {
+            int left = binarySearch(nums, i, lower - nums[i]);
+            int right = binarySearch(nums, i, upper - nums[i] + 1);
+            ans += right - left;
+        }
+        return ans;
+    }
+
+    private int binarySearch(int[] a, int right, int key) {
+        int left = -1;
+        while (left + 1 < right) {
+            int mid = (left + right) >>> 1;
+            if (a[mid] >= key) {
+                right = mid;
+            } else {
+                left = mid;
+            }
+        }
+        return right;
+    }
 }

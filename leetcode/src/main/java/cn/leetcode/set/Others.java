@@ -5,6 +5,7 @@
 package cn.leetcode.set;
 
 import cn.leetcode.utils.ListNode;
+import cn.leetcode.utils.TreeNode;
 
 import java.util.List;
 
@@ -331,6 +332,22 @@ public interface Others {
      * @return 返回解密后的消息
      */
     String decodeMessage(String key, String message);
+
+    /**
+     * 2331. 计算布尔二叉树的值
+     *
+     * @param root 一棵完整二叉树的根 root
+     * @return 返回根节点 root 的布尔运算值
+     */
+    boolean evaluateTree(TreeNode root);
+
+    /**
+     * 2335. 装满杯子需要的最短总时长
+     *
+     * @param amount 一个下标从 0 开始、长度为 3 的整数数组 amount
+     * @return 返回装满所有杯子所需的最少秒数
+     */
+    int fillCups(int[] amount);
 
     /**
      * 2351. 第一个出现两次的字母

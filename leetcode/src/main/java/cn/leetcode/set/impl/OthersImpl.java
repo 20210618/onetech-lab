@@ -6,6 +6,7 @@ package cn.leetcode.set.impl;
 
 import cn.leetcode.set.Others;
 import cn.leetcode.utils.ListNode;
+import cn.leetcode.utils.TreeNode;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -297,12 +298,6 @@ class OthersImpl implements Others {
         return list.get(0) + 1;
     }
 
-    /**
-     * 1827. 最少操作使数组递增
-     *
-     * @param nums 一个整数数组 nums
-     * @return 返回使 nums 严格递增的最少操作次数
-     */
     @Override
     public int minOperations(int[] nums) {
         int ans = 0;
@@ -314,13 +309,6 @@ class OthersImpl implements Others {
         return ans;
     }
 
-    /**
-     * 1828. 统计一个圆中点的数目
-     *
-     * @param points  一个数组 points
-     * @param queries 一个数组 queries
-     * @return 返回一个数组 answer ,其中 answer[j]是第 j 个查询的答案
-     */
     @Override
     public int[] countPoints(int[][] points, int[][] queries) {
         int length = queries.length;
@@ -340,12 +328,6 @@ class OthersImpl implements Others {
         return answer;
     }
 
-    /**
-     * 1832. 判断句子是否为全字母句
-     *
-     * @param sentence 一个仅由小写英文字母组成的字符串 sentence
-     * @return 判断 sentence 是否为全字母句
-     */
     @Override
     public boolean checkIfPangram(String sentence) {
         int ans = 0;
@@ -355,13 +337,6 @@ class OthersImpl implements Others {
         return ans == (1 << 26) - 1;
     }
 
-    /**
-     * 1945. 字符串转化后的各位数字之和
-     *
-     * @param s 一个由小写字母组成的字符串 s
-     * @param k 一个整数 k
-     * @return 返回执行上述操作后得到的结果整数
-     */
     @Override
     public int getLucky(String s, int k) {
         StringBuilder str = new StringBuilder();
@@ -382,15 +357,6 @@ class OthersImpl implements Others {
         return Integer.parseInt(str.toString());
     }
 
-    /**
-     * 1971. 寻找图中是否存在路径
-     *
-     * @param n           一个具有 n 个顶点的双向图
-     * @param edges       图中的边用一个二维整数数组 edges 表示
-     * @param source      顶点 source
-     * @param destination 顶点 destination
-     * @return 是否存在从顶点 source 开始，到顶点 destination 结束的有效路径
-     */
     @Override
     public boolean validPath(int n, int[][] edges, int source, int destination) {
         List<List<Integer>> matrix = new ArrayList<>();
@@ -423,12 +389,6 @@ class OthersImpl implements Others {
         return visited[destination];
     }
 
-    /**
-     * 2011. 执行操作后的变量值
-     *
-     * @param operations 一个字符串数组 operations
-     * @return 返回执行所有操作后，X 的最终值
-     */
     @Override
     public int finalValueAfterOperations(String[] operations) {
         int ans = 0;
@@ -498,14 +458,6 @@ class OthersImpl implements Others {
         return ans;
     }
 
-    /**
-     * 2032. 至少在两个数组中出现的值
-     *
-     * @param nums1 三个整数数组 nums1
-     * @param nums2 三个整数数组 nums2
-     * @param nums3 三个整数数组 nums3
-     * @return 构造并返回一个 元素各不相同的数组，且由至少在两个数组中出现的所有值组成
-     */
     @Override
     public List<Integer> twoOutOfThree(int[] nums1, int[] nums2, int[] nums3) {
         Map<Integer, Integer> map = new HashMap<>();
@@ -528,13 +480,6 @@ class OthersImpl implements Others {
         return ans;
     }
 
-    /**
-     * 2037. 使每位学生都有座位的最少移动次数
-     *
-     * @param seats    一个长度为 n 的数组 seats
-     * @param students 一个长度为 n 的数组 students
-     * @return 返回使所有学生都有座位坐的最少移动次数
-     */
     @Override
     public int minMovesToSeat(int[] seats, int[] students) {
         Arrays.sort(seats);
@@ -547,12 +492,6 @@ class OthersImpl implements Others {
         return ans;
     }
 
-    /**
-     * 2042. 检查句子中的数字是否递增
-     *
-     * @param s 一个表示句子的字符串 s
-     * @return 如果s 中的全部数字是否从左到右严格递增, 返回 true, 否则返回 false
-     */
     @Override
     public boolean areNumbersAscending(String s) {
         int pre = -1;
@@ -610,12 +549,6 @@ class OthersImpl implements Others {
         return ans;
     }
 
-    /**
-     * 2180. 统计各位数字之和为偶数的整数个数
-     *
-     * @param num 一个正整数 num
-     * @return 返回小于或等于 num 且各位数字之和为偶数的正整数的数目
-     */
     @Override
     public int countEven(int num) {
         int count = 0;
@@ -632,13 +565,6 @@ class OthersImpl implements Others {
         return count;
     }
 
-    /**
-     * 2185. 统计包含给定前缀的字符串
-     *
-     * @param words 一个字符串数组 words
-     * @param pref  一个字符串 pref
-     * @return 返回 words 中以 pref 作为 前缀 的字符串的数目
-     */
     @Override
     public int prefixCount(String[] words, String pref) {
         return (int) Arrays.stream(words).filter(word -> word.startsWith(pref)).count();
@@ -686,12 +612,6 @@ class OthersImpl implements Others {
         return cnt;
     }
 
-    /**
-     * 2283. 判断一个数的数字计数是否等于数位的值
-     *
-     * @param num 一个下标从 0 开始长度为 n 的字符串 num, 它只包含数字
-     * @return 返回 true ,否则返回 false
-     */
     @Override
     public boolean digitCount(String num) {
         int[] digit = new int[10];
@@ -707,13 +627,6 @@ class OthersImpl implements Others {
         return true;
     }
 
-    /**
-     * 2287. 重排字符形成目标字符串
-     *
-     * @param s      字符串 s
-     * @param target 字符串 target
-     * @return 返回可以形成 target 的最大副本数
-     */
     @Override
     public int rearrangeCharacters(String s, String target) {
         int[] count = new int[26];
@@ -733,12 +646,6 @@ class OthersImpl implements Others {
         }
     }
 
-    /**
-     * 2293. 极大极小游戏
-     *
-     * @param nums 一个下标从 0 开始的整数数组 nums ,其长度是 2 的幂
-     * @return 返回 nums 中剩下的那个数字
-     */
     @Override
     public int minMaxGame(int[] nums) {
         for (int i = nums.length / 2; i > 0; i /= 2) {
@@ -753,12 +660,6 @@ class OthersImpl implements Others {
         return nums[0];
     }
 
-    /**
-     * 2299. 强密码检验器 II
-     *
-     * @param password 一个字符串 password
-     * @return password是一个强密码，返回 true，否则返回 false
-     */
     @Override
     public boolean strongPasswordCheckerII(String password) {
         if (password.length() < 8) {
@@ -773,29 +674,17 @@ class OthersImpl implements Others {
                 exist |= 2;
             } else if (Character.isDigit(ch)) {
                 exist |= 4;
-            } else {
-                for (char c : "!@#$%^&*()-+".toCharArray()) {
-                    if (ch == c) {
-                        exist |= 8;
-                        break;
-                    }
-                }
+            } else if ("!@#$%^&*()-+".contains(String.valueOf(ch))) {
+                exist |= 8;
             }
             if (ch == pre) {
-                exist |= 16;
+                return false;
             }
             pre = ch;
         }
         return exist == 15;
     }
 
-    /**
-     * 2303. 计算应缴税款总额
-     *
-     * @param brackets 一个下标从 0 开始的二维整数数组 brackets
-     * @param income   一个整数 income 表示总收入
-     * @return 返回你需要缴纳的税款总额
-     */
     @Override
     public double calculateTax(int[][] brackets, int income) {
         double answer = 0;
@@ -814,12 +703,6 @@ class OthersImpl implements Others {
         return answer / 100.0;
     }
 
-    /**
-     * 2309. 兼具大小写的最好英文字母
-     *
-     * @param s 一个由英文字母组成的字符串 s
-     * @return 找出并返回 s 中的最好英文字母
-     */
     @Override
     public String greatestLetter(String s) {
         int upper = 0;
@@ -839,12 +722,6 @@ class OthersImpl implements Others {
         return "";
     }
 
-    /**
-     * 2315. 统计星号
-     *
-     * @param s 一个字符串 s
-     * @return 返回不在竖线对之间，s 中 '*' 的数目
-     */
     @Override
     public int countAsterisks(String s) {
         int ans = 0;
@@ -893,12 +770,33 @@ class OthersImpl implements Others {
         return String.valueOf(ans);
     }
 
-    /**
-     * 2351. 第一个出现两次的字母
-     *
-     * @param s 一个由小写英文字母组成的字符串 s
-     * @return 返回第一个出现两次的字母
-     */
+    @Override
+    public boolean evaluateTree(TreeNode root) {
+        if (root.left == null) {
+            return root.val == 1;
+        }
+        if (root.val == 2) {
+            return evaluateTree(root.left) || evaluateTree(root.right);
+        }
+        return evaluateTree(root.left) && evaluateTree(root.right);
+    }
+
+    @Override
+    public int fillCups(int[] amount) {
+        Arrays.sort(amount);
+        int ans = 0;
+        while (amount[0] != 0 || amount[1] != 0 || amount[2] != 0) {
+            amount[2]--;
+            amount[1]--;
+            ans++;
+            if (amount[0] == 0) {
+                return ans + amount[2];
+            }
+            Arrays.sort(amount);
+        }
+        return ans;
+    }
+
     @Override
     public char repeatedCharacter(String s) {
         Set<Character> set = new HashSet<>();
@@ -911,12 +809,6 @@ class OthersImpl implements Others {
         return s.charAt(0);
     }
 
-    /**
-     * 2487. 从链表中移除节点
-     *
-     * @param head 给你一个链表的头节点 head
-     * @return 返回修改后链表的头节点 head
-     */
     @Override
     public ListNode removeNodes(ListNode head) {
         if (head == null || head.next == null) {
@@ -933,13 +825,6 @@ class OthersImpl implements Others {
         return head;
     }
 
-    /**
-     * 2488. 统计中位数为 K 的子数组
-     *
-     * @param nums 给你一个长度为 n 的数组 nums
-     * @param k    给你一个正整数 k
-     * @return 统计并返回 num 中的 中位数 等于 k 的非空子数组的数目
-     */
     @Override
     public int countSubArrays(int[] nums, int k) {
         int pos = 0;

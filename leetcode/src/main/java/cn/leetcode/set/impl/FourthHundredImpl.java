@@ -708,14 +708,6 @@ public class FourthHundredImpl implements FourthHundred {
         return ans;
     }
 
-    /**
-     * 878. 第 N 个神奇数字
-     *
-     * @param n 给定三个整数 n , a , b
-     * @param a 给定三个整数 n , a , b
-     * @param b 给定三个整数 n , a , b
-     * @return 返回第 n 个神奇的数字。因为答案可能很大，所以返回答案对 1000000007 取模后的值
-     */
     @Override
     public int nthMagicalNumber(int n, int a, int b) {
         long left = Math.min(a, b);
@@ -767,12 +759,6 @@ public class FourthHundredImpl implements FourthHundred {
         return list;
     }
 
-    /**
-     * 891. 子序列宽度之和
-     *
-     * @param nums 给你一个整数数组 nums
-     * @return 返回 nums 的所有非空 子序列 的 宽度之和
-     */
     @Override
     public int sumSubseqWidths(int[] nums) {
         Arrays.sort(nums);
@@ -937,6 +923,53 @@ public class FourthHundredImpl implements FourthHundred {
     }
 
     @Override
+    public String alphabetBoardPath(String target) {
+        int current_x = 0;
+        int current_y = 0;
+        StringBuilder answer = new StringBuilder();
+        for (char ch : target.toCharArray()) {
+            int dist_x = current_x - (ch - 'a') / 5;
+            int dist_y = current_y - (ch - 'a') % 5;
+            if (dist_x > 0) {
+                answer.append("U".repeat(dist_x));
+            }
+            if (dist_y > 0) {
+                answer.append("L".repeat(dist_y));
+            }
+            if (dist_x < 0) {
+                answer.append("D".repeat(-dist_x));
+            }
+            if (dist_y < 0) {
+                answer.append("R".repeat(-dist_y));
+            }
+            answer.append("!");
+            current_x -= dist_x;
+            current_y -= dist_y;
+        }
+        return answer.toString();
+    }
+
+    @Override
+    public List<String> removeSubfolders(String[] folder) {
+        Arrays.sort(folder, Comparator.comparing(String::length));
+        List<String> answer = new ArrayList<>();
+        answer.add(folder[0]);
+        for (int i = folder.length - 1; i > 0; i--) {
+            boolean flag = true;
+            for (int j = 0; j < i; j++) {
+                if (folder[i].substring(0, folder[i].lastIndexOf("/")).startsWith(folder[j])) {
+                    flag = false;
+                    break;
+                }
+            }
+            if (flag) {
+                answer.add(folder[i]);
+            }
+        }
+        return answer;
+    }
+
+    @Override
     public List<Integer> getAllElements(TreeNode root1, TreeNode root2) {
         List<Integer> ans = new ArrayList<>();
         Queue<TreeNode> queue = new ArrayDeque<>();
@@ -958,6 +991,32 @@ public class FourthHundredImpl implements FourthHundred {
         }
         ans.sort(Comparator.comparingInt(o -> o));
         return ans;
+    }
+
+    @Override
+    public List<String> alertNames(String[] keyName, String[] keyTime) {
+        Map<String, List<Integer>> map = new HashMap<>();
+        int length = keyName.length;
+        for (int i = 0; i < length; i++) {
+            String name = keyName[i];
+            map.putIfAbsent(name, new ArrayList<>());
+            int time = Integer.parseInt(keyTime[i].substring(0, 2)) * 60 + Integer.parseInt(keyTime[i].substring(3));
+            map.get(name).add(time);
+        }
+        List<String> answer = new ArrayList<>();
+        for (Map.Entry<String, List<Integer>> entry : map.entrySet()) {
+            List<Integer> times = entry.getValue();
+            Collections.sort(times);
+            int size = times.size();
+            for (int i = 2; i < size; i++) {
+                if (times.get(i) - times.get(i - 2) <= 60) {
+                    answer.add(entry.getKey());
+                    break;
+                }
+            }
+        }
+        Collections.sort(answer);
+        return answer;
     }
 
     @Override
@@ -1013,13 +1072,6 @@ public class FourthHundredImpl implements FourthHundred {
         return one.toString().equals(two.toString());
     }
 
-    /**
-     * 1663. 具有给定数值的最小字符串
-     *
-     * @param n 一个整数 n
-     * @param k 一个整数 k
-     * @return 返回长度等于 n 且数值等于 k 的字典序最小的字符串
-     */
     @Override
     public String getSmallestString(int n, int k) {
         char[] ans = new char[n];

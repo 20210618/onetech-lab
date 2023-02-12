@@ -272,4 +272,22 @@ public interface Contest {
      * @return 返回一个整数数组, 其中数组的第 i 个元素对应第 i 个查询的答案。
      */
     int[] vowelStrings(String[] words, int[][] queries);
+
+    /**
+     * 6354. 找出数组的串联值
+     *
+     * @param nums 一个下标从 0 开始的整数数组 nums
+     * @return 返回执行完所有操作后 nums 的串联值
+     */
+    long findTheArrayConcVal(int[] nums);
+
+    /**
+     * 6355. 统计公平数对的数目
+     *
+     * @param nums  一个下标从 0 开始、长度为 n 的整数数组 nums
+     * @param lower 一个整数 lower
+     * @param upper 一个整数 upper
+     * @return 返回公平数对的数目
+     */
+    long countFairPairs(int[] nums, int lower, int upper);
 }
