@@ -970,6 +970,46 @@ public class FourthHundredImpl implements FourthHundred {
     }
 
     @Override
+    public int balancedString(String s) {
+        int[] cnt = new int['X'];
+        for (char c : s.toCharArray()) {
+            cnt[c]++;
+        }
+        int length = s.length();
+        int ave = length / 4;
+        if (cnt['Q'] == ave && cnt['W'] == ave && cnt['E'] == ave && cnt['R'] == ave) {
+            return 0;
+        }
+        int ans = length;
+        int left = 0;
+        for (int right = 0; right < length; right++) {
+            cnt[s.charAt(right)]--;
+            while (cnt['Q'] <= ave && cnt['W'] <= ave && cnt['E'] <= ave && cnt['R'] <= ave) {
+                ans = Math.min(ans, right - left + 1);
+                cnt[s.charAt(left++)]++;
+            }
+        }
+        return ans;
+    }
+
+    @Override
+    public boolean isGoodArray(int[] nums) {
+        int pre = nums[0];
+        for (int num : nums) {
+
+            while (num != 0) {
+                int tmp = pre;
+                pre = num;
+                num = tmp % num;
+            }
+            if (pre == 1) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @Override
     public List<Integer> getAllElements(TreeNode root1, TreeNode root2) {
         List<Integer> ans = new ArrayList<>();
         Queue<TreeNode> queue = new ArrayDeque<>();

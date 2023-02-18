@@ -394,6 +394,22 @@ public interface FourthHundred {
     List<String> removeSubfolders(String[] folder);
 
     /**
+     * 1234. 替换子串得到平衡字符串
+     *
+     * @param s 一个字符串 s
+     * @return 返回待替换子串的最小可能长度
+     */
+    int balancedString(String s);
+
+    /**
+     * 1250. 检查「好数组」
+     *
+     * @param nums 一个正整数数组 nums
+     * @return 返回 True；否则请返回 False
+     */
+    boolean isGoodArray(int[] nums);
+
+    /**
      * 1305. 两棵二叉搜索树中的所有元素
      *
      * @param root1 The binary sorted tree
