@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022 心语心愿
+ * Copyright (c) 2023 心语心愿
  */
 
 package cn.leetcode;
@@ -7,6 +7,7 @@ package cn.leetcode;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.util.Arrays;
 
 /**
  * Solution
