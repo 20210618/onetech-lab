@@ -1,0 +1,19 @@
+{
+  "slug": "2026-10-14-satellite-phone-sos",
+  "title": "手机直连卫星全国上线，户外失联怎么求救？资费机型一次说清",
+  "summary": "三大运营商手机直连卫星已全国覆盖。文章讲清天通卫星通话与北斗卫星短信两套系统的区别、48 款适配机型、三家开通入口与资费（0 元应急包、9 元/分钟语音、2 元/条短信、汛期拨 119 免费），以及户外失联时的搜星操作与求救步骤。",
+  "publishDate": "2026-10-14 20:00",
+  "account": "OneTech",
+  "author": "TraeWork",
+  "location": "北京",
+  "isOriginal": true,
+  "originalUrl": "",
+  "cover": "assets/cover.jpg",
+  "tags": ["手机直连卫星", "天通卫星", "北斗卫星短信", "户外求救", "卫星通信"],
+  "category": "通信安全",
+  "status": "draft",
+  "files": {
+    "body": "body.html",
+    "preview": "index.html"
+  }
+}
