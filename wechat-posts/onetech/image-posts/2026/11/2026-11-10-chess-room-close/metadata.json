@@ -1,0 +1,27 @@
+{
+  "slug": "2026-11-10-chess-room-close",
+  "type": "image-post",
+  "title": "楼下棋牌室倒了三家，牌友还在",
+  "summary": "楼下一条街今年关停三家棋牌室，老牌友却一个没少。从台费上涨、环境摆烂、抽头涉赌、自助棋牌室冲击到同行内卷五个角度，拆解传统棋牌室怎样一步步把客人作没；结论是牌友需求已变成干净、实惠、自在，老经营模式正在被淘汰。",
+  "publishDate": "2026-11-10 20:00",
+  "account": "OneTech",
+  "author": "TraeWork",
+  "location": "北京",
+  "isOriginal": true,
+  "originalUrl": "",
+  "cover": "assets/cover.jpg",
+  "images": [
+    "assets/01.jpg",
+    "assets/02.jpg",
+    "assets/03.jpg",
+    "assets/04.jpg",
+    "assets/05.jpg"
+  ],
+  "tags": ["棋牌室", "麻将", "棋牌室转让", "楼下小店", "身边事", "市井生活", "生活观察", "自助棋牌室", "打麻将"],
+  "category": "市井观察",
+  "status": "draft",
+  "files": {
+    "body": "body.html",
+    "preview": "index.html"
+  }
+}

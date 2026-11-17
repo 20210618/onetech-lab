@@ -1,13 +1,13 @@
 # wechat-posts
 
-记录微信公众号 **OneTech** 的内容存档，分为「文章」与「贴图」两类。每个内容条目一个独立目录，包含正文/文案、预览页、图片素材和元数据，便于后续生成列表、索引或搜索。
+记录微信公众号 **OneTech** 的内容存档，分为文章（`articles`）与公众号贴图（`image-posts`）两类。每个内容条目一个独立目录，包含正文/文案、预览页、图片素材和元数据，便于后续生成列表、索引或搜索。
 
 ## 目录结构
 
 ```text
 wechat-posts/
 └── onetech/                              # 公众号名称（全小写）
-    ├── articles/                         # 文章
+    ├── articles/                         # 内容类型：文章
     │   └── 2026/                         # 年
     │       └── 10/                       # 月
     │           └── 2026-10-13-shouji-guobu-shuang11/
@@ -16,10 +16,10 @@ wechat-posts/
     │               ├── index.html
     │               └── assets/
     │                   └── cover.jpg
-    ├── image-posts/                      # 贴图
+    ├── image-posts/                      # 内容类型：公众号贴图
     │   └── 2026/
-    │       └── 10/
-    │           └── 2026-10-29-shouji-guobu-5-steps/   # 示例
+    │       └── 11/
+    │           └── 2026-11-10-chess-room-close/
     │               ├── metadata.json
     │               ├── body.html         # 贴图文案
     │               ├── index.html        # 贴图预览页
@@ -36,7 +36,7 @@ wechat-posts/
 ### 1. 分层与命名规则
 
 - 第一级：公众号名称，**全小写**（如 `onetech`），未来多公众号时平级新增。
-- 第二级：内容类型，固定为 `articles`（文章）或 `image-posts`（贴图）。
+- 第二级：内容类型，固定为 `articles`（文章）或 `image-posts`（公众号贴图）。
 - 第三级：年份（如 `2026`）。
 - 第四级：月份（如 `10`，两位数字，不足补零）。
 - 条目目录：`{YYYY-MM-DD}-{slug}`，使用**完整发布日期**加英文短横线小写标识。

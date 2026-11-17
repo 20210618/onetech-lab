@@ -1,0 +1,27 @@
+{
+  "slug": "2026-11-10-cq-tj-metro-ridership",
+  "type": "image-post",
+  "title": "重庆天津地铁差不多长，客流咋差一倍",
+  "summary": "重庆轨道交通 501 公里日均客流 410.6 万，天津 384 公里仅 184.7 万，里程相近、客流强度却差近一倍（0.82 对 0.48）。从山城组团地形导致轨交刚需、天津平原 365 万辆电驴分流、市郊线路仍在培育期、线路跟着人群修以及国庆游客加成四个角度，解释两座城市的地铁客流落差。",
+  "publishDate": "2026-11-10 20:00",
+  "account": "OneTech",
+  "author": "TraeWork",
+  "location": "北京",
+  "isOriginal": true,
+  "originalUrl": "",
+  "cover": "assets/cover.jpg",
+  "images": [
+    "assets/01.jpg",
+    "assets/02.jpg",
+    "assets/03.jpg",
+    "assets/04.jpg",
+    "assets/05.jpg"
+  ],
+  "tags": ["重庆", "天津", "地铁", "城市轨道交通", "涨知识", "冷知识", "干货分享", "重庆旅游", "城市规划"],
+  "category": "城市数据",
+  "status": "draft",
+  "files": {
+    "body": "body.html",
+    "preview": "index.html"
+  }
+}
