@@ -1,24 +1,51 @@
-# Initializr
+# OnTech Lab
 
-#### 介绍
-LeetCode程序编写和项目开发的一个集合
+个人技术 monorepo：Spring Boot 练习项目、LeetCode 题解、开发知识库与公众号内容存档的统一集合。
 
-# Getting Started
+## 目录结构
 
-### Reference Documentation
+| 目录 | 内容 | 技术形态 |
+|---|---|---|
+| `springboot/` | 三个独立的 Spring Boot 练习项目（reggie、springboot2、website） | Spring Boot 3.0.1 + Maven，各自独立构建，无聚合 pom |
+| `leetcode/` | 算法题解，按题号区间与周赛组织 | 纯 Java，无构建文件，IDE 直接运行 |
+| `dev-notes/` | 开发问题知识库：报错排查 / 概念理解 / 方案选型 / 环境配置 / 需求设计 | Markdown，命名与索引规范见其自有 README |
+| `wechat-posts/` | 微信公众号 OneTech 内容存档（文章与贴图） | HTML 预览页 + JSON 元数据，约定见其自有 README |
 
-For further reference, please consider the following sections:
+## 模块说明
 
-* [Official Apache Maven documentation](https://maven.apache.org/guides/index.html)
-* [Spring Boot Maven Plugin Reference Guide](https://docs.spring.io/spring-boot/docs/2.7.5/maven-plugin/reference/html/)
-* [Create an OCI image](https://docs.spring.io/spring-boot/docs/2.7.5/maven-plugin/reference/html/#build-image)
-* [Spring Web](https://docs.spring.io/spring-boot/docs/2.7.5/reference/htmlsingle/#web)
+### springboot/
 
-### Guides
+根目录没有聚合 pom，三个模块需分别进入目录构建：
 
-The following guides illustrate how to use some features concretely:
+- `reggie/`：瑞吉外卖管理端，Spring Boot + MyBatis-Plus + MySQL，含管理端静态页面；按业务域分层（employee / category / dish / setmeal / order），端口 8080
+- `springboot2/`：图书管理 CRUD 练习，原生 MyBatis + XML Mapper，端口 8082
+- `website/`：密码本 CRUD 练习，原生 MyBatis + XML Mapper，默认端口 8080
 
-* [Building a RESTful Web Service](https://spring.io/guides/gs/rest-service/)
-* [Serving Web Content with Spring MVC](https://spring.io/guides/gs/serving-web-content/)
-* [Building REST services with Spring](https://spring.io/guides/tutorials/rest/)
+运行方式（以 reggie 为例）：
 
+```bash
+cd springboot/reggie
+mvn spring-boot:run
+```
+
+依赖本地 MySQL，数据源配置在各模块 `src/main/resources/application.yml`，默认连接 `localhost:3306`，库名分别为 `reggie`、`tbl_book`、`webpasswd`。
+
+### leetcode/
+
+- `set/impl/`：按题号区间组织（FirstHundredImpl ~ FourthHundredImpl、OthersImpl）
+- `contest/`：周赛题解
+- `utils/`：ListNode、TreeNode 等通用数据结构
+
+### dev-notes/
+
+自带完整知识库规范：文件命名 `YYYY-MM-DD-技术栈-关键词.md`，含五类笔记模板、标签体系、索引登记与周复盘机制，详见 [dev-notes/README.md](dev-notes/README.md)。
+
+### wechat-posts/
+
+每条内容一个独立目录，固定包含 `metadata.json`、`body.html`、`index.html` 与 `assets/`；`slug` 必须与目录名一致，`status` 仅取 `draft` / `published`，详见 [wechat-posts/README.md](wechat-posts/README.md)。
+
+## Git 约定
+
+- 提交信息采用 Conventional Commits 前缀：`feat` / `fix` / `docs` / `refactor` / `chore`
+- 移动或重命名文件优先使用 `git mv`；用 `mv` 后需执行 `git add -A` 同时暂存删除与新增，Git 才能识别为 rename（可用 `git diff --cached --name-status -M` 验证，`R100` 表示纯移动）
+- `dev-notes/` 内容同时关联独立远端 `dev`（onetech17/dev-notes），通过分支合入本仓库，不是 submodule
