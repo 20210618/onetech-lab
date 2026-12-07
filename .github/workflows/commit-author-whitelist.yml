@@ -48,7 +48,7 @@ jobs:
           while read -r commit_hash author_name author_email; do
             echo "校验提交: $commit_hash"
             echo "  作者名: $author_name"
-            echo "  作者邮箱: $author_email"
+            echo "作者邮箱: $author_email"
 
             if [ "$author_name" != "$ALLOWED_NAME" ] || [ "$author_email" != "$ALLOWED_EMAIL" ]; then
               echo "  ❌ 不符合白名单要求"
