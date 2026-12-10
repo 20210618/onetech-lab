@@ -1,0 +1,27 @@
+{
+  "slug": "2026-12-10-bytedance-chair-110",
+  "type": "image-post",
+  "title": "8000的工学椅110卖，我真的酸了",
+  "summary": "字节内部商城 ByteMall 将淘汰的 Humanscale World 人体工学椅以110元卖给员工，原价约8000元、每工位限购一把，多地工区开售即空；二手平台随即出现300至365元的转卖信息。换掉进口椅不只为降本，还因靠背锁不住、不贴合国人体型，后续将分批更换为约2500元的国产工学椅。",
+  "publishDate": "2026-12-10 20:00",
+  "account": "OneTech",
+  "author": "TraeWork",
+  "location": "北京",
+  "isOriginal": false,
+  "originalUrl": "",
+  "cover": "assets/cover.jpg",
+  "images": [
+    "assets/01.jpg",
+    "assets/02.jpg",
+    "assets/03.png",
+    "assets/04.png",
+    "assets/05.png"
+  ],
+  "tags": ["字节跳动", "人体工学椅", "Humanscale", "二手闲置", "办公椅", "职场福利", "闲鱼捡漏", "打工人日常", "热搜"],
+  "category": "职场观察",
+  "status": "draft",
+  "files": {
+    "body": "body.html",
+    "preview": "index.html"
+  }
+}

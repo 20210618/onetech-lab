@@ -69,7 +69,7 @@ wechat-posts/
   "location": "北京",
   "isOriginal": true,
   "originalUrl": "",
-  "cover": "assets/cover.jpg",
+  "cover": "assets/01.jpg",
   "images": ["assets/01.jpg", "assets/02.jpg", "assets/03.jpg"],
   "tags": ["标签1", "标签2"],
   "category": "分类",
