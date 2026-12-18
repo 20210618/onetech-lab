@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.onetech.expense.source.mapper.SourceMapper">
+
+    <sql id="columns">
+        id, user_id, name, kind, file_name, file_path, file_size, imported_at
+    </sql>
+
+    <insert id="insert" parameterType="org.onetech.expense.source.entity.ExpenseSource"
+            useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+        insert into expense_source (user_id, name, kind, file_name, file_path, file_size, imported_at)
+        values (#{userId}, #{name}, #{kind}, #{fileName}, #{filePath}, #{fileSize}, coalesce(#{importedAt}, now()))
+    </insert>
+
+    <select id="selectByIdAndUser" resultType="org.onetech.expense.source.entity.ExpenseSource">
+        select <include refid="columns"/>
+        from expense_source
+        where id = #{id} and user_id = #{userId}
+    </select>
+
+    <select id="selectByUserAndKind" resultType="org.onetech.expense.source.entity.ExpenseSource">
+        select <include refid="columns"/>
+        from expense_source
+        where user_id = #{userId} and kind = #{kind}
+        order by id asc
+        limit 1
+    </select>
+
+    <select id="selectByUserWithStats" resultType="org.onetech.expense.source.dto.SourceView">
+        select s.id,
+               s.name,
+               s.kind,
+               count(t.id) as "count",
+               to_char(min(t.tx_date), 'YYYY-MM-DD') as first_date,
+               to_char(max(t.tx_date), 'YYYY-MM-DD') as last_date,
+               s.imported_at,
+               s.file_name,
+               s.file_size
+        from expense_source s
+        left join expense_transaction t on t.source_id = s.id and t.user_id = s.user_id
+        where s.user_id = #{userId}
+        group by s.id
+        order by s.imported_at desc, s.id desc
+    </select>
+
+    <delete id="deleteByIdAndUser">
+        delete from expense_source
+        where id = #{id} and user_id = #{userId}
+    </delete>
+</mapper>

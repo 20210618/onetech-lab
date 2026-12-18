@@ -1,0 +1,1945 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>支出账本 · 日 / 周 / 月支出统计</title>
+<meta name="description" content="导入微信、支付宝或银行账单，按日、周、月查看支出统计、分类占比、预算进度与洞察。数据保存在你的账号中。">
+<link rel="icon" href="data:,">
+<meta name="color-scheme" content="light dark">
+<script>
+  /* 首屏前确定主题，避免闪烁 */
+  (function () {
+    try {
+      var t = localStorage.getItem('expense-theme');
+      document.documentElement.dataset.theme = (t === 'dark' || t === 'light') ? t
+        : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    } catch (e) {
+      document.documentElement.dataset.theme = 'light';
+    }
+  })();
+</script>
+<style>
+/* ───────── 主题令牌 ───────── */
+:root {
+  color-scheme: light;
+  /* 纸与墨：暖色纸面 + 带一点暖调的墨色 */
+  --paper: oklch(97.4% 0.006 85);
+  --sheet: oklch(99.3% 0.004 85);
+  --wash: oklch(94% 0.009 82);
+  --wash-2: oklch(90.5% 0.012 82);
+  --ink: oklch(23% 0.018 60);
+  --ink-2: oklch(40% 0.014 60);
+  --ink-3: oklch(47% 0.012 60);
+  --rule: oklch(88.5% 0.008 65);
+  --rule-2: oklch(79% 0.012 65);
+  /* 强调色：墨青，只用于选中、主操作与焦点 */
+  --accent: oklch(43% 0.075 200);
+  --accent-strong: oklch(36% 0.07 200);
+  --accent-ink: oklch(98% 0.005 85);
+  --accent-soft: oklch(92.5% 0.03 200);
+  /* 语义色：印章朱砂 / 竹青 / 琥珀 */
+  --seal: oklch(48% 0.18 30);
+  --alert: oklch(46% 0.17 30);
+  --alert-soft: oklch(93.5% 0.04 30);
+  --good: oklch(44% 0.09 150);
+  --warn: oklch(50% 0.12 70);
+  /* 图表 */
+  --bar: oklch(42% 0.025 60);
+  --bar-prev: oklch(64% 0.012 60);
+  --cat-food: oklch(58% 0.14 55);
+  --cat-transit: oklch(55% 0.12 245);
+  --cat-shopping: oklch(58% 0.14 330);
+  --cat-housing: oklch(55% 0.11 150);
+  --cat-fun: oklch(55% 0.14 285);
+  --cat-health: oklch(58% 0.09 190);
+  --cat-sub: oklch(58% 0.12 95);
+  --cat-other: oklch(58% 0.012 60);
+
+  --font-ui: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei UI", "Segoe UI", system-ui, sans-serif;
+  --font-seal: "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", "STSong", "SimSun", serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Noto Sans Mono CJK SC", monospace;
+
+  --text-xs: .75rem;
+  --text-sm: .875rem;
+  --text-base: 1rem;
+  --text-lg: 1.25rem;
+  --text-hero: clamp(2.25rem, 1.5rem + 3vw, 3.5rem);
+
+  /* 4pt 间距刻度 */
+  --s-1: .25rem;
+  --s-2: .5rem;
+  --s-3: .75rem;
+  --s-4: 1rem;
+  --s-6: 1.5rem;
+  --s-8: 2rem;
+  --s-10: 2.5rem;
+  --s-12: 3rem;
+  --gutter: clamp(1rem, 3vw, 2.5rem);
+
+  --r-sm: 4px;
+  --r-md: 8px;
+  --r-lg: 12px;
+
+  --shadow-md: 0 6px 18px -10px oklch(25% 0.02 60 / .35);
+  --shadow-lg: 0 24px 60px -24px oklch(25% 0.02 60 / .45);
+
+  --z-sticky: 200;
+  --z-toast: 500;
+  --z-tooltip: 600;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: oklch(17.5% 0.008 70);
+  --sheet: oklch(21.5% 0.01 70);
+  --wash: oklch(25% 0.01 70);
+  --wash-2: oklch(29% 0.012 70);
+  --ink: oklch(93% 0.01 80);
+  --ink-2: oklch(79% 0.012 80);
+  --ink-3: oklch(69% 0.012 80);
+  --rule: oklch(29% 0.01 70);
+  --rule-2: oklch(38% 0.012 70);
+  --accent: oklch(75% 0.09 200);
+  --accent-strong: oklch(82% 0.09 200);
+  --accent-ink: oklch(18% 0.012 70);
+  --accent-soft: oklch(28% 0.04 200);
+  --seal: oklch(60% 0.19 30);
+  --alert: oklch(72% 0.15 30);
+  --alert-soft: oklch(28% 0.06 30);
+  --good: oklch(75% 0.11 150);
+  --warn: oklch(78% 0.12 75);
+  --bar: oklch(74% 0.02 75);
+  --bar-prev: oklch(50% 0.012 75);
+  --cat-food: oklch(72% 0.13 55);
+  --cat-transit: oklch(70% 0.11 245);
+  --cat-shopping: oklch(72% 0.13 330);
+  --cat-housing: oklch(70% 0.1 150);
+  --cat-fun: oklch(70% 0.13 285);
+  --cat-health: oklch(72% 0.08 190);
+  --cat-sub: oklch(72% 0.11 95);
+  --cat-other: oklch(70% 0.012 75);
+}
+
+/* ───────── 基础 ───────── */
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 var(--text-base)/1.5 var(--font-ui);
+  font-kerning: normal;
+  font-variant-numeric: tabular-nums lining-nums;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+h1, h2, h3, p, dl, dd, ul, ol { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; }
+a { color: inherit; }
+.num { font-variant-numeric: tabular-nums lining-nums; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--r-sm); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.skip { position: absolute; inset-inline-start: var(--s-4); top: -4rem; z-index: var(--z-toast); padding: var(--s-2) var(--s-4); background: var(--ink); color: var(--paper); border-radius: var(--r-md); text-decoration: none; }
+.skip:focus { top: var(--s-4); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2);
+  min-height: 2.75rem; padding-inline: var(--s-4);
+  border: 1px solid var(--rule-2); border-radius: var(--r-md);
+  background: var(--sheet); font-size: var(--text-sm); font-weight: 500; white-space: nowrap;
+  transition: background-color .15s, border-color .15s, transform .08s;
+}
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.sm { min-height: 2.25rem; padding-inline: var(--s-3); }
+.btn.danger { color: var(--alert); }
+.btn:active { transform: translateY(1px); }
+.btn[disabled] { opacity: .45; cursor: not-allowed; transform: none; }
+.link {
+  display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: var(--s-1);
+  color: var(--accent); font-size: var(--text-sm); font-weight: 500;
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em;
+}
+.icon-btn {
+  display: inline-grid; place-items: center; flex: none;
+  width: 2.75rem; height: 2.75rem; border-radius: var(--r-md);
+  color: var(--ink-2); font-size: 1.25rem; line-height: 1;
+}
+.hint { font-size: var(--text-sm); color: var(--ink-3); }
+.err { font-size: var(--text-sm); color: var(--alert); }
+.req { margin-inline-start: var(--s-1); font-size: var(--text-xs); font-weight: 400; color: var(--alert); }
+@media (hover: hover) {
+  .btn:not([disabled]):hover { background: var(--wash); border-color: var(--ink-3); }
+  .btn.primary:not([disabled]):hover { background: var(--accent-strong); border-color: var(--accent-strong); }
+  .icon-btn:hover { background: var(--wash); color: var(--ink); }
+  .link:hover { color: var(--accent-strong); }
+}
+
+/* ───────── 页头 ───────── */
+.topbar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-2) var(--s-4);
+  max-width: 84rem; margin-inline: auto;
+  padding: max(var(--s-4), env(safe-area-inset-top)) var(--gutter) 0;
+}
+.brand { display: inline-flex; align-items: center; gap: var(--s-3); min-height: 2.75rem; font-weight: 600; letter-spacing: .04em; text-decoration: none; }
+.seal {
+  display: grid; place-items: center; width: 2rem; height: 2rem; flex: none;
+  background: var(--seal); color: var(--paper);
+  font-family: var(--font-seal); font-size: 1.125rem; font-weight: 700; line-height: 1;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 2px var(--seal), inset 0 0 0 3px var(--paper);
+}
+.topbar-actions { display: flex; align-items: center; gap: var(--s-2); }
+
+/* ───────── 骨架 ───────── */
+.app {
+  display: grid; grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "main" "src" "tools" "foot";
+  row-gap: var(--s-8);
+  max-width: 84rem; margin-inline: auto; padding: var(--s-6) var(--gutter) var(--s-12);
+}
+.rail { display: contents; }
+.main { grid-area: main; min-width: 0; }
+.rail-block { border-top: 1px solid var(--rule); padding-top: var(--s-4); }
+.rail-block.sources { grid-area: src; }
+.rail-block.tools { grid-area: tools; }
+.rail-foot { grid-area: foot; }
+.rail-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); }
+.rail-head h2, .rail-block > h2 { font-size: var(--text-sm); font-weight: 600; color: var(--ink-2); letter-spacing: .06em; }
+.rail-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-2); }
+.rail-note { margin-top: var(--s-2); font-size: var(--text-sm); color: var(--ink-3); }
+
+/* 周期切换：桌面在侧栏，移动端固定在底部 */
+.period { position: fixed; inset-inline: 0; bottom: 0; z-index: var(--z-sticky); display: grid; grid-template-columns: repeat(3, 1fr); background: var(--sheet); border-top: 1px solid var(--rule); padding-bottom: env(safe-area-inset-bottom); box-shadow: 0 -10px 24px -18px oklch(25% 0.02 60 / .35); }
+.period-title { display: none; }
+.period-opt { display: flex; align-items: center; justify-content: center; min-height: 3.25rem; cursor: pointer; }
+.period-opt input { position: absolute; opacity: 0; pointer-events: none; }
+.period-face { padding: var(--s-1) var(--s-6) 0; border-top: 3px solid transparent; font-weight: 500; }
+.period-sub { display: none; }
+.period-opt input:checked + .period-face { border-top-color: var(--accent); color: var(--accent); font-weight: 700; }
+.period-opt input:focus-visible + .period-face { outline: 2px solid var(--accent); outline-offset: 4px; }
+@media (hover: hover) { .period-opt:hover { background: var(--wash); } }
+
+@media (min-width: 64rem) {
+  .app { grid-template-columns: 14rem minmax(0, 1fr); grid-template-areas: "rail main"; column-gap: clamp(2rem, 4vw, 4rem); }
+  .rail {
+    grid-area: rail; display: flex; flex-direction: column; gap: var(--s-6);
+    position: sticky; top: 0; align-self: start; max-height: 100dvh; overflow-y: auto;
+    padding-block: var(--s-6) var(--s-8); padding-inline-end: var(--s-2);
+  }
+  .rail-foot { margin-top: auto; }
+  .period { position: static; grid-template-columns: 1fr; gap: 2px; background: none; border: 0; padding: 0; box-shadow: none; }
+  .period-title { display: block; margin-bottom: var(--s-2); font-size: var(--text-xs); color: var(--ink-3); letter-spacing: .08em; }
+  .period-opt { justify-content: flex-start; gap: var(--s-3); min-height: 2.75rem; padding-inline: var(--s-3); border-radius: var(--r-md); }
+  .period-face { padding: 0 0 0 var(--s-3); border-top: 0; border-inline-start: 3px solid transparent; }
+  .period-sub { display: inline; font-size: var(--text-sm); color: var(--ink-3); }
+  .period-opt input:checked + .period-face { border-inline-start-color: var(--accent); border-top-color: transparent; }
+  .period-opt input:checked ~ .period-sub { color: var(--ink-2); }
+}
+@media (max-width: 63.999rem) {
+  body { padding-bottom: calc(3.5rem + env(safe-area-inset-bottom)); }
+}
+
+/* ───────── 主体网格 ───────── */
+.main-grid { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "trend" "budget" "cats" "side" "tx"; row-gap: var(--s-8); }
+.period-head { grid-area: head; }
+.panel { min-width: 0; border-top: 1px solid var(--rule); padding-top: var(--s-6); }
+.panel-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s-2) var(--s-4); margin-bottom: var(--s-4); }
+.panel-head h2 { font-size: var(--text-base); font-weight: 600; }
+.panel-sub { font-size: var(--text-sm); color: var(--ink-3); }
+.trend { grid-area: trend; }
+.budget { grid-area: budget; }
+.cats { grid-area: cats; }
+.side { grid-area: side; display: grid; gap: var(--s-8); align-content: start; }
+.tx { grid-area: tx; }
+@media (min-width: 64rem) {
+  .main-grid { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); column-gap: clamp(2rem, 4vw, 3.5rem); row-gap: var(--s-10); grid-template-areas: "head head" "trend trend" "budget budget" "cats side" "tx tx"; }
+}
+
+.banner { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-4); margin-bottom: var(--s-6); padding: var(--s-1) var(--s-4); background: var(--accent-soft); border-inline-start: 3px solid var(--accent); border-radius: var(--r-sm); font-size: var(--text-sm); }
+
+/* ───────── 周期标题与合计 ───────── */
+.eyebrow { display: flex; align-items: center; gap: var(--s-2); }
+.eyebrow h1 { font-size: var(--text-lg); font-weight: 600; letter-spacing: .01em; }
+.nav-arrow { display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; flex: none; border-radius: var(--r-md); color: var(--ink-2); font-size: 1.5rem; line-height: 1; }
+.nav-arrow[disabled] { opacity: .3; cursor: not-allowed; }
+@media (hover: hover) { .nav-arrow:not([disabled]):hover { background: var(--wash); color: var(--ink); } }
+.range { margin-top: var(--s-1); font-size: var(--text-sm); color: var(--ink-3); }
+.hero { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s-4) var(--s-12); margin-top: var(--s-6); }
+.hero-amount { font-size: var(--text-hero); font-weight: 600; line-height: 1.05; letter-spacing: -.02em; }
+.hero-amount .yen { margin-inline-end: .12em; font-size: .5em; font-weight: 500; color: var(--ink-2); vertical-align: .32em; }
+.hero-delta { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-1) var(--s-3); margin-top: var(--s-2); font-size: var(--text-sm); color: var(--ink-2); }
+.delta { font-weight: 600; }
+.delta.is-down { color: var(--good); }
+.delta.is-up { color: var(--alert); }
+.delta-prev { color: var(--ink-3); }
+.metrics { display: flex; flex-wrap: wrap; gap: var(--s-4) var(--s-8); margin-inline-start: auto; }
+.metric { border-inline-start: 1px solid var(--rule); padding-inline-start: var(--s-4); }
+.metric dt { font-size: var(--text-sm); color: var(--ink-3); }
+.metric dd { margin-top: 2px; font-size: var(--text-lg); font-weight: 600; line-height: 1.3; }
+.budget-hint { margin-top: var(--s-3); }
+
+/* ───────── 走势图 ───────── */
+.legend { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); font-size: var(--text-sm); color: var(--ink-3); }
+.lg { display: inline-flex; align-items: center; gap: var(--s-2); }
+.lg::before { content: ""; display: inline-block; width: .875rem; height: .625rem; border-radius: 1px; background: var(--bar); }
+.lg-prev::before { height: 2px; background: var(--bar-prev); }
+.lg-avg::before { height: 0; background: none; border-top: 2px dashed var(--accent); }
+.chart { position: relative; min-height: 15rem; }
+.chart svg { display: block; width: 100%; height: auto; }
+.chart .grid { stroke: var(--rule); stroke-width: 1; }
+.chart .base { stroke: var(--rule-2); stroke-width: 1; }
+.chart .axis { fill: var(--ink-3); font-size: .75rem; }
+.chart .bar { fill: var(--bar); transform-box: fill-box; transform-origin: bottom; animation: grow .45s cubic-bezier(.2, .7, .2, 1) both; animation-delay: var(--d, 0ms); transition: fill .12s; }
+.chart .slot.is-today .bar { fill: var(--accent); }
+.chart .prev { stroke: var(--bar-prev); stroke-width: 2; }
+.chart .avg { stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 3 4; }
+.chart .avg-label { fill: var(--accent); font-size: .75rem; font-weight: 600; paint-order: stroke; stroke: var(--paper); stroke-width: 3px; }
+.chart .over-label { fill: var(--ink); font-size: .75rem; font-weight: 600; paint-order: stroke; stroke: var(--paper); stroke-width: 3px; }
+.chart .break { fill: none; stroke: var(--paper); stroke-width: 2; }
+.nb { white-space: nowrap; }
+.chart .band { fill: transparent; transition: fill .12s; }
+.chart .slot:hover .band, .chart .slot:focus-visible .band { fill: var(--wash); }
+.chart .slot:hover .bar, .chart .slot:focus-visible .bar { fill: var(--accent); }
+.chart .slot:focus { outline: none; }
+@keyframes grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.tip { position: absolute; z-index: var(--z-tooltip); pointer-events: none; padding: var(--s-2) var(--s-3); background: var(--ink); color: var(--paper); border-radius: var(--r-md); box-shadow: var(--shadow-md); font-size: var(--text-xs); line-height: 1.6; white-space: nowrap; }
+.tip b { display: block; font-size: var(--text-sm); font-weight: 600; }
+
+/* ───────── 预算 ───────── */
+.pace { position: relative; height: .625rem; background: var(--wash-2); border-radius: 2px; }
+.pace-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width .4s ease; }
+.pace-fill.is-warn { background: var(--warn); }
+.pace-fill.is-over { background: var(--alert); }
+.pace-mark { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-inline-start: -1px; background: var(--ink); }
+.pace-legend { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-1) var(--s-4); margin-top: var(--s-3); font-size: var(--text-sm); color: var(--ink-2); }
+.pace-legend b { color: var(--ink); font-weight: 600; }
+.pace-note { margin-top: var(--s-2); font-size: var(--text-sm); color: var(--ink-2); }
+.pace-note b { font-weight: 600; }
+.pace-note .over { color: var(--alert); font-weight: 600; }
+.pace-note .under { color: var(--good); font-weight: 600; }
+.budget-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s-3); }
+.budget-form .field { width: min(14rem, 100%); }
+
+/* ───────── 分类与商户 ───────── */
+.stack { display: flex; gap: 2px; height: .625rem; overflow: hidden; border-radius: 2px; }
+.stack span { min-width: 3px; }
+.cat-list, .mer-list { display: grid; gap: 2px; margin-top: var(--s-3); }
+.cat-row, .mer-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-1) var(--s-4); width: 100%; padding: var(--s-2) var(--s-3); border-radius: var(--r-md); text-align: start; }
+.cat-row[aria-pressed="true"] { background: var(--accent-soft); }
+@media (hover: hover) { .cat-row:hover { background: var(--wash); } .cat-row[aria-pressed="true"]:hover { background: var(--accent-soft); } }
+.cat-name, .mer-name { display: flex; align-items: center; gap: var(--s-2); min-width: 0; font-weight: 500; }
+.mer-name { justify-content: space-between; }
+.mer-name > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dot { flex: none; width: .625rem; height: .625rem; border-radius: 2px; background: var(--c); }
+.cat-amt, .mer-amt { font-weight: 600; white-space: nowrap; }
+.meter { grid-column: 1 / -1; height: 3px; overflow: hidden; background: var(--wash-2); border-radius: 2px; }
+.meter i { display: block; width: calc(var(--w) * 1%); height: 100%; background: var(--c, var(--bar)); }
+.meta { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-3); font-size: var(--text-sm); color: var(--ink-3); }
+.tag { flex: none; padding: 0 var(--s-2); border: 1px solid var(--rule-2); border-radius: var(--r-sm); font-size: var(--text-xs); font-weight: 500; color: var(--ink-2); line-height: 1.5; }
+
+/* ───────── 洞察 ───────── */
+.ins-list { display: grid; gap: var(--s-3); padding-inline-start: var(--s-4); border-inline-start: 2px solid var(--rule-2); }
+.ins-list li { line-height: 1.7; color: var(--ink-2); }
+.ins-list b { color: var(--ink); font-weight: 600; }
+
+/* ───────── 明细 ───────── */
+.tx-tools { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s-3) var(--s-4); margin-bottom: var(--s-4); }
+.field { display: grid; gap: var(--s-2); min-width: 0; }
+.field > label { font-size: var(--text-sm); font-weight: 500; color: var(--ink-2); }
+.field input, .field select, .field textarea {
+  width: 100%; min-height: 2.75rem; padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--rule-2); border-radius: var(--r-md); background: var(--paper);
+}
+.field textarea { min-height: 9rem; resize: vertical; font-family: var(--font-mono); font-size: var(--text-sm); line-height: 1.6; }
+.field input:focus-visible, .field select:focus-visible, .field textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+.field [aria-invalid="true"] { border-color: var(--alert); }
+.field.inline { flex: 1 1 12rem; }
+.tx-tools .field:first-child { flex: 1 1 16rem; max-width: 26rem; }
+.tx-tools .field:nth-child(2) { flex: 0 1 12rem; }
+.field-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: var(--s-4); }
+.tx-group { margin-top: var(--s-4); }
+.tx-date { display: flex; justify-content: space-between; gap: var(--s-4); padding-bottom: var(--s-2); border-bottom: 1px solid var(--rule-2); font-size: var(--text-sm); font-weight: 600; }
+.tx-date span:last-child { color: var(--ink-2); font-weight: 500; }
+.tx-row { display: grid; grid-template-columns: 3rem minmax(0, 1fr) auto 7rem 2.75rem; align-items: center; gap: var(--s-3); padding-block: var(--s-2); border-bottom: 1px solid var(--rule); }
+.tx-time { font-size: var(--text-sm); color: var(--ink-3); }
+.tx-what { display: grid; min-width: 0; }
+.tx-merchant { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tx-note { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-sm); color: var(--ink-3); }
+.tx-amt { font-weight: 600; text-align: end; }
+.tx-row select.tag {
+  width: auto; min-width: 5.5rem; min-height: 2.25rem; padding: var(--s-1) var(--s-1) var(--s-1) 1.5rem;
+  border: 1px solid transparent; border-radius: var(--r-sm); background-color: transparent;
+  background-image: radial-gradient(circle, var(--c) 0 4px, transparent 4.5px);
+  background-size: 8px 8px; background-repeat: no-repeat; background-position: .5rem 50%;
+  font-size: var(--text-sm); color: var(--ink-2); cursor: pointer;
+}
+@media (hover: hover) { .tx-row select.tag:hover { border-color: var(--rule-2); background-color: var(--wash); } }
+.tx-del { opacity: 0; transition: opacity .12s; }
+.tx-row:hover .tx-del, .tx-row:focus-within .tx-del { opacity: 1; }
+@media (hover: none) { .tx-del { opacity: 1; } }
+@media (max-width: 40rem) {
+  .tx-del { opacity: 1; }
+  .tx-row { grid-template-columns: minmax(0, 1fr) auto 2.75rem; grid-template-areas: "what amt del" "time tag tag"; row-gap: var(--s-1); }
+  .tx-time { grid-area: time; }
+  .tx-what { grid-area: what; }
+  .tx-row select.tag { grid-area: tag; width: auto; max-width: 100%; justify-self: start; }
+  .tx-amt { grid-area: amt; }
+  .tx-del { grid-area: del; }
+}
+.tx-none { padding-block: var(--s-8); color: var(--ink-3); text-align: center; }
+.tx-more { display: flex; justify-content: center; margin-top: var(--s-6); }
+
+/* ───────── 数据源 ───────── */
+.src-list { display: grid; gap: 2px; margin-top: var(--s-1); }
+.src { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); padding-block: var(--s-1); }
+.src-main { display: grid; min-width: 0; }
+.src-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-sm); font-weight: 500; }
+.src-meta { font-size: var(--text-xs); color: var(--ink-3); }
+.src-empty { padding-block: var(--s-2); font-size: var(--text-sm); color: var(--ink-3); }
+
+/* ───────── 空状态 ───────── */
+.empty { display: grid; justify-items: start; gap: var(--s-4); max-width: 34rem; padding-block: clamp(3rem, 10vh, 7rem); }
+.empty h2 { font-size: var(--text-lg); font-weight: 600; }
+.empty p { color: var(--ink-2); }
+.empty-actions { display: flex; flex-wrap: wrap; gap: var(--s-3); }
+
+/* ───────── 导入对话框 ───────── */
+.dlg {
+  width: min(46rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); padding: 0;
+  border: 1px solid var(--rule-2); border-radius: var(--r-lg);
+  background: var(--sheet); color: var(--ink); box-shadow: var(--shadow-lg);
+}
+.dlg::backdrop { background: oklch(20% 0.01 60 / .45); }
+.dlg[open] { animation: dlg-in .2s ease-out; }
+@keyframes dlg-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.dlg-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); padding: var(--s-3) var(--s-4) var(--s-3) var(--s-6); background: var(--sheet); border-bottom: 1px solid var(--rule); }
+.dlg-head h2 { font-size: var(--text-lg); font-weight: 600; }
+.dlg { --dlg-pad: var(--s-6); }
+.dlg-body { padding: var(--dlg-pad); }
+.dlg-sub { font-size: var(--text-base); font-weight: 600; }
+.dlg-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); margin-top: var(--s-4); }
+.dlg-row.end { justify-content: flex-end; }
+#panel-map > .dlg-row.end { position: sticky; bottom: calc(var(--dlg-pad) * -1); z-index: 1; margin: var(--s-4) calc(var(--dlg-pad) * -1) calc(var(--dlg-pad) * -1); padding: var(--s-3) var(--dlg-pad); background: var(--sheet); border-top: 1px solid var(--rule); }
+.tabs { display: flex; gap: var(--s-1); margin-bottom: var(--s-6); border-bottom: 1px solid var(--rule); }
+.tab { min-height: 2.75rem; padding: var(--s-2) var(--s-4); margin-bottom: -1px; border-bottom: 2px solid transparent; font-size: var(--text-sm); font-weight: 500; color: var(--ink-2); white-space: nowrap; }
+.tab[aria-selected="true"] { border-bottom-color: var(--accent); color: var(--accent); font-weight: 600; }
+.drop { display: grid; justify-items: center; gap: var(--s-2); padding: var(--s-8) var(--s-4); border: 1.5px dashed var(--rule-2); border-radius: var(--r-lg); background: var(--paper); text-align: center; cursor: pointer; transition: border-color .15s, background-color .15s; }
+.drop.is-over, .drop:hover { border-color: var(--accent); background: var(--accent-soft); }
+.drop-title { font-weight: 500; }
+.drop-title u { color: var(--accent); text-underline-offset: .22em; }
+.guide { margin-top: var(--s-6); padding-top: var(--s-2); border-top: 1px solid var(--rule); }
+.guide summary { min-height: 2.75rem; padding-block: var(--s-3); color: var(--accent); font-size: var(--text-sm); font-weight: 500; cursor: pointer; }
+.guide-list { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--s-3) var(--s-4); margin-block: var(--s-2) var(--s-3); font-size: var(--text-sm); }
+.guide-list dt { font-weight: 600; }
+.guide-list dd { color: var(--ink-2); }
+.form { display: grid; gap: var(--s-4); }
+.map-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: var(--s-4); margin-top: var(--s-4); }
+.checks { display: grid; gap: var(--s-1); margin-top: var(--s-4); }
+.check { display: flex; align-items: center; gap: var(--s-2); min-height: 2.75rem; font-size: var(--text-sm); cursor: pointer; }
+.check input { flex: none; width: 1.125rem; height: 1.125rem; accent-color: var(--accent); }
+.preview-title { margin: var(--s-6) 0 var(--s-2); font-size: var(--text-sm); font-weight: 600; color: var(--ink-2); }
+.table-scroll { overflow-x: auto; border: 1px solid var(--rule); border-radius: var(--r-md); }
+table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+th, td { padding: var(--s-2) var(--s-3); border-bottom: 1px solid var(--rule); text-align: start; white-space: nowrap; }
+th { background: var(--wash); font-weight: 500; color: var(--ink-3); }
+td.amt, th.amt { text-align: end; }
+tbody tr:last-child td { border-bottom: 0; }
+td.wrap { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
+.valid { margin-top: var(--s-4); font-size: var(--text-sm); color: var(--ink-2); }
+.valid b { color: var(--ink); font-weight: 600; }
+.skips { margin-top: var(--s-2); font-size: var(--text-sm); color: var(--ink-2); }
+.skips summary { min-height: 2.75rem; padding-block: var(--s-2); color: var(--accent); cursor: pointer; }
+.skips ul { display: grid; gap: var(--s-1); padding-inline-start: var(--s-4); list-style: disc; }
+@media (max-width: 30rem) {
+  .dlg { --dlg-pad: var(--s-4); }
+  .dlg-head { padding-inline: var(--s-4); }
+  .guide-list { grid-template-columns: minmax(0, 1fr); gap: var(--s-1); }
+  .guide-list dd { margin-bottom: var(--s-2); }
+}
+
+/* ───────── 提示条 ───────── */
+.toast { position: fixed; z-index: var(--z-toast); inset-inline-end: var(--s-6); bottom: var(--s-6); display: flex; align-items: center; gap: var(--s-2); max-width: min(30rem, calc(100vw - 2rem)); padding: var(--s-2) var(--s-2) var(--s-2) var(--s-4); background: var(--ink); color: var(--paper); border-radius: var(--r-md); box-shadow: var(--shadow-lg); font-size: var(--text-sm); animation: toast-in .2s ease-out; }
+.toast .link { color: var(--paper); font-weight: 600; }
+.toast .icon-btn { color: var(--paper); }
+@keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (max-width: 63.999rem) {
+  .toast { inset-inline: var(--s-4); bottom: calc(4rem + env(safe-area-inset-bottom)); max-width: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; transition-duration: .01ms !important; }
+}
+
+/* ───────── 账号与错误提示 ───────── */
+.user-chip { max-width: 10rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-sm); color: var(--ink-2); }
+.err-banner { background: var(--alert-soft); border-inline-start-color: var(--alert); }
+.auth-dlg { width: min(26rem, calc(100vw - 2rem)); }
+@media (max-width: 44rem) {
+  .user-chip { display: none; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到主要内容</a>
+
+<header class="topbar">
+  <a class="brand" href="#main"><span class="seal" aria-hidden="true">支</span><span>支出账本</span></a>
+  <div class="topbar-actions">
+    <span class="user-chip" id="user-chip" hidden></span>
+    <button class="btn" type="button" data-act="login" id="login-btn">登录</button>
+    <button class="btn" type="button" data-act="add">记一笔</button>
+    <button class="btn primary" type="button" data-act="import">导入数据</button>
+    <button class="btn" type="button" data-act="logout" id="logout-btn" hidden>退出</button>
+  </div>
+</header>
+
+<div class="app">
+  <aside class="rail">
+    <div class="period" role="radiogroup" aria-label="统计周期">
+      <span class="period-title">统计周期</span>
+      <label class="period-opt"><input type="radio" name="period" value="day"><span class="period-face">日</span><span class="period-sub">今日</span></label>
+      <label class="period-opt"><input type="radio" name="period" value="week"><span class="period-face">周</span><span class="period-sub">本周</span></label>
+      <label class="period-opt"><input type="radio" name="period" value="month"><span class="period-face">月</span><span class="period-sub">本月</span></label>
+    </div>
+
+    <section class="rail-block sources" aria-labelledby="src-h">
+      <div class="rail-head">
+        <h2 id="src-h">数据源</h2>
+        <button class="link" type="button" data-act="import">添加</button>
+      </div>
+      <ul class="src-list" id="src-list"></ul>
+      <p class="rail-note" id="src-note"></p>
+    </section>
+
+    <section class="rail-block tools" aria-labelledby="tools-h">
+      <h2 id="tools-h">数据</h2>
+      <div class="rail-actions">
+        <button class="btn sm" type="button" data-act="export-csv">导出 CSV</button>
+        <button class="btn sm" type="button" data-act="export-json">导出 JSON</button>
+        <button class="btn sm danger" type="button" data-act="clear" id="clear-btn">清空全部数据</button>
+        <button class="btn sm" type="button" data-act="theme" id="theme-btn">外观</button>
+      </div>
+    </section>
+  </aside>
+
+  <main class="main" id="main">
+    <div class="banner err-banner" id="err-banner" hidden>
+      <span id="err-text"></span>
+      <button class="link" type="button" data-act="retry">重试</button>
+    </div>
+    <div class="banner" id="banner" hidden>
+      <span>当前显示的是示例数据，仅用于演示。</span>
+      <button class="link" type="button" data-act="demo-clear">清空示例数据</button>
+      <button class="link" type="button" data-act="import">导入我的账单</button>
+    </div>
+
+    <div class="main-grid" id="sheet" hidden>
+      <header class="period-head">
+        <div class="eyebrow">
+          <button class="nav-arrow" type="button" data-act="prev" id="prev" aria-label="上一个周期">‹</button>
+          <h1 id="period-title">本月支出</h1>
+          <button class="nav-arrow" type="button" data-act="next" id="next" aria-label="下一个周期">›</button>
+          <button class="link" type="button" data-act="today" id="go-today" hidden>回到今天</button>
+        </div>
+        <p class="range" id="period-range"></p>
+        <div class="hero">
+          <div>
+            <p class="hero-amount num" id="hero-amount"></p>
+            <p class="hero-delta" id="hero-delta"></p>
+          </div>
+          <dl class="metrics" id="metrics"></dl>
+        </div>
+        <p class="budget-hint" id="budget-hint" hidden></p>
+      </header>
+
+      <section class="panel trend" aria-labelledby="trend-h">
+        <div class="panel-head">
+          <div>
+            <h2 id="trend-h">支出走势</h2>
+            <p class="panel-sub" id="trend-sub"></p>
+          </div>
+          <div class="legend" aria-hidden="true">
+            <span class="lg">本期</span><span class="lg lg-prev" id="lg-prev">上期同期</span><span class="lg lg-avg" id="lg-avg">日均</span>
+          </div>
+        </div>
+        <div class="chart" id="chart"></div>
+        <p class="hint" id="chart-note" hidden></p>
+      </section>
+
+      <section class="panel budget" id="budget" aria-labelledby="budget-h">
+        <div class="panel-head">
+          <h2 id="budget-h">预算进度</h2>
+          <button class="link" type="button" data-act="budget-edit" id="budget-edit-btn">调整预算</button>
+        </div>
+        <div id="budget-body"></div>
+      </section>
+
+      <section class="panel cats" aria-labelledby="cats-h">
+        <div class="panel-head">
+          <h2 id="cats-h">钱花在哪</h2>
+          <p class="panel-sub">按分类，点一行可筛选明细</p>
+        </div>
+        <div id="cats-body"></div>
+      </section>
+
+      <div class="side">
+        <section class="panel" aria-labelledby="ins-h">
+          <div class="panel-head"><h2 id="ins-h">本期洞察</h2></div>
+          <ul class="ins-list" id="ins-list"></ul>
+        </section>
+        <section class="panel" aria-labelledby="mer-h">
+          <div class="panel-head">
+            <h2 id="mer-h">常去商户</h2>
+            <p class="panel-sub">按金额前 5</p>
+          </div>
+          <ol class="mer-list" id="mer-list"></ol>
+        </section>
+      </div>
+
+      <section class="panel tx" aria-labelledby="tx-h">
+        <div class="panel-head">
+          <h2 id="tx-h">支出明细</h2>
+          <p class="panel-sub num" id="tx-count"></p>
+        </div>
+        <div class="tx-tools">
+          <div class="field inline">
+            <label for="q">搜索</label>
+            <input type="search" id="q" placeholder="商户、备注或分类" autocomplete="off">
+          </div>
+          <div class="field inline">
+            <label for="cat-filter">分类</label>
+            <select id="cat-filter"></select>
+          </div>
+          <button class="link" type="button" data-act="filter-clear" id="filter-clear" hidden>清除筛选</button>
+        </div>
+        <div id="tx-body"></div>
+      </section>
+    </div>
+
+    <section class="empty" id="empty" hidden>
+      <h2>还没有支出数据</h2>
+      <p>导入微信、支付宝或银行账单，就能按日、周、月查看支出统计、分类占比和预算进度。</p>
+      <div class="empty-actions">
+        <button class="btn primary" type="button" data-act="login" id="empty-login">登录 / 注册</button>
+        <button class="btn" type="button" data-act="import">导入数据</button>
+        <button class="btn" type="button" data-act="add">记一笔</button>
+        <button class="btn" type="button" data-act="empty-demo">载入示例数据</button>
+      </div>
+    </section>
+
+    <noscript><p class="hint">这个页面需要启用 JavaScript 才能统计支出。</p></noscript>
+  </main>
+</div>
+
+<dialog class="dlg" id="dlg" aria-labelledby="dlg-title">
+  <form method="dialog" class="dlg-head">
+    <h2 id="dlg-title">导入支出数据</h2>
+    <button class="icon-btn" type="submit" value="cancel" aria-label="关闭">×</button>
+  </form>
+  <div class="dlg-body">
+    <div class="tabs" role="tablist" aria-label="导入方式" id="tabs">
+      <button class="tab" type="button" role="tab" id="tab-file" aria-controls="panel-file" aria-selected="true" data-act="tab" data-tab="file">账单文件</button>
+      <button class="tab" type="button" role="tab" id="tab-paste" aria-controls="panel-paste" aria-selected="false" tabindex="-1" data-act="tab" data-tab="paste">粘贴内容</button>
+      <button class="tab" type="button" role="tab" id="tab-manual" aria-controls="panel-manual" aria-selected="false" tabindex="-1" data-act="tab" data-tab="manual">手动记一笔</button>
+    </div>
+
+    <section id="panel-file" role="tabpanel" aria-labelledby="tab-file">
+      <div class="drop" id="drop" role="button" tabindex="0" aria-describedby="drop-hint">
+        <p class="drop-title">把账单文件拖到这里，或<u>选择文件</u></p>
+        <p class="hint" id="drop-hint">支持 CSV、TSV、JSON。微信、支付宝、银行导出的账单通常可以直接导入。</p>
+      </div>
+      <input type="file" id="file" class="sr-only" accept=".csv,.tsv,.txt,.json,text/csv,text/tab-separated-values,application/json" aria-label="选择账单文件">
+      <p class="err" id="err-file" hidden></p>
+      <div class="dlg-row">
+        <button class="btn sm" type="button" data-act="tpl">下载 CSV 模板</button>
+        <span class="hint">文件只用于解析你的账本，保存在你的账号里，可随数据源一起删除。</span>
+      </div>
+      <details class="guide">
+        <summary>如何从常用平台导出账单</summary>
+        <dl class="guide-list">
+          <dt>微信支付</dt>
+          <dd>我 → 服务 → 钱包 → 账单 → 常见问题 → 下载账单，选择「用于个人对账」，验证后账单会发到邮箱，解压得到 CSV。</dd>
+          <dt>支付宝</dt>
+          <dd>我的 → 账单 → 右上角更多 → 开具交易流水证明或导出账单，选择时间范围后下载 CSV。</dd>
+          <dt>银行流水</dt>
+          <dd>手机银行或网银 → 交易明细 / 流水查询 → 导出 Excel 或 CSV。金额常为正负数或带「借 / 贷」，导入时勾选「负数是支出」。</dd>
+          <dt>信用卡账单</dt>
+          <dd>App 内账单明细的「导出」，或邮箱账单附件中的 CSV。</dd>
+        </dl>
+        <p class="hint">各平台的菜单名称会随版本调整，以实际页面为准。导出后请先删除身份证号、银行卡号等敏感信息。</p>
+      </details>
+    </section>
+
+    <section id="panel-paste" role="tabpanel" aria-labelledby="tab-paste" hidden>
+      <div class="field">
+        <label for="paste">粘贴表格内容（从 Excel、表格或记账 App 复制）</label>
+        <textarea id="paste" placeholder="日期,时间,商户,分类,金额,备注&#10;2026-12-14,08:12,瑞幸咖啡,餐饮,18.00,拿铁"></textarea>
+      </div>
+      <p class="err" id="err-paste" hidden></p>
+      <div class="dlg-row">
+        <button class="btn sm" type="button" data-act="fill-sample">填入示例</button>
+        <button class="btn primary" type="button" data-act="parse">解析内容</button>
+      </div>
+    </section>
+
+    <section id="panel-manual" role="tabpanel" aria-labelledby="tab-manual" hidden>
+      <form class="form" id="manual-form" novalidate>
+        <div class="field-row">
+          <div class="field">
+            <label for="m-date">日期</label>
+            <input type="date" id="m-date" aria-describedby="err-m-date">
+            <p class="err" id="err-m-date" hidden></p>
+          </div>
+          <div class="field">
+            <label for="m-time">时间（选填）</label>
+            <input type="time" id="m-time">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="m-amount">金额（元）</label>
+            <input type="text" inputmode="decimal" id="m-amount" placeholder="38.50" autocomplete="off" aria-describedby="err-m-amount">
+            <p class="err" id="err-m-amount" hidden></p>
+          </div>
+          <div class="field">
+            <label for="m-cat">分类</label>
+            <select id="m-cat"></select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="m-merchant">商户 / 描述</label>
+          <input type="text" id="m-merchant" maxlength="60" placeholder="例如：瑞幸咖啡" autocomplete="off" aria-describedby="err-m-merchant">
+          <p class="err" id="err-m-merchant" hidden></p>
+        </div>
+        <div class="field">
+          <label for="m-note">备注（选填）</label>
+          <input type="text" id="m-note" maxlength="60" autocomplete="off">
+        </div>
+        <div class="dlg-row end">
+          <button class="btn primary" type="submit">保存这一笔</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="panel-map" aria-labelledby="map-title" hidden>
+      <h3 class="dlg-sub" id="map-title">字段映射</h3>
+      <p class="hint" id="map-summary"></p>
+      <div class="map-grid">
+        <div class="field">
+          <label for="map-date">日期 / 时间<span class="req">必填</span></label>
+          <select id="map-date" aria-describedby="err-map-date"></select>
+          <p class="err" id="err-map-date" hidden></p>
+        </div>
+        <div class="field">
+          <label for="map-time">时间（日期里没有时间时使用）</label>
+          <select id="map-time"></select>
+        </div>
+        <div class="field">
+          <label for="map-amount">金额<span class="req">必填</span></label>
+          <select id="map-amount" aria-describedby="err-map-amount"></select>
+          <p class="err" id="err-map-amount" hidden></p>
+        </div>
+        <div class="field">
+          <label for="map-merchant">商户 / 描述</label>
+          <select id="map-merchant"></select>
+        </div>
+        <div class="field">
+          <label for="map-category">分类</label>
+          <select id="map-category"></select>
+        </div>
+        <div class="field">
+          <label for="map-type">收支类型</label>
+          <select id="map-type"></select>
+        </div>
+        <div class="field">
+          <label for="map-note">备注</label>
+          <select id="map-note"></select>
+        </div>
+      </div>
+      <div class="checks">
+        <label class="check"><input type="checkbox" id="opt-neg">负数是支出（银行流水常见）</label>
+        <label class="check"><input type="checkbox" id="opt-dedupe" checked>跳过与已有记录重复的条目</label>
+      </div>
+      <h4 class="preview-title">预览</h4>
+      <div class="table-scroll">
+        <table id="map-preview"></table>
+      </div>
+      <p class="valid" id="map-valid"></p>
+      <details class="skips" id="map-skips" hidden>
+        <summary>查看被跳过的行</summary>
+        <ul id="map-skip-list"></ul>
+      </details>
+      <div class="dlg-row end">
+        <button class="btn" type="button" data-act="map-back">返回</button>
+        <button class="btn primary" type="button" data-act="do-import" id="do-import">导入</button>
+      </div>
+    </section>
+  </div>
+</dialog>
+
+<dialog class="dlg auth-dlg" id="auth-dlg" aria-labelledby="auth-title">
+  <form method="dialog" class="dlg-head">
+    <h2 id="auth-title">登录</h2>
+    <button class="icon-btn" type="submit" value="cancel" aria-label="关闭">×</button>
+  </form>
+  <div class="dlg-body">
+    <div class="tabs" role="tablist" aria-label="登录或注册" id="auth-tabs">
+      <button class="tab" type="button" role="tab" id="auth-tab-login" aria-selected="true" data-act="auth-tab" data-mode="login">登录</button>
+      <button class="tab" type="button" role="tab" id="auth-tab-register" aria-selected="false" tabindex="-1" data-act="auth-tab" data-mode="register">注册</button>
+    </div>
+    <form class="form" id="auth-form" novalidate>
+      <div class="field">
+        <label for="auth-username">用户名</label>
+        <input type="text" id="auth-username" maxlength="32" autocomplete="username" placeholder="3–32 位字母、数字或下划线" aria-describedby="err-auth-username">
+        <p class="err" id="err-auth-username" hidden></p>
+      </div>
+      <div class="field" id="auth-nickname-field" hidden>
+        <label for="auth-nickname">昵称（选填）</label>
+        <input type="text" id="auth-nickname" maxlength="50" autocomplete="nickname">
+      </div>
+      <div class="field">
+        <label for="auth-password">密码</label>
+        <input type="password" id="auth-password" maxlength="64" autocomplete="current-password" placeholder="6–64 位" aria-describedby="err-auth-password">
+        <p class="err" id="err-auth-password" hidden></p>
+      </div>
+      <p class="err" id="err-auth" hidden></p>
+      <div class="dlg-row end">
+        <button class="btn primary" type="submit" id="auth-submit">登录</button>
+      </div>
+      <p class="hint">数据保存在你的账号中，首次使用请先注册。</p>
+    </form>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<div class="sr-only" id="live" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ───────── 工具 ───────── */
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const pad = n => String(n).padStart(2, '0');
+  const r2 = v => Math.round(v * 100) / 100;
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const clean = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+
+  const nf2 = new Intl.NumberFormat('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const nfA = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 });
+  const money = v => '¥' + nf2.format(Number(v) || 0);
+  const pct = v => (v * 100).toFixed(1) + '%';
+  const axisFmt = v => (v >= 1e8 ? nfA.format(v / 1e8) + '亿' : v >= 1e4 ? nfA.format(v / 1e4) + '万' : nfA.format(v));
+
+  /* 日期一律用本地「YYYY-MM-DD」字符串比较，避免时区偏移 */
+  const toDateStr = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const parseDateStr = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+  const addDays = (s, n) => { const d = parseDateStr(s); d.setDate(d.getDate() + n); return toDateStr(d); };
+  const today = () => toDateStr(new Date());
+  const nowTime = () => { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+  const fmtDay = s => { const d = parseDateStr(s); return `${d.getMonth() + 1}月${d.getDate()}日`; };
+  const fmtDayW = s => { const d = parseDateStr(s); return `${d.getMonth() + 1}月${d.getDate()}日 ${WEEKDAYS[d.getDay()]}`; };
+
+  function parseAmount(raw) {
+    if (typeof raw === 'number') return raw;
+    let s = String(raw ?? '').trim(), neg = false;
+    if (/^\(.*\)$/.test(s)) { neg = true; s = s.slice(1, -1); }
+    s = s.replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/[¥￥$€£,，\s元]/g, '');
+    if (/^[-−－]/.test(s)) { neg = true; s = s.slice(1); }
+    if (s.startsWith('+')) s = s.slice(1);
+    if (!/^\d+(\.\d+)?$/.test(s)) return NaN;
+    const v = parseFloat(s);
+    return neg ? -v : v;
+  }
+
+  /* ───────── 常量 ───────── */
+  const TOKEN_KEY = 'expense-token';
+  const THEME_KEY = 'expense-theme';
+  const PERIOD_KEY = 'expense-period';
+  const PAGE = 60;
+  const CATS = ['餐饮', '交通', '购物', '居住', '娱乐', '医疗', '订阅', '其他'];
+  const CAT_VAR = { '餐饮': 'food', '交通': 'transit', '购物': 'shopping', '居住': 'housing', '娱乐': 'fun', '医疗': 'health', '订阅': 'sub', '其他': 'other' };
+  const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+  const MAP_KEYS = ['date', 'time', 'amount', 'merchant', 'category', 'type', 'note'];
+  const PANELS = ['file', 'paste', 'manual', 'map'];
+
+  /* ───────── 状态 ───────── */
+  const state = {
+    token: '',
+    user: null,
+    period: 'month',
+    anchor: today(),
+    theme: null,
+    stats: null,
+    sources: [],
+    budget: { monthlyAmount: 0 },
+    tx: { records: [], page: 1, total: 0, sum: 0, hasMore: false },
+    filter: { q: '', cat: 'all' },
+    loading: false,
+    error: '',
+  };
+  let undoFn = null;
+  let toastTimer = 0;
+  let clearArmed = 0;
+  let budgetEditing = false;
+  let chartW = 0;
+  let imp = null;
+  let mapSeq = 0;
+  let authMode = 'login';
+
+  /* ───────── API ───────── */
+  class ApiError extends Error {
+    constructor(status, message) { super(message); this.status = status; }
+  }
+
+  async function api(path, opts = {}) {
+    const { method = 'GET', json, body, raw = false, auth = true } = opts;
+    const headers = new Headers();
+    if (state.token && auth) headers.set('Authorization', 'Bearer ' + state.token);
+    let payload = body;
+    if (json !== undefined) {
+      headers.set('Content-Type', 'application/json');
+      payload = JSON.stringify(json);
+    }
+    let res;
+    try {
+      res = await fetch('/api' + path, { method, headers, body: payload });
+    } catch (e) {
+      throw new ApiError(0, '无法连接服务器，请确认后端已启动');
+    }
+    if (res.status === 401 && auth) {
+      logoutLocal();
+      openAuth('login', '登录已失效，请重新登录');
+      throw new ApiError(401, '登录已失效，请重新登录');
+    }
+    if (raw) {
+      if (!res.ok) {
+        const err = await res.json().catch(() => null);
+        throw new ApiError(res.status, (err && err.message) || `请求失败（${res.status}）`);
+      }
+      return res;
+    }
+    const parsed = await res.json().catch(() => null);
+    if (!res.ok) throw new ApiError(res.status, (parsed && parsed.message) || `请求失败（${res.status}）`);
+    return parsed ? parsed.data : null;
+  }
+
+  /* ───────── 登录与注册 ───────── */
+  function logoutLocal() {
+    state.token = '';
+    state.user = null;
+    state.stats = null;
+    state.sources = [];
+    state.tx = { records: [], page: 1, total: 0, sum: 0, hasMore: false };
+    localStorage.removeItem(TOKEN_KEY);
+  }
+
+  function syncAuthMode() {
+    const reg = authMode === 'register';
+    $('#auth-title').textContent = reg ? '注册账号' : '登录';
+    $('#auth-submit').textContent = reg ? '注册并登录' : '登录';
+    for (const b of $$('#auth-tabs .tab')) {
+      const on = b.dataset.mode === authMode;
+      b.setAttribute('aria-selected', String(on));
+      b.tabIndex = on ? 0 : -1;
+    }
+    $('#auth-nickname-field').hidden = !reg;
+    $('#auth-password').autocomplete = reg ? 'new-password' : 'current-password';
+  }
+
+  function openAuth(mode, message) {
+    authMode = mode || 'login';
+    syncAuthMode();
+    for (const k of ['auth-username', 'auth-password', 'auth']) setErr(k, '');
+    if (message) setErr('auth', message);
+    const dlg = $('#auth-dlg');
+    if (!dlg.open) dlg.showModal();
+    $('#auth-username').focus();
+  }
+
+  async function submitAuth(e) {
+    e.preventDefault();
+    const username = $('#auth-username').value.trim();
+    const password = $('#auth-password').value;
+    const nickname = $('#auth-nickname').value.trim();
+    let ok = true;
+    if (!/^[A-Za-z0-9_]{3,32}$/.test(username)) { setErr('auth-username', '用户名需为 3–32 位字母、数字或下划线'); ok = false; } else setErr('auth-username', '');
+    if (password.length < 6 || password.length > 64) { setErr('auth-password', '密码长度需为 6–64 位'); ok = false; } else setErr('auth-password', '');
+    if (!ok) return;
+    setErr('auth', '');
+    const btn = $('#auth-submit');
+    btn.disabled = true;
+    try {
+      if (authMode === 'register') {
+        await api('/auth/register', { method: 'POST', auth: false, json: { username, password, nickname: nickname || null } });
+      }
+      const res = await api('/auth/login', { method: 'POST', auth: false, json: { username, password } });
+      state.token = res.token;
+      state.user = res.user;
+      localStorage.setItem(TOKEN_KEY, res.token);
+      $('#auth-dlg').close();
+      $('#auth-password').value = '';
+      await refresh();
+      toast(authMode === 'register' ? `注册成功，欢迎 ${res.user.nickname || res.user.username}。` : `欢迎回来，${res.user.nickname || res.user.username}。`);
+    } catch (err) {
+      setErr('auth', err.message || '操作失败，请重试');
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function logout() {
+    try {
+      await api('/auth/logout', { method: 'POST' });
+    } catch (e) { /* 即使请求失败也清除本地登录态 */ }
+    logoutLocal();
+    render();
+    openAuth('login', '已退出登录');
+  }
+
+  /* ───────── 数据加载 ───────── */
+  async function fetchTxPage(stats, page) {
+    const p = new URLSearchParams();
+    p.set('from', stats.start);
+    p.set('to', stats.end);
+    if (state.filter.cat !== 'all') p.set('category', state.filter.cat);
+    if (state.filter.q.trim()) p.set('keyword', state.filter.q.trim());
+    p.set('page', String(page));
+    p.set('size', String(PAGE));
+    return api('/transactions?' + p.toString());
+  }
+
+  async function refresh() {
+    if (!state.token) { render(); return; }
+    state.loading = true;
+    state.error = '';
+    render();
+    try {
+      const stats = await api(`/stats?period=${encodeURIComponent(state.period)}&anchor=${encodeURIComponent(state.anchor)}`);
+      state.stats = stats;
+      const [sources, budget, txPage] = await Promise.all([
+        api('/sources'),
+        api('/budget'),
+        fetchTxPage(stats, 1),
+      ]);
+      state.sources = sources || [];
+      state.budget = budget || { monthlyAmount: 0 };
+      state.tx = {
+        records: txPage.records || [],
+        page: txPage.page || 1,
+        total: txPage.total || 0,
+        sum: txPage.sum || 0,
+        hasMore: !!txPage.hasMore,
+      };
+    } catch (e) {
+      state.error = e.message || '加载失败';
+    } finally {
+      state.loading = false;
+      render();
+      announce();
+    }
+  }
+
+  async function reloadTx() {
+    if (!state.token || !state.stats) return;
+    try {
+      const txPage = await fetchTxPage(state.stats, 1);
+      state.tx = {
+        records: txPage.records || [],
+        page: txPage.page || 1,
+        total: txPage.total || 0,
+        sum: txPage.sum || 0,
+        hasMore: !!txPage.hasMore,
+      };
+      state.error = '';
+    } catch (e) {
+      state.error = e.message || '加载明细失败';
+      render();
+      return;
+    }
+    renderCats(state.stats);
+    renderTx();
+  }
+
+  async function loadMore() {
+    if (!state.stats || !state.tx.hasMore) return;
+    try {
+      const page = await fetchTxPage(state.stats, state.tx.page + 1);
+      state.tx.records = state.tx.records.concat(page.records || []);
+      state.tx.page = page.page || state.tx.page + 1;
+      state.tx.total = page.total || state.tx.total;
+      state.tx.sum = page.sum || state.tx.sum;
+      state.tx.hasMore = !!page.hasMore;
+      renderTx();
+    } catch (e) {
+      toast(e.message || '加载更多失败，请重试');
+    }
+  }
+
+  /* ───────── 渲染 ───────── */
+  function render() {
+    const loggedIn = !!state.token;
+    const v = state.stats;
+    $('#user-chip').hidden = !(loggedIn && state.user);
+    if (loggedIn && state.user) $('#user-chip').textContent = state.user.nickname || state.user.username;
+    $('#login-btn').hidden = loggedIn;
+    $('#logout-btn').hidden = !loggedIn;
+    const errBanner = $('#err-banner');
+    errBanner.hidden = !state.error;
+    if (state.error) $('#err-text').textContent = state.error;
+
+    const hasData = loggedIn && state.sources.length > 0;
+    $('#empty').hidden = !(loggedIn && !hasData && !state.loading);
+    $('#empty-login').hidden = loggedIn;
+    $('#sheet').hidden = !(hasData && v);
+    $('#banner').hidden = !state.sources.some(s => s.kind === 'demo');
+    for (const r of $$('input[name="period"]')) r.checked = r.value === state.period;
+    renderSources();
+    if (!(hasData && v)) { $('#ins-list').innerHTML = ''; return; }
+    renderHead(v);
+    renderTrend(v);
+    renderBudget(v);
+    renderCats(v);
+    renderInsights(v);
+    renderMerchants(v);
+    renderTx();
+  }
+
+  function deltaHtml(v) {
+    if (!(v.prevTotal > 0)) return `<span class="delta">${esc(v.prevLabel)}没有支出记录</span>`;
+    const d = v.total - v.prevTotal;
+    if (Math.abs(d) < 0.005) return `<span class="delta">与${esc(v.prevLabel)}持平</span><span class="delta-prev num">${money(v.prevTotal)}</span>`;
+    const up = d > 0;
+    /* 日视图基数小，百分比容易夸张，只给差额 */
+    const rate = v.period === 'day' ? '' : `${pct(Math.abs(d) / v.prevTotal)} · `;
+    return `<span class="delta ${up ? 'is-up' : 'is-down'}"><span aria-hidden="true">${up ? '▲' : '▼'}</span> ${rate}比${esc(v.prevLabel)}${up ? '多' : '少'} ${money(Math.abs(d))}</span><span class="delta-prev num">${esc(v.prevLabel)} ${money(v.prevTotal)}</span>`;
+  }
+
+  function budgetHint(v) {
+    const b = v.budget;
+    if (v.period === 'month' || !b || !b.enabled) return '';
+    if (String(v.anchor).slice(0, 7) !== today().slice(0, 7)) return '';
+    return `<button class="link" type="button" data-act="goto-month">本月预算已用 ${pct(b.ratio)}（${money(b.used)} / ${money(b.monthlyAmount)}）</button>`;
+  }
+
+  function renderHead(v) {
+    $('#period-title').textContent = v.title;
+    $('#period-range').textContent = v.rangeText;
+    $('#hero-amount').innerHTML = `<span class="yen">¥</span>${esc(nf2.format(v.total))}`;
+    $('#hero-delta').innerHTML = deltaHtml(v);
+    const items = [['笔数', `${v.count} 笔`], ['笔均', v.count ? money(v.total / v.count) : '—']];
+    if (v.period !== 'day' && v.avg != null) items.push(['日均', money(v.avg)]);
+    items.push(['最大单笔', v.maxAmount != null ? money(v.maxAmount) : '—']);
+    $('#metrics').innerHTML = items.map(([k, val]) => `<div class="metric"><dt>${k}</dt><dd class="num">${esc(val)}</dd></div>`).join('');
+    $('#next').disabled = v.end >= today();
+    $('#go-today').hidden = v.anchor === today();
+    const hint = budgetHint(v);
+    $('#budget-hint').hidden = !hint;
+    $('#budget-hint').innerHTML = hint;
+  }
+
+  function niceScale(peak) {
+    const raw = peak / 4, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
+    const step = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p;
+    return { step, max: Math.ceil(peak / step - 1e-9) * step };
+  }
+
+  function renderTrend(v) {
+    const wrap = $('#chart');
+    $('#trend-sub').textContent = v.period === 'day' ? '按小时' : '按天';
+    $('#lg-prev').textContent = v.prevLabel;
+    const note = $('#chart-note');
+    note.hidden = !v.untimed;
+    note.textContent = `另有 ${v.untimed} 笔记录没有时间信息，未计入图表。`;
+
+    const W = Math.max(260, Math.floor(wrap.clientWidth || 0)), H = 240;
+    chartW = W;
+    const avg = v.avg == null ? 0 : v.avg;
+    const peak = Math.max(...v.slots.map(s => Math.max(s.current, s.previous)), avg, 0);
+    /* 房租日这类极端值会把其余柱子压扁：坐标轴封顶在「非零柱里 85% 的位置」，超出的柱子截断并标出数值 */
+    const nz = v.slots.map(s => s.current).filter(x => x > 0).sort((a, b) => a - b);
+    const base85 = nz.length >= 4 ? nz[Math.ceil(nz.length * 0.85) - 1] : 0;
+    const capped = base85 > 0 && nz[nz.length - 1] > 2.6 * base85;
+    const sc = peak > 0 ? niceScale(capped ? base85 * 1.25 : peak) : null;
+    const max = sc ? sc.max : 1;
+    const showAvg = avg > 0 && avg <= max;
+    $('#lg-avg').hidden = !showAvg;
+    /* 左边距随刻度文字宽度伸缩，避免「10,000万」这类长标签被裁掉 */
+    const ticksY = [];
+    if (sc) { const k = Math.round(max / sc.step); for (let i = 0; i <= k; i++) ticksY.push(i * sc.step); }
+    const labelW = Math.max(0, ...ticksY.map(val => [...axisFmt(val)].reduce((w, ch) => w + (ch.charCodeAt(0) > 255 ? 12 : 6.8), 0)));
+    const m = { t: 20, r: 12, b: 30, l: Math.max(40, Math.ceil(labelW) + 14) };
+    const iw = W - m.l - m.r, ih = H - m.t - m.b, n = v.slots.length;
+    const y = val => m.t + ih - (val / max) * ih;
+    const sw = iw / n, bw = Math.max(2, Math.min(44, sw * 0.6));
+    const base = m.t + ih;
+    let focusIdx = n - 1;
+    while (focusIdx > 0 && !(v.slots[focusIdx].current > 0)) focusIdx--;
+    let s = '';
+
+    if (sc) {
+      for (const val of ticksY) {
+        const yy = y(val).toFixed(1);
+        s += `<line class="grid" x1="${m.l}" x2="${W - m.r}" y1="${yy}" y2="${yy}"/><text class="axis" x="${m.l - 8}" y="${(+yy + 4).toFixed(1)}" text-anchor="end">${esc(axisFmt(val))}</text>`;
+      }
+    }
+    if (showAvg) {
+      const yy = y(avg).toFixed(1);
+      s += `<line class="avg" x1="${m.l}" x2="${W - m.r}" y1="${yy}" y2="${yy}"/>`;
+    }
+    v.slots.forEach((sl, i) => {
+      const cx = m.l + sw * i + sw / 2, bx = cx - bw / 2;
+      const over = sl.current > max;
+      const h = sl.current > 0 ? (over ? ih : Math.max(2, (sl.current / max) * ih)) : 0;
+      const aria = sl.future ? `${sl.full}：尚未到来` : `${sl.full}：本期 ${money(sl.current)}，${v.prevLabel} ${money(sl.previous)}`;
+      s += `<g class="slot${sl.today ? ' is-today' : ''}" tabindex="${i === focusIdx ? 0 : -1}" role="img" aria-label="${esc(aria)}" data-i="${i}">`;
+      s += `<rect class="band" x="${(m.l + sw * i).toFixed(2)}" y="${m.t}" width="${sw.toFixed(2)}" height="${ih}" rx="3"/>`;
+      if (h > 0) s += `<rect class="bar" x="${bx.toFixed(2)}" y="${(base - h).toFixed(2)}" width="${bw.toFixed(2)}" height="${h.toFixed(2)}" rx="${Math.min(3, bw / 2).toFixed(1)}" style="--d:${Math.min(i * 12, 240)}ms"/>`;
+      if (over) {
+        const y0 = m.t + 9, x0 = bx.toFixed(2), x1 = (bx + bw).toFixed(2);
+        s += `<path class="break" d="M${x0} ${y0}L${x1} ${y0 - 5}M${x0} ${y0 + 6}L${x1} ${y0 + 1}"/>`;
+        s += `<text class="over-label" x="${cx.toFixed(1)}" y="${m.t - 6}" text-anchor="middle">${esc(axisFmt(sl.current))}</text>`;
+      }
+      if (sl.previous > 0) { const py = (sl.previous > max ? m.t : y(sl.previous)).toFixed(1); s += `<line class="prev" x1="${(bx - 3).toFixed(2)}" x2="${(bx + bw + 3).toFixed(2)}" y1="${py}" y2="${py}"/>`; }
+      s += '</g>';
+    });
+    s += `<line class="base" x1="${m.l}" x2="${W - m.r}" y1="${base}" y2="${base}"/>`;
+    if (showAvg) s += `<text class="avg-label" x="${W - m.r}" y="${(y(avg) - 6).toFixed(1)}" text-anchor="end">日均 ¥${esc(axisFmt(avg))}</text>`;
+
+    let ticks;
+    if (v.period === 'day') ticks = v.slots.map((_, i) => i).filter(i => i % 3 === 0);
+    else if (v.period === 'week') ticks = v.slots.map((_, i) => i);
+    else {
+      const want = W < 560 ? [0, 9, 19, n - 1] : [0, 4, 9, 14, 19, 24, n - 1];
+      ticks = want.filter((x, i) => x < n && (i === 0 || x - want[i - 1] >= 3));
+    }
+    for (const i of ticks) {
+      const label = v.slots[i] && v.slots[i].label;
+      if (label) s += `<text class="axis" x="${(m.l + sw * i + sw / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle">${esc(label)}</text>`;
+    }
+
+    wrap.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="group" aria-label="${esc(`支出走势，按${v.unit}，合计 ${money(v.total)}`)}">${s}</svg><div class="tip" id="chart-tip" hidden></div>`;
+  }
+
+  function showTip(g) {
+    const v = state.stats;
+    const sl = v && v.slots[+g.dataset.i];
+    const tip = $('#chart-tip');
+    if (!sl || !tip) return;
+    tip.innerHTML = `<b>${esc(sl.full)}</b>` + (sl.future ? '尚未到来' : `本期 ${money(sl.current)}<br>${esc(v.prevLabel)} ${money(sl.previous)}`);
+    tip.hidden = false;
+    const wrap = $('#chart'), wr = wrap.getBoundingClientRect();
+    const br = (g.querySelector('.bar') || g).getBoundingClientRect();
+    const tw = tip.offsetWidth, th = tip.offsetHeight;
+    const x = Math.max(0, Math.min(wr.width - tw, br.left - wr.left + br.width / 2 - tw / 2));
+    let top = br.top - wr.top - th - 8;
+    if (top < 0) top = br.top - wr.top + 8;
+    tip.style.left = `${x}px`;
+    tip.style.top = `${top}px`;
+  }
+  function hideTip() { const tip = $('#chart-tip'); if (tip) tip.hidden = true; }
+
+  function renderBudget(v) {
+    const sec = $('#budget');
+    sec.hidden = v.period !== 'month';
+    if (v.period !== 'month') return;
+    const body = $('#budget-body'), editBtn = $('#budget-edit-btn');
+    const b = v.budget || { enabled: false, monthlyAmount: 0 };
+    if (budgetEditing) {
+      editBtn.hidden = true;
+      body.innerHTML = `<form class="budget-form" id="budget-form" novalidate>
+        <div class="field"><label for="budget-input">每月预算（元）</label><input type="text" inputmode="decimal" id="budget-input" value="${esc(b.monthlyAmount > 0 ? b.monthlyAmount : '')}" placeholder="6000" autocomplete="off" aria-describedby="err-budget-input"><p class="err" id="err-budget-input" hidden></p></div>
+        <button class="btn sm primary" type="submit">保存预算</button>
+        <button class="btn sm" type="button" data-act="budget-cancel">取消</button>
+        <span class="hint">填 0 表示不设置预算。</span>
+      </form>`;
+      return;
+    }
+    if (!b.enabled) {
+      editBtn.hidden = true;
+      body.innerHTML = '<p class="hint">还没有设置每月预算。设置后可以看进度和月末预测。</p><div class="dlg-row"><button class="btn sm" type="button" data-act="budget-edit">设置预算</button></div>';
+      return;
+    }
+    editBtn.hidden = false;
+    const limit = b.monthlyAmount, used = b.used, ratio = b.ratio, timeRatio = b.timeRatio, forecast = b.forecast;
+    const cls = ratio > 1 ? 'is-over' : forecast > limit ? 'is-warn' : '';
+    const gap = forecast > limit
+      ? `<span class="over">比预算多 ${money(forecast - limit)}</span>`
+      : `<span class="under">比预算少 ${money(limit - forecast)}</span>`;
+    const note = v.isCurrent
+      ? `时间已过 ${pct(timeRatio)}（${v.elapsed}/${v.days} 天）。按目前速度，月末预计 <b>${money(forecast)}</b>，${gap}。`
+      : `该月共 ${v.days} 天，最终支出 <b>${money(used)}</b>，${gap}。`;
+    body.innerHTML = `
+      <div class="pace" role="img" aria-label="${esc(`预算已用 ${pct(Math.min(ratio, 1))}，时间已过 ${pct(timeRatio)}`)}">
+        <div class="pace-fill ${cls}" style="width:${(Math.min(ratio, 1) * 100).toFixed(2)}%"></div>
+        ${v.isCurrent ? `<div class="pace-mark" style="left:${(Math.min(timeRatio, 1) * 100).toFixed(2)}%"></div>` : ''}
+      </div>
+      <div class="pace-legend num">
+        <span>已用 <b>${money(used)}</b>（${pct(ratio)}）</span>
+        <span>预算 ${money(limit)} · ${used <= limit ? '剩余 ' + money(limit - used) : '超出 ' + money(used - limit)}</span>
+      </div>
+      <p class="pace-note">${note}</p>`;
+  }
+
+  function renderCats(v) {
+    const body = $('#cats-body');
+    const cats = v.categories || [];
+    if (!cats.length) { body.innerHTML = '<p class="hint">本期没有支出记录。</p>'; return; }
+    const top = cats[0].amount;
+    const seg = cats.map(c => `<span style="flex:${c.amount} 1 0;background:var(--cat-${CAT_VAR[c.name]})" title="${esc(`${c.name} ${pct(c.amount / v.total)} · ${money(c.amount)}`)}"></span>`).join('');
+    const rows = cats.map(c => {
+      const d = c.previous > 0 ? (c.amount - c.previous) / c.previous : null;
+      const delta = d === null ? '上期无此项' : Math.abs(d) < 0.005 ? '与上期持平' : `<span aria-hidden="true">${d > 0 ? '▲' : '▼'}</span> ${pct(Math.abs(d))} 较${esc(v.prevLabel)}`;
+      return `<button class="cat-row" type="button" data-act="cat-filter" data-cat="${esc(c.name)}" aria-pressed="${state.filter.cat === c.name}" style="--c:var(--cat-${CAT_VAR[c.name]});--w:${((c.amount / top) * 100).toFixed(2)}">
+        <span class="cat-name"><span class="dot" aria-hidden="true"></span>${esc(c.name)}</span>
+        <span class="cat-amt num">${money(c.amount)}</span>
+        <span class="meter" aria-hidden="true"><i></i></span>
+        <span class="meta num"><span>${c.count} 笔</span><span>占 ${pct(c.amount / v.total)}</span><span>${delta}</span></span>
+      </button>`;
+    }).join('');
+    const label = cats.map(c => `${c.name} ${pct(c.amount / v.total)}`).join('，');
+    body.innerHTML = `<div class="stack" role="img" aria-label="${esc(`分类占比：${label}`)}">${seg}</div><div class="cat-list">${rows}</div>`;
+  }
+
+  function insightHtml(item) {
+    let html = esc(item.text || '');
+    for (const term of (item.emphasis || [])) {
+      const e = esc(term);
+      if (e) html = html.split(e).join(`<b>${e}</b>`);
+    }
+    return html;
+  }
+
+  function renderInsights(v) {
+    const list = $('#ins-list');
+    const items = v.insights || [];
+    list.innerHTML = items.length ? items.map(item => `<li>${insightHtml(item)}</li>`).join('') : '<li>本期没有支出记录。</li>';
+  }
+
+  function renderMerchants(v) {
+    const list = $('#mer-list');
+    const merchants = v.merchants || [];
+    if (!merchants.length) { list.innerHTML = '<li class="hint">本期没有支出记录。</li>'; return; }
+    const max = merchants[0].amount;
+    list.innerHTML = merchants.map(m => `<li class="mer-row" style="--w:${((m.amount / max) * 100).toFixed(2)}">
+      <span class="mer-name"><span>${esc(m.name)}</span>${m.recurring ? '<span class="tag">固定</span>' : ''}</span>
+      <span class="mer-amt num">${money(m.amount)}</span>
+      <span class="meter" aria-hidden="true"><i></i></span>
+      <span class="meta num"><span>${m.count} 笔</span><span>占 ${pct(m.amount / v.total)}</span></span>
+    </li>`).join('');
+  }
+
+  function txRow(tx) {
+    const opts = CATS.map(c => `<option value="${c}"${c === tx.category ? ' selected' : ''}>${c}</option>`).join('');
+    return `<li class="tx-row">
+      <span class="tx-time num">${esc(tx.time || '—')}</span>
+      <span class="tx-what"><span class="tx-merchant">${esc(tx.merchant)}</span>${tx.note ? `<span class="tx-note">${esc(tx.note)}</span>` : ''}</span>
+      <select class="tag" data-id="${esc(tx.id)}" aria-label="${esc(`修改「${tx.merchant}」的分类`)}" style="--c:var(--cat-${CAT_VAR[tx.category] || 'other'})">${opts}</select>
+      <span class="tx-amt num">${money(tx.amount)}</span>
+      <button class="icon-btn tx-del" type="button" data-act="tx-del" data-id="${esc(tx.id)}" aria-label="${esc(`删除 ${tx.merchant} ${money(tx.amount)}`)}">×</button>
+    </li>`;
+  }
+
+  function renderTx() {
+    const rows = state.tx.records;
+    const filtered = !!(state.filter.q.trim() || state.filter.cat !== 'all');
+    $('#tx-count').textContent = `${state.tx.total} 笔 · 合计 ${money(state.tx.sum)}`;
+    $('#filter-clear').hidden = !filtered;
+    $('#q').value = state.filter.q;
+    $('#cat-filter').value = state.filter.cat;
+
+    const groups = new Map();
+    for (const tx of rows) { if (!groups.has(tx.date)) groups.set(tx.date, []); groups.get(tx.date).push(tx); }
+    const t = today();
+    let html = '';
+    for (const [date, list] of groups) {
+      const sub = r2(list.reduce((s, x) => s + Number(x.amount), 0));
+      const name = date === t ? '今天' : date === addDays(t, -1) ? '昨天' : '';
+      html += `<div class="tx-group"><div class="tx-date"><span>${name ? `${name} · ${fmtDayW(date)}` : fmtDayW(date)}</span><span class="num">小计 ${money(sub)}</span></div><ul class="tx-rows">${list.map(txRow).join('')}</ul></div>`;
+    }
+    if (state.tx.hasMore) html += `<div class="tx-more"><button class="btn" type="button" data-act="more">再显示 ${Math.min(PAGE, Math.max(0, state.tx.total - rows.length))} 条（共 ${state.tx.total} 条）</button></div>`;
+    if (!rows.length) html = `<p class="tx-none">${filtered ? '没有符合筛选条件的记录。' : '本期没有支出记录。'}</p>`;
+    $('#tx-body').innerHTML = html;
+  }
+
+  function renderSources() {
+    const totalRecords = state.sources.reduce((n, s) => n + (s.count || 0), 0);
+    $('#src-list').innerHTML = state.sources.length
+      ? state.sources.map(s => {
+        const meta = s.count > 0 ? `${s.count} 条 · ${fmtDay(s.firstDate)}–${fmtDay(s.lastDate)}` : '0 条';
+        return `<li class="src"><span class="src-main"><span class="src-name">${esc(s.name)}</span><span class="src-meta num">${meta}</span></span><button class="icon-btn" type="button" data-act="src-del" data-id="${esc(s.id)}" aria-label="${esc(`删除数据源「${s.name}」${s.count ? `及其 ${s.count} 条记录` : ''}`)}">×</button></li>`;
+      }).join('')
+      : '<li class="src-empty">还没有数据源。导入账单或记一笔后会出现在这里。</li>';
+    $('#src-note').textContent = totalRecords > 0 ? `共 ${totalRecords} 条记录，保存在你的账号中，可随时导出备份。` : '';
+  }
+
+  /* ───────── 提示条 ───────── */
+  function toast(msg, opts = {}) {
+    const el = $('#toast');
+    const actions = (opts.actions || []).map(a => `<button class="link" type="button" data-act="${esc(a.act)}" data-id="${esc(a.id || '')}">${esc(a.label)}</button>`).join('');
+    el.innerHTML = `<span>${esc(msg)}</span>` + actions + (opts.undo ? '<button class="link" type="button" data-act="toast-undo">撤销</button>' : '') + '<button class="icon-btn" type="button" data-act="toast-close" aria-label="关闭提示">×</button>';
+    el.hidden = false;
+    undoFn = opts.undo || null;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, opts.ms || 8000);
+  }
+  function hideToast() { $('#toast').hidden = true; undoFn = null; clearTimeout(toastTimer); }
+
+  function setErr(id, msg) {
+    const el = $('#err-' + id), input = $('#' + id);
+    if (el) { el.textContent = msg; el.hidden = !msg; }
+    if (input) { if (msg) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid'); }
+  }
+
+  /* ───────── 周期与交易操作 ───────── */
+  function shiftPeriod(dir) {
+    const a = state.anchor, d = parseDateStr(a);
+    if (state.period === 'day') state.anchor = addDays(a, dir);
+    else if (state.period === 'week') state.anchor = addDays(a, 7 * dir);
+    else {
+      const last = new Date(d.getFullYear(), d.getMonth() + dir + 1, 0).getDate();
+      state.anchor = toDateStr(new Date(d.getFullYear(), d.getMonth() + dir, Math.min(d.getDate(), last)));
+    }
+    if (state.anchor > today()) state.anchor = today();
+    refresh();
+  }
+  function announce() { if (state.stats) $('#live').textContent = `${state.stats.title}，合计 ${money(state.stats.total)}`; }
+
+  async function deleteTx(id) {
+    const tx = state.tx.records.find(x => String(x.id) === String(id));
+    if (!tx) return;
+    try {
+      await api('/transactions/' + encodeURIComponent(id), { method: 'DELETE' });
+      await refresh();
+      toast(`已删除「${tx.merchant}」${money(tx.amount)}。`, {
+        undo: async () => {
+          await api('/transactions', { method: 'POST', json: { date: tx.date, time: tx.time || null, merchant: tx.merchant, note: tx.note || null, category: tx.category, amount: tx.amount } });
+          await refresh();
+          toast(`已恢复「${tx.merchant}」${money(tx.amount)}。`);
+        },
+      });
+    } catch (e) { toast(e.message || '删除失败，请重试'); }
+  }
+
+  async function changeCategory(id, category) {
+    try {
+      await api('/transactions/' + encodeURIComponent(id), { method: 'PUT', json: { category } });
+      await refresh();
+      const again = $(`#tx-body select[data-id="${CSS.escape(String(id))}"]`);
+      if (again) again.focus();
+    } catch (e) {
+      toast(e.message || '修改分类失败');
+      await refresh();
+    }
+  }
+
+  function requestDeleteSource(id) {
+    const src = state.sources.find(s => String(s.id) === String(id));
+    if (!src) return;
+    const n = src.count || 0;
+    toast(`删除数据源「${src.name}」${n ? `及其 ${n} 条记录` : ''}？此操作不可撤销。`, {
+      actions: [{ label: '确认删除', act: 'src-del-confirm', id: String(src.id) }],
+      ms: 10000,
+    });
+  }
+
+  async function deleteSourceNow(id) {
+    const src = state.sources.find(s => String(s.id) === String(id));
+    try {
+      const res = await api('/sources/' + encodeURIComponent(id), { method: 'DELETE' });
+      await refresh();
+      toast(`已删除数据源「${src ? src.name : ''}」${res && res.deletedTransactions ? `及其 ${res.deletedTransactions} 条记录` : ''}。`);
+    } catch (e) { toast(e.message || '删除失败，请重试'); }
+  }
+
+  async function clearAll() {
+    const total = state.sources.reduce((n, s) => n + (s.count || 0), 0);
+    try {
+      for (const s of state.sources.slice()) {
+        await api('/sources/' + encodeURIComponent(s.id), { method: 'DELETE' });
+      }
+      await refresh();
+      toast(`已清空 ${total} 条记录。`);
+    } catch (e) {
+      toast(e.message || '清空失败，请重试');
+      await refresh();
+    }
+  }
+
+  async function loadDemo() {
+    try {
+      const res = await api('/demo-data', { method: 'POST' });
+      state.anchor = today();
+      state.period = 'month';
+      localStorage.setItem(PERIOD_KEY, state.period);
+      await refresh();
+      toast(`已载入 ${res.imported} 条示例数据。`);
+    } catch (e) { toast(e.message || '载入示例数据失败，请重试'); }
+  }
+
+  /* ───────── 下载 ───────── */
+  async function downloadFile(path, fallbackName) {
+    const res = await api(path, { raw: true });
+    const blob = await res.blob();
+    const cd = res.headers.get('Content-Disposition') || '';
+    let name = fallbackName;
+    const m = /filename\*=UTF-8''([^;]+)/i.exec(cd);
+    if (m) { try { name = decodeURIComponent(m[1]); } catch (e) { /* 保留默认文件名 */ } }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  async function exportCsv() {
+    try { await downloadFile('/exports/transactions?format=csv', `支出账本-${today()}.csv`); }
+    catch (e) { toast(e.message || '导出失败，请重试'); }
+  }
+  async function exportJson() {
+    try { await downloadFile('/exports/transactions?format=json', `支出账本-${today()}.json`); }
+    catch (e) { toast(e.message || '导出失败，请重试'); }
+  }
+  async function downloadTemplate() {
+    try { await downloadFile('/imports/template', '支出账本-导入模板.csv'); }
+    catch (e) { toast(e.message || '下载模板失败，请重试'); }
+  }
+
+  /* ───────── 导入流程 ───────── */
+  function showPanel(name) {
+    $('#tabs').hidden = name === 'map';
+    for (const k of PANELS) $('#panel-' + k).hidden = k !== name;
+    $('#dlg').scrollTop = 0;
+  }
+  function setTab(tab) {
+    for (const b of $$('.tab')) { const on = b.dataset.tab === tab; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; }
+    showPanel(tab);
+    if (tab === 'manual') {
+      $('#m-date').value = today(); $('#m-date').max = today();
+      $('#m-time').value = nowTime();
+      $('#m-amount').value = ''; $('#m-merchant').value = ''; $('#m-note').value = '';
+      for (const k of ['m-date', 'm-amount', 'm-merchant']) setErr(k, '');
+    }
+  }
+  function openDialog(tab) {
+    imp = null;
+    mapSeq++;
+    setTab(tab || 'file');
+    $('#paste').value = '';
+    setErr('file', ''); setErr('paste', '');
+    const dlg = $('#dlg');
+    if (!dlg.open) dlg.showModal();
+    const first = { file: '#drop', paste: '#paste', manual: '#m-amount' }[tab || 'file'];
+    if (first) $(first).focus();
+  }
+
+  async function handleFile(file) {
+    if (!file) return;
+    setErr('file', '');
+    const fd = new FormData();
+    fd.append('file', file);
+    fd.append('name', clean(file.name, 80) || '账单文件');
+    try {
+      const preview = await api('/imports/preview', { method: 'POST', body: fd });
+      populateMap(preview, 'file');
+    } catch (e) { setErr('file', e.message || '文件无法解析，请确认是 CSV、TSV 或 JSON 格式。'); }
+  }
+
+  async function parsePaste() {
+    setErr('paste', '');
+    const text = $('#paste').value;
+    if (!text.trim()) { setErr('paste', '内容是空的，请选择或粘贴包含支出记录的内容。'); return; }
+    const fd = new FormData();
+    fd.append('text', text);
+    fd.append('name', '粘贴的内容');
+    try {
+      const preview = await api('/imports/preview', { method: 'POST', body: fd });
+      populateMap(preview, 'paste');
+    } catch (e) { setErr('paste', e.message || '内容无法解析，请确认是 CSV、TSV 或 JSON 格式。'); }
+  }
+
+  function populateMap(preview, kind) {
+    imp = {
+      kind,
+      uploadId: preview.uploadId,
+      name: preview.name,
+      headers: preview.headers || [],
+      sampleRows: preview.sampleRows || [],
+      mapping: { ...(preview.mapping || {}) },
+      options: { negativeIsExpense: false, dedupe: true },
+      autoNeg: true,
+      result: null,
+    };
+    for (const k of MAP_KEYS) {
+      const sel = $('#map-' + k);
+      sel.innerHTML = '<option value="">（不导入）</option>' + imp.headers.map(h => `<option value="${h.index}">${esc(h.label || `列 ${h.index + 1}`)}</option>`).join('');
+      sel.value = imp.mapping[k] == null ? '' : String(imp.mapping[k]);
+    }
+    $('#opt-neg').checked = false;
+    $('#opt-dedupe').checked = true;
+    $('#map-summary').textContent = `${imp.name} · ${preview.totalRows} 行 × ${imp.headers.length} 列`;
+    showPanel('map');
+    refreshMap();
+    $('#map-date').focus();
+  }
+
+  async function refreshMap() {
+    if (!imp) return;
+    for (const k of MAP_KEYS) { const v = $('#map-' + k).value; imp.mapping[k] = v === '' ? null : +v; }
+    if (imp.autoNeg) {
+      imp.autoNeg = false;
+      if (imp.mapping.amount != null && imp.mapping.type == null) {
+        let neg = 0, pos = 0;
+        for (const r of imp.sampleRows) {
+          const v = parseAmount(r[imp.mapping.amount]);
+          if (Number.isFinite(v) && v !== 0) { if (v < 0) neg++; else pos++; }
+        }
+        if (neg > pos) $('#opt-neg').checked = true;
+      }
+    }
+    imp.options.negativeIsExpense = $('#opt-neg').checked;
+    imp.options.dedupe = $('#opt-dedupe').checked;
+
+    const missD = imp.mapping.date == null, missA = imp.mapping.amount == null;
+    setErr('map-date', missD ? '请选择日期列' : '');
+    setErr('map-amount', missA ? '请选择金额列' : '');
+    const btn = $('#do-import');
+    if (missD || missA) {
+      imp.result = null;
+      btn.disabled = true;
+      btn.textContent = '导入';
+      $('#map-preview').innerHTML = '<thead><tr><th>日期</th><th>时间</th><th>商户</th><th>分类</th><th class="amt">金额</th></tr></thead><tbody><tr><td colspan="5">暂无可导入的记录</td></tr></tbody>';
+      $('#map-valid').textContent = '请先选择日期列和金额列。';
+      $('#map-skips').hidden = true;
+      return;
+    }
+    const seq = ++mapSeq;
+    try {
+      const res = await api('/imports/preview/validate', { method: 'POST', json: { uploadId: imp.uploadId, mapping: imp.mapping, options: imp.options } });
+      if (seq !== mapSeq || !imp) return;
+      imp.result = res;
+      applyValidateResult(res);
+    } catch (e) {
+      if (seq !== mapSeq || !imp) return;
+      imp.result = null;
+      btn.disabled = true;
+      $('#map-valid').textContent = e.message || '校验失败，请稍后重试';
+    }
+  }
+
+  function applyValidateResult(res) {
+    const errors = res.errors || {};
+    setErr('map-date', errors.date || '');
+    setErr('map-amount', errors.amount || '');
+    const btn = $('#do-import');
+    const hasErrors = !!(errors.date || errors.amount);
+    btn.disabled = hasErrors || !(res.validCount > 0);
+    btn.textContent = res.validCount ? `导入 ${res.validCount} 条` : '导入';
+    const samples = res.samples || [];
+    $('#map-preview').innerHTML = '<thead><tr><th>日期</th><th>时间</th><th>商户</th><th>分类</th><th class="amt">金额</th></tr></thead><tbody>'
+      + (samples.length ? samples.map(tx => `<tr><td class="num">${esc(tx.date)}</td><td class="num">${esc(tx.time || '—')}</td><td class="wrap">${esc(tx.merchant)}</td><td>${esc(tx.category)}</td><td class="amt num">${money(tx.amount)}</td></tr>`).join('') : '<tr><td colspan="5">暂无可导入的记录</td></tr>')
+      + '</tbody>';
+    const parts = [];
+    if (res.duplicates) parts.push(`重复 ${res.duplicates} 条`);
+    if (res.income) parts.push(`非支出 ${res.income} 条`);
+    const skips = res.skips || [];
+    if (skips.length) parts.push(`格式有误 ${skips.length} 条`);
+    $('#map-valid').innerHTML = hasErrors
+      ? '请先选择日期列和金额列。'
+      : `可导入 <b>${res.validCount}</b> 条${parts.length ? `；跳过 ${parts.join('、')}` : '。'}`;
+    $('#map-skips').hidden = !skips.length;
+    $('#map-skip-list').innerHTML = skips.slice(0, 30).map(s => `<li>第 ${s.line} 行：${esc(s.reason)}</li>`).join('');
+  }
+
+  async function commitImport() {
+    if (!imp || !imp.result || !imp.result.validCount) return;
+    const btn = $('#do-import');
+    if (btn.disabled) return;
+    btn.disabled = true;
+    const name = imp.name;
+    try {
+      const res = await api('/imports', { method: 'POST', json: { uploadId: imp.uploadId, mapping: imp.mapping, options: imp.options, sourceName: name } });
+      $('#dlg').close();
+      const v = state.stats;
+      if (!v || res.lastDate < v.start || res.firstDate > v.end) state.anchor = res.lastDate;
+      await refresh();
+      const extra = [res.duplicates ? `重复 ${res.duplicates} 条` : '', res.income ? `非支出 ${res.income} 条` : '', res.skipped ? `格式有误 ${res.skipped} 条` : ''].filter(Boolean).join('、');
+      toast(`已导入 ${res.imported} 条（${name}）${extra ? `，跳过 ${extra}` : ''}。`, {
+        undo: async () => {
+          await api('/sources/' + encodeURIComponent(res.sourceId), { method: 'DELETE' });
+          await refresh();
+          toast(`已撤销导入（${name}）。`);
+        },
+      });
+    } catch (e) {
+      toast(e.message || '导入失败，请重试');
+      btn.disabled = false;
+    }
+  }
+
+  async function submitManual(e) {
+    e.preventDefault();
+    const date = $('#m-date').value, time = $('#m-time').value;
+    const amt = parseAmount($('#m-amount').value);
+    const merchant = clean($('#m-merchant').value, 60), note = clean($('#m-note').value, 60);
+    let ok = true;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date > today()) { setErr('m-date', '请选择今天或更早的日期'); ok = false; } else setErr('m-date', '');
+    if (!(amt > 0)) { setErr('m-amount', '金额需要是大于 0 的数字，例如 38.50'); ok = false; }
+    else if (amt > 1e8) { setErr('m-amount', '金额超出范围，请核对后重试'); ok = false; }
+    else setErr('m-amount', '');
+    if (!merchant) { setErr('m-merchant', '请填写商户或描述'); ok = false; } else setErr('m-merchant', '');
+    if (!ok) { const bad = $('#manual-form [aria-invalid="true"]'); if (bad) bad.focus(); return; }
+
+    const btn = e.target.querySelector('button[type="submit"]');
+    btn.disabled = true;
+    try {
+      const tx = await api('/transactions', {
+        method: 'POST',
+        json: { date, time: /^\d{2}:\d{2}$/.test(time) ? time : null, merchant, note: note || null, category: $('#m-cat').value, amount: r2(amt) },
+      });
+      $('#dlg').close();
+      const v = state.stats;
+      if (!v || tx.date < v.start || tx.date > v.end) state.anchor = tx.date;
+      await refresh();
+      toast(`已记一笔：「${tx.merchant}」${money(tx.amount)}。`, {
+        undo: async () => {
+          await api('/transactions/' + encodeURIComponent(tx.id), { method: 'DELETE' });
+          await refresh();
+          toast(`已撤销「${tx.merchant}」${money(tx.amount)}。`);
+        },
+      });
+    } catch (err) {
+      const msg = err.message || '保存失败，请重试';
+      setErr('m-amount', msg);
+      toast(msg);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function submitBudget(e) {
+    e.preventDefault();
+    const v = parseAmount($('#budget-input').value);
+    if (!Number.isFinite(v) || v < 0 || v > 1e8) { setErr('budget-input', '预算需要是不小于 0 的数字，例如 6000'); return; }
+    const btn = e.target.querySelector('button[type="submit"]');
+    btn.disabled = true;
+    try {
+      const out = await api('/budget', { method: 'PUT', json: { monthlyAmount: v } });
+      state.budget = out;
+      budgetEditing = false;
+      await refresh();
+      toast(v > 0 ? `每月预算已设为 ${money(out.monthlyAmount)}。` : '已取消预算。');
+    } catch (err) {
+      setErr('budget-input', err.message || '保存预算失败');
+      btn.disabled = false;
+    }
+  }
+
+  /* ───────── 外观 ───────── */
+  function applyTheme() {
+    const dark = document.documentElement.dataset.theme === 'dark';
+    $('#theme-btn').textContent = dark ? '切换到浅色外观' : '切换到深色外观';
+  }
+  function toggleTheme() {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    state.theme = next;
+    localStorage.setItem(THEME_KEY, next);
+    applyTheme();
+  }
+
+  /* ───────── 事件 ───────── */
+  function bind() {
+    document.addEventListener('click', e => {
+      if (!e.target.closest('#chart')) hideTip();
+      const el = e.target.closest('[data-act]');
+      if (!el) return;
+      const act = el.dataset.act;
+      if (act === 'prev' || act === 'next') shiftPeriod(act === 'prev' ? -1 : 1);
+      else if (act === 'today' || act === 'goto-month') {
+        state.anchor = today();
+        if (act === 'goto-month') { state.period = 'month'; localStorage.setItem(PERIOD_KEY, state.period); }
+        refresh();
+      } else if (act === 'import') openDialog('file');
+      else if (act === 'add') openDialog('manual');
+      else if (act === 'login') openAuth('login');
+      else if (act === 'logout') logout();
+      else if (act === 'retry') refresh();
+      else if (act === 'tab') setTab(el.dataset.tab);
+      else if (act === 'tpl') downloadTemplate();
+      else if (act === 'fill-sample') {
+        const d1 = addDays(today(), -1), d2 = addDays(today(), -2);
+        $('#paste').value = ['日期,时间,商户,分类,金额,备注', `${d1},08:12,瑞幸咖啡,餐饮,18.00,拿铁`, `${d1},12:30,美团外卖,餐饮,35.90,午餐`, `${d2},19:05,地铁乘车,交通,4.00,`, `${d2},20:40,淘宝,购物,129.00,数据线`].join('\n');
+        setErr('paste', '');
+      } else if (act === 'parse') parsePaste();
+      else if (act === 'map-back') setTab(imp && imp.kind === 'paste' ? 'paste' : 'file');
+      else if (act === 'do-import') commitImport();
+      else if (act === 'toast-undo') {
+        const f = undoFn;
+        hideToast();
+        if (f) Promise.resolve().then(f).catch(err => toast(err.message || '操作失败，请重试'));
+      } else if (act === 'toast-close') hideToast();
+      else if (act === 'src-del-confirm') { hideToast(); deleteSourceNow(el.dataset.id); }
+      else if (act === 'budget-edit') { budgetEditing = true; renderBudget(state.stats); const i = $('#budget-input'); if (i) { i.focus(); i.select(); } }
+      else if (act === 'budget-cancel') { budgetEditing = false; renderBudget(state.stats); }
+      else if (act === 'cat-filter') {
+        state.filter.cat = state.filter.cat === el.dataset.cat ? 'all' : el.dataset.cat;
+        $('#cat-filter').value = state.filter.cat;
+        reloadTx();
+      } else if (act === 'filter-clear') {
+        state.filter.q = ''; state.filter.cat = 'all';
+        $('#q').value = ''; $('#cat-filter').value = 'all';
+        reloadTx();
+      } else if (act === 'more') loadMore();
+      else if (act === 'tx-del') deleteTx(el.dataset.id);
+      else if (act === 'src-del') requestDeleteSource(el.dataset.id);
+      else if (act === 'demo-clear') deleteSourceNow('demo');
+      else if (act === 'empty-demo') loadDemo();
+      else if (act === 'export-csv') exportCsv();
+      else if (act === 'export-json') exportJson();
+      else if (act === 'theme') toggleTheme();
+      else if (act === 'auth-tab') { authMode = el.dataset.mode; syncAuthMode(); }
+      else if (act === 'clear') {
+        const total = state.sources.reduce((n, s) => n + (s.count || 0), 0);
+        if (!state.sources.length) { toast('没有可清空的数据。'); return; }
+        if (Date.now() < clearArmed) { clearArmed = 0; el.textContent = '清空全部数据'; clearAll(); }
+        else {
+          clearArmed = Date.now() + 5000;
+          el.textContent = `确认清空 ${total} 条`;
+          setTimeout(() => { if (Date.now() >= clearArmed) el.textContent = '清空全部数据'; }, 5000);
+        }
+      }
+    });
+
+    document.addEventListener('change', e => {
+      const t = e.target;
+      if (t.name === 'period') { state.period = t.value; localStorage.setItem(PERIOD_KEY, state.period); refresh(); }
+      else if (t.id === 'cat-filter') { state.filter.cat = t.value; reloadTx(); }
+      else if (t.classList.contains('tag')) changeCategory(t.dataset.id, t.value);
+      else if (t.id === 'file') { handleFile(t.files[0]); t.value = ''; }
+      else if (t.id.startsWith('map-') || t.id === 'opt-neg' || t.id === 'opt-dedupe') refreshMap();
+    });
+
+    document.addEventListener('submit', e => {
+      if (e.target.id === 'manual-form') submitManual(e);
+      else if (e.target.id === 'budget-form') submitBudget(e);
+      else if (e.target.id === 'auth-form') submitAuth(e);
+    });
+
+    let qTimer = 0;
+    $('#q').addEventListener('input', e => {
+      clearTimeout(qTimer);
+      const value = e.target.value;
+      qTimer = setTimeout(() => { state.filter.q = value; reloadTx(); }, 200);
+    });
+
+    $('#m-amount').addEventListener('blur', e => {
+      const raw = e.target.value.trim(), v = parseAmount(raw);
+      setErr('m-amount', raw && (!(v > 0) || v > 1e8) ? '金额需要是大于 0 的数字，例如 38.50' : '');
+    });
+
+    $('#tabs').addEventListener('keydown', e => {
+      const tabs = $$('.tab'), i = tabs.indexOf(document.activeElement);
+      if (i < 0) return;
+      let j = i;
+      if (e.key === 'ArrowRight') j = (i + 1) % tabs.length;
+      else if (e.key === 'ArrowLeft') j = (i - 1 + tabs.length) % tabs.length;
+      else if (e.key === 'Home') j = 0;
+      else if (e.key === 'End') j = tabs.length - 1;
+      else return;
+      e.preventDefault();
+      setTab(tabs[j].dataset.tab);
+      tabs[j].focus();
+    });
+
+    $('#auth-tabs').addEventListener('keydown', e => {
+      const tabs = $$('#auth-tabs .tab'), i = tabs.indexOf(document.activeElement);
+      if (i < 0) return;
+      let j = i;
+      if (e.key === 'ArrowRight') j = (i + 1) % tabs.length;
+      else if (e.key === 'ArrowLeft') j = (i - 1 + tabs.length) % tabs.length;
+      else if (e.key === 'Home') j = 0;
+      else if (e.key === 'End') j = tabs.length - 1;
+      else return;
+      e.preventDefault();
+      authMode = tabs[j].dataset.mode;
+      syncAuthMode();
+      tabs[j].focus();
+    });
+
+    const dlg = $('#dlg');
+    dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener('close', () => { imp = null; mapSeq++; });
+
+    const drop = $('#drop');
+    drop.addEventListener('click', () => $('#file').click());
+    drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#file').click(); } });
+    for (const ev of ['dragenter', 'dragover']) drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('is-over'); });
+    for (const ev of ['dragleave', 'drop']) drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('is-over'); });
+    drop.addEventListener('drop', e => { const f = e.dataTransfer && e.dataTransfer.files[0]; if (f) handleFile(f); });
+
+    const chart = $('#chart');
+    chart.addEventListener('pointerover', e => { const g = e.target.closest('.slot'); if (g) showTip(g); });
+    chart.addEventListener('pointerleave', () => { if (!chart.contains(document.activeElement)) hideTip(); });
+    chart.addEventListener('click', e => { const g = e.target.closest('.slot'); if (g) showTip(g); });
+    chart.addEventListener('focusin', e => { const g = e.target.closest('.slot'); if (g) showTip(g); });
+    chart.addEventListener('focusout', hideTip);
+    chart.addEventListener('keydown', e => {
+      const g = e.target.closest('.slot');
+      if (!g || !state.stats) return;
+      const n = state.stats.slots.length;
+      let i = +g.dataset.i;
+      if (e.key === 'ArrowRight') i = Math.min(n - 1, i + 1);
+      else if (e.key === 'ArrowLeft') i = Math.max(0, i - 1);
+      else if (e.key === 'Home') i = 0;
+      else if (e.key === 'End') i = n - 1;
+      else return;
+      e.preventDefault();
+      const next = chart.querySelector(`.slot[data-i="${i}"]`);
+      if (!next) return;
+      g.setAttribute('tabindex', '-1');
+      next.setAttribute('tabindex', '0');
+      next.focus();
+    });
+
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(() => {
+        const w = Math.floor(chart.clientWidth);
+        if (state.stats && w > 0 && Math.abs(w - chartW) > 1) renderTrend(state.stats);
+      }).observe(chart);
+    }
+  }
+
+  /* ───────── 启动 ───────── */
+  async function init() {
+    state.theme = localStorage.getItem(THEME_KEY) || document.documentElement.dataset.theme || 'light';
+    document.documentElement.dataset.theme = state.theme;
+    const savedPeriod = localStorage.getItem(PERIOD_KEY);
+    if (['day', 'week', 'month'].includes(savedPeriod)) state.period = savedPeriod;
+    state.token = localStorage.getItem(TOKEN_KEY) || '';
+    $('#cat-filter').innerHTML = '<option value="all">全部分类</option>' + CATS.map(c => `<option value="${c}">${c}</option>`).join('');
+    $('#m-cat').innerHTML = CATS.map(c => `<option value="${c}">${c}</option>`).join('');
+    applyTheme();
+    bind();
+    render();
+    if (!state.token) { openAuth('login'); return; }
+    try {
+      state.user = await api('/auth/me');
+    } catch (e) {
+      if (e.status === 401) { render(); return; }
+    }
+    await refresh();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>

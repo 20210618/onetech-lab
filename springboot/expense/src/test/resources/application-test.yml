@@ -1,0 +1,7 @@
+app:
+  security:
+    jwt-secret: test-only-secret-please-change-32-bytes-minimum
+    jwt-ttl: 1h
+  storage:
+    uploads: ${java.io.tmpdir}/expense-test-uploads
+    max-bytes: 20971520
