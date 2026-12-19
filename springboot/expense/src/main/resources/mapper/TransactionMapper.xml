@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.onetech.expense.transaction.mapper.TransactionMapper">
+
+    <sql id="txColumns">
+        id, user_id, source_id, tx_date, tx_time, merchant, note, category, amount, dedupe_key, created_at
+    </sql>
+
+    <insert id="insert" parameterType="org.onetech.expense.transaction.entity.ExpenseTransaction"
+            useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+        insert into expense_transaction (user_id, source_id, tx_date, tx_time, merchant, note, category, amount, dedupe_key)
+        values (#{userId}, #{sourceId}, #{txDate}, #{txTime}, #{merchant}, #{note}, #{category}, #{amount}, #{dedupeKey})
+    </insert>
+
+    <insert id="insertBatch">
+        insert into expense_transaction (user_id, source_id, tx_date, tx_time, merchant, note, category, amount, dedupe_key)
+        values
+        <foreach collection="list" item="tx" separator=",">
+            (#{tx.userId}, #{tx.sourceId}, #{tx.txDate}, #{tx.txTime}, #{tx.merchant}, #{tx.note}, #{tx.category}, #{tx.amount}, #{tx.dedupeKey})
+        </foreach>
+    </insert>
+
+    <update id="updateSelective" parameterType="org.onetech.expense.transaction.entity.ExpenseTransaction">
+        update expense_transaction
+        <set>
+            <if test="sourceId != null">source_id = #{sourceId},</if>
+            <if test="txDate != null">tx_date = #{txDate},</if>
+            <if test="txTime != null">tx_time = #{txTime},</if>
+            <if test="merchant != null">merchant = #{merchant},</if>
+            <if test="note != null">note = #{note},</if>
+            <if test="category != null">category = #{category},</if>
+            <if test="amount != null">amount = #{amount},</if>
+            <if test="dedupeKey != null">dedupe_key = #{dedupeKey},</if>
+        </set>
+        where id = #{id} and user_id = #{userId}
+    </update>
+
+    <delete id="deleteByIdAndUser">
+        delete from expense_transaction
+        where id = #{id} and user_id = #{userId}
+    </delete>
+
+    <select id="selectByIdAndUser" resultType="org.onetech.expense.transaction.entity.ExpenseTransaction">
+        select <include refid="txColumns"/>
+        from expense_transaction
+        where id = #{id} and user_id = #{userId}
+    </select>
+
+    <sql id="pageFilter">
+        where t.user_id = #{userId}
+        <if test="from != null"> and t.tx_date &gt;= #{from}</if>
+        <if test="to != null"> and t.tx_date &lt;= #{to}</if>
+        <if test="category != null and category != ''"> and t.category = #{category}</if>
+        <if test="keyword != null and keyword != ''">
+            and (t.merchant ilike '%' || #{keyword} || '%'
+                or t.note ilike '%' || #{keyword} || '%'
+                or t.category ilike '%' || #{keyword} || '%')
+        </if>
+    </sql>
+
+    <select id="selectPage" resultType="org.onetech.expense.transaction.dto.TransactionView">
+        select t.id,
+               to_char(t.tx_date, 'YYYY-MM-DD') as "date",
+               t.tx_time as "time",
+               t.merchant,
+               t.note,
+               t.category,
+               t.amount,
+               t.source_id,
+               coalesce(s.name, '') as source_name
+        from expense_transaction t
+        left join expense_source s on s.id = t.source_id and s.user_id = t.user_id
+        <include refid="pageFilter"/>
+        order by t.tx_date desc, t.tx_time desc, t.id desc
+        limit #{size} offset #{offset}
+    </select>
+
+    <select id="countPage" resultType="long">
+        select count(*)
+        from expense_transaction t
+        <include refid="pageFilter"/>
+    </select>
+
+    <select id="sumPage" resultType="java.math.BigDecimal">
+        select coalesce(sum(t.amount), 0)
+        from expense_transaction t
+        <include refid="pageFilter"/>
+    </select>
+
+    <select id="selectViewByIdAndUser" resultType="org.onetech.expense.transaction.dto.TransactionView">
+        select t.id,
+               to_char(t.tx_date, 'YYYY-MM-DD') as "date",
+               t.tx_time as "time",
+               t.merchant,
+               t.note,
+               t.category,
+               t.amount,
+               t.source_id,
+               coalesce(s.name, '') as source_name
+        from expense_transaction t
+        left join expense_source s on s.id = t.source_id and s.user_id = t.user_id
+        where t.id = #{id} and t.user_id = #{userId}
+    </select>
+
+    <select id="countBySource" resultType="long">
+        select count(*) from expense_transaction where user_id = #{userId} and source_id = #{sourceId}
+    </select>
+
+    <select id="countByUser" resultType="long">
+        select count(*) from expense_transaction where user_id = #{userId}
+    </select>
+
+    <select id="selectMax" resultType="org.onetech.expense.transaction.entity.ExpenseTransaction">
+        select <include refid="txColumns"/>
+        from expense_transaction
+        where user_id = #{userId}
+          and tx_date between #{from} and #{to}
+        order by amount desc, id asc
+        limit 1
+    </select>
+
+    <select id="sumByTime" resultType="org.onetech.expense.transaction.dto.TimeSum">
+        select tx_time as "time", sum(amount) as amount, count(*) as "count"
+        from expense_transaction
+        where user_id = #{userId}
+          and tx_date = #{date}
+          <if test="cutoffTime != null and cutoffTime != ''">
+              and tx_time &lt;&gt; '' and tx_time &lt;= #{cutoffTime}
+          </if>
+        group by tx_time
+    </select>
+
+    <select id="sumByDateRange" resultType="org.onetech.expense.transaction.dto.DailySum">
+        select to_char(tx_date, 'YYYY-MM-DD') as "date", sum(amount) as amount, count(*) as "count"
+        from expense_transaction
+        where user_id = #{userId}
+          and tx_date between #{from} and #{to}
+          <if test="cutoffTime != null and cutoffTime != ''">
+              and (tx_date &lt; #{to} or tx_time &lt;= #{cutoffTime})
+          </if>
+        group by tx_date
+        order by tx_date
+    </select>
+
+    <select id="sumByCategory" resultType="org.onetech.expense.transaction.dto.CategorySum">
+        select category, sum(amount) as amount, count(*) as "count"
+        from expense_transaction
+        where user_id = #{userId}
+          and tx_date between #{from} and #{to}
+          <if test="cutoffTime != null and cutoffTime != ''">
+              and (tx_date &lt; #{to} or tx_time &lt;= #{cutoffTime})
+          </if>
+        group by category
+    </select>
+
+    <select id="sumByMerchant" resultType="org.onetech.expense.transaction.dto.MerchantSum">
+        select merchant, sum(amount) as amount, count(*) as "count"
+        from expense_transaction
+        where user_id = #{userId}
+          and tx_date between #{from} and #{to}
+        group by merchant
+        order by amount desc, merchant asc
+    </select>
+
+    <select id="sumByMerchantMonth" resultType="org.onetech.expense.transaction.dto.MerchantMonthSum">
+        select merchant,
+               to_char(tx_date, 'YYYY-MM') as month,
+               sum(amount) as amount,
+               count(*) as "count"
+        from expense_transaction
+        where user_id = #{userId}
+          and tx_date between #{from} and #{to}
+        group by merchant, to_char(tx_date, 'YYYY-MM')
+    </select>
+
+    <select id="sumByDateMerchant" resultType="org.onetech.expense.transaction.dto.DailyMerchantSum">
+        select to_char(tx_date, 'YYYY-MM-DD') as "date", merchant, sum(amount) as amount
+        from expense_transaction
+        where user_id = #{userId}
+          and tx_date between #{from} and #{to}
+        group by tx_date, merchant
+    </select>
+
+    <select id="smallSum" resultType="org.onetech.expense.transaction.dto.SmallSum">
+        select count(*) as "count", coalesce(sum(amount), 0) as amount
+        from expense_transaction
+        where user_id = #{userId}
+          and tx_date between #{from} and #{to}
+          and amount &lt; 20
+    </select>
+
+    <select id="selectDedupeKeys" resultType="string">
+        select dedupe_key
+        from expense_transaction
+        where user_id = #{userId}
+          and dedupe_key &lt;&gt; ''
+    </select>
+
+    <select id="selectExportRows" resultType="org.onetech.expense.transaction.dto.ExportRow">
+        select to_char(t.tx_date, 'YYYY-MM-DD') as "date",
+               t.tx_time as "time",
+               t.merchant,
+               t.category,
+               t.amount,
+               t.note,
+               coalesce(s.name, '') as source_name
+        from expense_transaction t
+        left join expense_source s on s.id = t.source_id and s.user_id = t.user_id
+        where t.user_id = #{userId}
+        <if test="from != null"> and t.tx_date &gt;= #{from}</if>
+        <if test="to != null"> and t.tx_date &lt;= #{to}</if>
+        order by t.tx_date asc, t.tx_time asc, t.id asc
+    </select>
+
+    <delete id="deleteBySource">
+        delete from expense_transaction
+        where user_id = #{userId} and source_id = #{sourceId}
+    </delete>
+</mapper>

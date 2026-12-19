@@ -1,4 +1,4 @@
-# OnTech Lab
+# OneTech Lab
 
 个人技术 monorepo：Spring Boot 练习项目、LeetCode 题解、开发知识库、公众号内容存档与图床工具的统一集合。
 
