@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 /**
- * 分类归一与商户关键词猜测，规则与前端一致。
+ * 收支分类归一与商户关键词猜测：支出与收入使用各自的分类体系。
  */
 public final class CategoryClassifier {
 
@@ -17,7 +17,7 @@ public final class CategoryClassifier {
         }
     }
 
-    private static final List<Rule> CAT_RULES = List.of(
+    private static final List<Rule> EXPENSE_CAT_RULES = List.of(
             new Rule("餐饮", "餐|美食|食品|咖啡|茶|酒|外卖|生鲜|水果|零食|饮料|烘焙|面|饭"),
             new Rule("交通", "交通|出行|打车|出租|地铁|公交|单车|加油|停车|高速|火车|机票|航空"),
             new Rule("购物", "购物|服饰|装扮|数码|家电|日用|百货|超市|美妆|护肤|母婴|宠物|家居"),
@@ -27,7 +27,7 @@ public final class CategoryClassifier {
             new Rule("订阅", "订阅|会员|数字|软件|云|存储|音乐|视频")
     );
 
-    private static final List<Rule> GUESS_RULES = List.of(
+    private static final List<Rule> EXPENSE_GUESS_RULES = List.of(
             new Rule("餐饮", "美团|饿了么|外卖|咖啡|瑞幸|星巴克|喜茶|奶茶|食堂|餐厅|饭店|火锅|烧烤|拉面|包子|豆浆|便利店|全家|罗森|7-?11|肯德基|麦当劳|必胜客|海底捞|老乡鸡|轻食|沙拉|水果|生鲜|盒马|菜市场|烘焙|面包|酒"),
             new Rule("交通", "地铁|公交|滴滴|出行|打车|出租|单车|哈啰|青桔|加油|中石化|中石油|停车|高速|火车|12306|航空|机票|车费"),
             new Rule("购物", "淘宝|天猫|京东|拼多多|超市|山姆|屈臣氏|宜家|无印|优衣库|服饰|数码|Apple|苹果|小米|华为|戴森|商城|百货|旗舰店|自营"),
@@ -37,18 +37,38 @@ public final class CategoryClassifier {
             new Rule("订阅", "会员|订阅|iCloud|云盘|网盘|音乐|视频|Netflix|Spotify|效率|软件")
     );
 
+    private static final List<Rule> INCOME_CAT_RULES = List.of(
+            new Rule("退款", "退款|退货|退回|返现|返还|冲正|撤销|refund|return|reversal|chargeback"),
+            new Rule("工资", "工资|薪资|薪酬|代发|月薪|薪金"),
+            new Rule("奖金", "奖金|绩效|年终|提成|奖励"),
+            new Rule("兼职", "兼职|副业|外包|稿费|佣金|劳务"),
+            new Rule("理财", "理财|利息|分红|基金|股票|收益|余额宝|债券|定期"),
+            new Rule("红包", "红包|礼金|转账|收款|收礼"),
+            new Rule("报销", "报销|理赔|补偿")
+    );
+
+    private static final List<Rule> INCOME_GUESS_RULES = List.of(
+            new Rule("退款", "退款|退货|退回|返现|返还|冲正|refund|return|reversal|chargeback"),
+            new Rule("工资", "工资|薪资|薪酬|代发|月薪|薪金"),
+            new Rule("奖金", "奖金|绩效|年终|提成|奖励"),
+            new Rule("兼职", "兼职|副业|外包|稿费|佣金|劳务"),
+            new Rule("理财", "利息|分红|基金|股票|收益|余额宝|理财|债券"),
+            new Rule("红包", "红包|礼金|转账|收款|收礼"),
+            new Rule("报销", "报销|理赔|补偿")
+    );
+
     private CategoryClassifier() {
     }
 
-    public static String mapCategory(String raw) {
+    public static String mapCategory(String type, String raw) {
         String s = Texts.clean(raw, 30);
         if (s.isEmpty()) {
             return "";
         }
-        if (Categories.isValid(s)) {
+        if (Categories.forType(type).contains(s)) {
             return s;
         }
-        for (Rule rule : CAT_RULES) {
+        for (Rule rule : rulesFor(type, true)) {
             if (rule.pattern().matcher(s).find()) {
                 return rule.name();
             }
@@ -56,15 +76,23 @@ public final class CategoryClassifier {
         return Categories.OTHER;
     }
 
-    public static String guessCategory(String text) {
+    public static String guessCategory(String type, String text) {
         if (text == null) {
             return Categories.OTHER;
         }
-        for (Rule rule : GUESS_RULES) {
+        for (Rule rule : rulesFor(type, false)) {
             if (rule.pattern().matcher(text).find()) {
                 return rule.name();
             }
         }
         return Categories.OTHER;
+    }
+
+    private static List<Rule> rulesFor(String type, boolean categoryRule) {
+        boolean income = Categories.INCOME.equals(type);
+        if (income) {
+            return categoryRule ? INCOME_CAT_RULES : INCOME_GUESS_RULES;
+        }
+        return categoryRule ? EXPENSE_CAT_RULES : EXPENSE_GUESS_RULES;
     }
 }

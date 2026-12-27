@@ -31,12 +31,17 @@ public class BillParser {
 
     private static final Pattern HEAD_RE = Pattern.compile("日期|时间|date|time|金额|amount|商户|对方|商品|描述|说明|备注|分类|类别|类目|收.?支|借贷|摘要|交易", Pattern.CASE_INSENSITIVE);
     private static final Pattern DATE_RE = Pattern.compile("日期|时间|date|time", Pattern.CASE_INSENSITIVE);
+    private static final Pattern PRIMARY_DATE_RE = Pattern.compile("交易日期|交易日|交易时间|消费日期|trans.*date|t[\\s-]*date", Pattern.CASE_INSENSITIVE);
     private static final Pattern TIME_RE = Pattern.compile("^时间$|^时刻$|^time$", Pattern.CASE_INSENSITIVE);
     private static final Pattern AMOUNT_RE = Pattern.compile("金额|amount|发生额|价格|price|支出", Pattern.CASE_INSENSITIVE);
+    private static final Pattern SETTLE_AMOUNT_RE = Pattern.compile("入账金额|记账金额|结算金额|还款金额|sett.*amt|settle", Pattern.CASE_INSENSITIVE);
     private static final Pattern MERCHANT_RE = Pattern.compile("商户|商家|对方|收款|名称|商品|描述|说明|摘要|merchant|description|counterparty|payee", Pattern.CASE_INSENSITIVE);
     private static final Pattern CATEGORY_RE = Pattern.compile("交易分类|分类|类别|类目|category", Pattern.CASE_INSENSITIVE);
     private static final Pattern TYPE_RE = Pattern.compile("收\\s*\\/?\\s*支|收支|借贷|收付|方向|^type$", Pattern.CASE_INSENSITIVE);
-    private static final Pattern NOTE_RE = Pattern.compile("备注|附言|note|remark|memo", Pattern.CASE_INSENSITIVE);
+    private static final Pattern NOTE_RE = Pattern.compile("备注|附言|摘要|note|remark|memo", Pattern.CASE_INSENSITIVE);
+    private static final Pattern HEADER_WORD_RE = Pattern.compile(
+            "日期|时间|金额|币种|描述|摘要|卡号|商户|备注|分类|收支|借贷|余额|date|time|amount|amt|curr|description|card|merchant|category|note|balance|debit|credit",
+            Pattern.CASE_INSENSITIVE);
 
     public record ParsedTable(List<String> headers, List<List<String>> rows, int headerIndex,
                               MappingDto mapping, List<List<String>> sampleRows) {
@@ -45,7 +50,7 @@ public class BillParser {
     public ParsedTable parse(byte[] bytes) {
         String text = decode(bytes).trim();
         if (text.isEmpty()) {
-            throw new BusinessException("内容是空的，请选择或粘贴包含支出记录的内容。");
+            throw new BusinessException("内容是空的，请选择或粘贴包含收支记录的内容。");
         }
         List<List<String>> rawRows;
         if (text.startsWith("[") || text.startsWith("{")) {
@@ -261,6 +266,7 @@ public class BillParser {
             List<String> head = rows.get(headerIndex);
             for (int i = 0; i < width; i++) {
                 String h = i < head.size() ? head.get(i) : "";
+                h = h.isBlank() ? "" : h.replaceAll("\\s+", " ").trim();
                 headers.add(h.isBlank() ? "列 " + (i + 1) : h);
             }
         } else {
@@ -274,6 +280,10 @@ public class BillParser {
         for (int i = start; i < rows.size(); i++) {
             List<String> row = rows.get(i);
             if (headerKey != null && String.join("\u0001", row).equals(headerKey)) {
+                continue;
+            }
+            // 跳过双语表头的第二行（如纯英文表头 T Date / P Date / Description / Sett Amt/Curr）
+            if (headerIndex >= 0 && looksLikeHeaderRow(row)) {
                 continue;
             }
             List<String> padded = new ArrayList<>(row);
@@ -291,15 +301,39 @@ public class BillParser {
     }
 
     private MappingDto guessMapping(List<String> headers) {
+        Integer date = find(headers, PRIMARY_DATE_RE);
+        if (date == null) {
+            date = find(headers, DATE_RE);
+        }
+        // 信用卡账单常同时有「交易金额」和「入账/结算金额」两列：优先入账金额，保证统计口径统一为记账币种
+        Integer amount = find(headers, SETTLE_AMOUNT_RE);
+        if (amount == null) {
+            amount = find(headers, AMOUNT_RE);
+        }
         return new MappingDto(
-                find(headers, DATE_RE),
+                date,
                 find(headers, TIME_RE),
-                find(headers, AMOUNT_RE),
+                amount,
                 find(headers, MERCHANT_RE),
                 find(headers, CATEGORY_RE),
                 find(headers, TYPE_RE),
                 find(headers, NOTE_RE)
         );
+    }
+
+    private boolean looksLikeHeaderRow(List<String> row) {
+        long nonEmpty = 0;
+        long headerHits = 0;
+        for (String cell : row) {
+            if (cell.isBlank()) {
+                continue;
+            }
+            nonEmpty++;
+            if (HEADER_WORD_RE.matcher(cell).find()) {
+                headerHits++;
+            }
+        }
+        return nonEmpty >= 2 && headerHits == nonEmpty;
     }
 
     private Integer find(List<String> headers, Pattern pattern) {

@@ -31,7 +31,7 @@ public class FileStorage {
 
     public StoredFile store(long userId, String originalName, byte[] bytes) {
         if (bytes == null || bytes.length == 0) {
-            throw new BusinessException("内容是空的，请选择或粘贴包含支出记录的内容。");
+            throw new BusinessException("内容是空的，请选择或粘贴包含收支记录的内容。");
         }
         if (bytes.length > maxBytes) {
             throw new BusinessException(HttpStatus.CONTENT_TOO_LARGE, "文件超过 20 MB，请先拆分或精简后再导入");

@@ -29,6 +29,14 @@ public record StatsResponse(
         BigDecimal fixedTotal,
         long fixedCount,
         List<InsightItem> insights,
-        BudgetProgress budget
+        BudgetProgress budget,
+        BigDecimal income,
+        BigDecimal prevIncome,
+        BigDecimal net,
+        BigDecimal prevNet,
+        long incomeCount,
+        BigDecimal incomeAvg,
+        List<CategoryStat> incomeCategories,
+        long incomeUntimed
 ) {
 }

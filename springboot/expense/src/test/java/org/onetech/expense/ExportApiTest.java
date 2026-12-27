@@ -20,6 +20,7 @@ class ExportApiTest extends AbstractApiTest {
     void csvExportContainsBomHeaderAndRows() throws Exception {
         String token = registerAndLogin("expuser");
         assertEquals(201, createTx(token, "2025-03-10", "08:00", "早餐店", "餐饮", 18).status());
+        assertEquals(201, createTx(token, "2025-03-10", "09:00", "income", "某某公司", "工资", 8000).status());
         assertEquals(201, createTx(token, "2025-03-11", "12:00", "地铁乘车", "交通", 4).status());
         assertEquals(201, createTx(token, "2025-03-12", "19:30", "淘宝", "购物", 129).status());
 
@@ -38,9 +39,10 @@ class ExportApiTest extends AbstractApiTest {
         assertEquals((byte) 0xBF, bytes[2]);
 
         String csv = result.getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
-        assertTrue(csv.startsWith("\uFEFF日期,时间,商户,分类,金额,备注,来源"), csv);
-        assertTrue(csv.contains("2025-03-10,08:00,早餐店,餐饮,18.00,,手动记录"), csv);
-        assertTrue(csv.contains("2025-03-12,19:30,淘宝,购物,129.00,,手动记录"), csv);
+        assertTrue(csv.startsWith("\uFEFF日期,时间,类型,商户,分类,金额,备注,来源"), csv);
+        assertTrue(csv.contains("2025-03-10,08:00,支出,早餐店,餐饮,18.00,,手动记录"), csv);
+        assertTrue(csv.contains("2025-03-10,09:00,收入,某某公司,工资,8000.00,,手动记录"), csv);
+        assertTrue(csv.contains("2025-03-12,19:30,支出,淘宝,购物,129.00,,手动记录"), csv);
         assertTrue(csv.indexOf("2025-03-10") < csv.indexOf("2025-03-12"));
 
         // from/to 过滤
@@ -59,6 +61,7 @@ class ExportApiTest extends AbstractApiTest {
         String token = registerAndLogin("jsonexport");
         assertEquals(201, createTx(token, "2025-03-10", "08:00", "早餐店", "餐饮", 18).status());
         assertEquals(201, createTx(token, "2025-03-11", "12:00", "地铁乘车", "交通", 4).status());
+        assertEquals(201, createTx(token, "2025-03-12", "09:00", "income", "某某公司", "工资", 500).status());
 
         MvcResult result = mockMvc.perform(get("/api/exports/transactions").param("format", "json")
                         .header("Authorization", "Bearer " + token))
@@ -71,14 +74,19 @@ class ExportApiTest extends AbstractApiTest {
         Map<String, Object> root = map(JSON.readValue(result.getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8), Map.class));
         assertNotNull(root.get("exportedAt"));
         List<Object> transactions = list(root.get("transactions"));
-        assertEquals(2, transactions.size());
+        assertEquals(3, transactions.size());
         List<Object> sources = list(root.get("sources"));
         assertEquals(1, sources.size());
         Map<String, Object> first = map(transactions.get(0));
         assertEquals("2025-03-10", first.get("date"));
+        assertEquals("expense", first.get("type"));
         assertEquals("早餐店", first.get("merchant"));
         assertAmount(first.get("amount"), "18.00");
         assertEquals("手动记录", first.get("sourceName"));
+        Map<String, Object> incomeRow = map(transactions.get(2));
+        assertEquals("income", incomeRow.get("type"));
+        assertEquals("工资", incomeRow.get("category"));
+        assertAmount(incomeRow.get("amount"), "500.00");
 
         Resp other = call(get("/api/exports/transactions").param("format", "json"), registerAndLogin("otheruser"));
         Map<String, Object> otherRoot = map(JSON.readValue(other.raw(), Map.class));

@@ -35,9 +35,10 @@ public class TransactionController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
             @RequestParam(required = false) String category,
             @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String type,
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "60") int size) {
-        return ApiResponse.ok(transactionService.list(CurrentUser.id(), from, to, category, keyword, page, size));
+        return ApiResponse.ok(transactionService.list(CurrentUser.id(), from, to, category, keyword, type, page, size));
     }
 
     @PostMapping

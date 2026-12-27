@@ -112,11 +112,16 @@ public abstract class AbstractApiTest {
     }
 
     protected Resp createTx(String token, String date, String time, String merchant, String category, Object amount) throws Exception {
+        return createTx(token, date, time, "expense", merchant, category, amount);
+    }
+
+    protected Resp createTx(String token, String date, String time, String type, String merchant, String category, Object amount) throws Exception {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("date", date);
         if (time != null) {
             body.put("time", time);
         }
+        body.put("type", type);
         body.put("merchant", merchant);
         body.put("category", category);
         body.put("amount", amount);

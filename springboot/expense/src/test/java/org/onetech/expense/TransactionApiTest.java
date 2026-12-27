@@ -34,6 +34,7 @@ class TransactionApiTest extends AbstractApiTest {
         assertEquals("08:12", tx.get("time"));
         assertEquals("瑞幸咖啡", tx.get("merchant"));
         assertEquals("餐饮", tx.get("category"));
+        assertEquals("expense", tx.get("type"));
         assertAmount(tx.get("amount"), "18.50");
         assertEquals("手动记录", tx.get("sourceName"));
 
@@ -125,6 +126,119 @@ class TransactionApiTest extends AbstractApiTest {
 
         Resp byRange = call(get("/api/transactions").param("from", d2).param("to", d2), token);
         assertEquals(1, intOf(map(byRange.body().get("data")), "total"));
+    }
+
+    @Test
+    void incomeTransactionsTypeFilteringAndValidation() throws Exception {
+        String token = registerAndLogin("frank");
+        LocalDate today = LocalDate.now();
+        String date = today.toString();
+
+        Resp income = createTx(token, date, "09:00", "income", "某某公司", "工资", 8000);
+        assertEquals(201, income.status(), income.raw());
+        assertEquals("income", income.data().get("type"));
+        assertEquals("工资", income.data().get("category"));
+        assertAmount(income.data().get("amount"), "8000.00");
+        long incomeId = ((Number) income.data().get("id")).longValue();
+
+        // 分类必须与收支类型匹配
+        assertEquals(400, createTx(token, date, null, "expense", "商户", "工资", 10).status());
+        assertEquals(400, createTx(token, date, null, "income", "商户", "餐饮", 10).status());
+        assertEquals(400, createTx(token, date, null, "transfer", "商户", "工资", 10).status());
+
+        assertEquals(201, createTx(token, date, "12:00", "美团外卖", "餐饮", 30).status());
+
+        Map<String, Object> all = map(call(get("/api/transactions"), token).body().get("data"));
+        assertEquals(2, intOf(all, "total"));
+        assertAmount(all.get("sum"), "30.00");
+        assertAmount(all.get("incomeSum"), "8000.00");
+        assertAmount(all.get("net"), "7970.00");
+
+        Map<String, Object> onlyIncome = map(call(get("/api/transactions").param("type", "income"), token).body().get("data"));
+        assertEquals(1, intOf(onlyIncome, "total"));
+        assertAmount(onlyIncome.get("sum"), "0.00");
+        assertAmount(onlyIncome.get("incomeSum"), "8000.00");
+        assertAmount(onlyIncome.get("net"), "8000.00");
+        assertEquals("income", map(list(onlyIncome.get("records")).get(0)).get("type"));
+
+        Map<String, Object> onlyExpense = map(call(get("/api/transactions").param("type", "expense"), token).body().get("data"));
+        assertEquals(1, intOf(onlyExpense, "total"));
+        assertAmount(onlyExpense.get("sum"), "30.00");
+        assertAmount(onlyExpense.get("incomeSum"), "0.00");
+        assertAmount(onlyExpense.get("net"), "-30.00");
+
+        assertEquals(400, call(get("/api/transactions").param("type", "transfer"), token).status());
+
+        // 修改类型时必须同时提供匹配的分类，或分类已匹配
+        Resp badUpdate = call(put("/api/transactions/" + incomeId).contentType("application/json")
+                .content(json(Map.of("type", "expense"))), token);
+        assertEquals(400, badUpdate.status());
+        Resp updated = call(put("/api/transactions/" + incomeId).contentType("application/json")
+                .content(json(Map.of("type", "expense", "category", "交通"))), token);
+        assertEquals(200, updated.status(), updated.raw());
+        assertEquals("expense", updated.data().get("type"));
+        assertEquals("交通", updated.data().get("category"));
+    }
+
+    @Test
+    void excludedTransactionsStayRecordedButNotCounted() throws Exception {
+        String token = registerAndLogin("excludeuser");
+        LocalDate today = LocalDate.now();
+        String date = today.toString();
+        assertEquals(201, createTx(token, date, "08:00", "早餐店", "餐饮", 30).status());
+        Resp meal = createTx(token, date, "12:00", "美团外卖", "餐饮", 50);
+        assertEquals(201, meal.status(), meal.raw());
+        long mealId = ((Number) meal.data().get("id")).longValue();
+        Resp salary = createTx(token, date, "09:00", "income", "某某公司", "工资", 1000);
+        assertEquals(201, salary.status(), salary.raw());
+        long salaryId = ((Number) salary.data().get("id")).longValue();
+
+        // 手动标记为不计入总数：记录仍保留
+        Resp upd = call(put("/api/transactions/" + mealId).contentType("application/json")
+                .content(json(Map.of("excluded", true))), token);
+        assertEquals(200, upd.status(), upd.raw());
+        assertEquals(true, upd.data().get("excluded"));
+        Resp updIncome = call(put("/api/transactions/" + salaryId).contentType("application/json")
+                .content(json(Map.of("excluded", true))), token);
+        assertEquals(200, updIncome.status(), updIncome.raw());
+
+        Map<String, Object> list = map(call(get("/api/transactions"), token).body().get("data"));
+        assertEquals(3, intOf(list, "total"));
+        assertAmount(list.get("sum"), "30.00");
+        assertAmount(list.get("incomeSum"), "0.00");
+        assertAmount(list.get("net"), "-30.00");
+        Map<String, Object> mealRow = list(list.get("records")).stream().map(this::map)
+                .filter(m -> String.valueOf(m.get("id")).equals(String.valueOf(mealId))).findFirst().orElseThrow();
+        assertEquals(true, mealRow.get("excluded"));
+
+        // 统计与预算同样不计入 excluded 记录
+        Map<String, Object> stats = map(call(get("/api/stats").param("period", "month").param("anchor", date), token)
+                .body().get("data"));
+        assertAmount(stats.get("total"), "30.00");
+        assertAmount(stats.get("income"), "0.00");
+        assertAmount(stats.get("net"), "-30.00");
+        assertEquals(1, intOf(stats, "count"));
+        assertEquals(0, intOf(stats, "incomeCount"));
+        Map<String, Object> budget = map(stats.get("budget"));
+        assertAmount(budget.get("used"), "30.00");
+
+        // 恢复计入
+        Resp restored = call(put("/api/transactions/" + mealId).contentType("application/json")
+                .content(json(Map.of("excluded", false))), token);
+        assertEquals(200, restored.status(), restored.raw());
+        assertEquals(false, restored.data().get("excluded"));
+        assertEquals(200, call(put("/api/transactions/" + salaryId).contentType("application/json")
+                .content(json(Map.of("excluded", false))), token).status());
+        Map<String, Object> listAfter = map(call(get("/api/transactions"), token).body().get("data"));
+        assertAmount(listAfter.get("sum"), "80.00");
+        assertAmount(listAfter.get("incomeSum"), "1000.00");
+        assertAmount(listAfter.get("net"), "920.00");
+
+        // 手动创建时可直接选择不计入总数
+        Resp created = call(post("/api/transactions").contentType("application/json")
+                .content(json(Map.of("date", date, "merchant", "仅留存", "category", "其他", "amount", 9, "excluded", true))), token);
+        assertEquals(201, created.status(), created.raw());
+        assertEquals(true, created.data().get("excluded"));
     }
 
     @Test

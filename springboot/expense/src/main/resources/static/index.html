@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>支出账本 · 日 / 周 / 月支出统计</title>
-<meta name="description" content="导入微信、支付宝或银行账单，按日、周、月查看支出统计、分类占比、预算进度与洞察。数据保存在你的账号中。">
+<title>收支账本 · 日 / 周 / 月账单收支统计</title>
+<meta name="description" content="导入微信、支付宝或银行账单，按日、周、月查看收入、支出、结余、分类占比、预算进度与洞察。数据保存在你的账号中。">
 <link rel="icon" href="data:,">
 <meta name="color-scheme" content="light dark">
 <script>
@@ -250,6 +250,11 @@ a { color: inherit; }
 .panel-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s-2) var(--s-4); margin-bottom: var(--s-4); }
 .panel-head h2 { font-size: var(--text-base); font-weight: 600; }
 .panel-sub { font-size: var(--text-sm); color: var(--ink-3); }
+.trend-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); }
+.seg { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--rule-2); border-radius: var(--r-md); background: var(--paper); }
+.seg button { min-height: 2rem; padding-inline: var(--s-3); border-radius: var(--r-sm); font-size: var(--text-sm); color: var(--ink-2); }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+@media (hover: hover) { .seg button:hover { background: var(--wash); } .seg button[aria-pressed="true"]:hover { background: var(--accent-soft); } }
 .trend { grid-area: trend; }
 .budget { grid-area: budget; }
 .cats { grid-area: cats; }
@@ -269,6 +274,7 @@ a { color: inherit; }
 @media (hover: hover) { .nav-arrow:not([disabled]):hover { background: var(--wash); color: var(--ink); } }
 .range { margin-top: var(--s-1); font-size: var(--text-sm); color: var(--ink-3); }
 .hero { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s-4) var(--s-12); margin-top: var(--s-6); }
+.hero-label { margin-bottom: 2px; font-size: var(--text-sm); color: var(--ink-3); }
 .hero-amount { font-size: var(--text-hero); font-weight: 600; line-height: 1.05; letter-spacing: -.02em; }
 .hero-amount .yen { margin-inline-end: .12em; font-size: .5em; font-weight: 500; color: var(--ink-2); vertical-align: .32em; }
 .hero-delta { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-1) var(--s-3); margin-top: var(--s-2); font-size: var(--text-sm); color: var(--ink-2); }
@@ -325,6 +331,8 @@ a { color: inherit; }
 .budget-form .field { width: min(14rem, 100%); }
 
 /* ───────── 分类与商户 ───────── */
+.cat-block + .cat-block { margin-top: var(--s-6); padding-top: var(--s-4); border-top: 1px dashed var(--rule); }
+.cat-subhead { margin-bottom: var(--s-1); font-size: var(--text-sm); font-weight: 600; color: var(--ink-2); }
 .stack { display: flex; gap: 2px; height: .625rem; overflow: hidden; border-radius: 2px; }
 .stack span { min-width: 3px; }
 .cat-list, .mer-list { display: grid; gap: 2px; margin-top: var(--s-3); }
@@ -359,7 +367,7 @@ a { color: inherit; }
 .field [aria-invalid="true"] { border-color: var(--alert); }
 .field.inline { flex: 1 1 12rem; }
 .tx-tools .field:first-child { flex: 1 1 16rem; max-width: 26rem; }
-.tx-tools .field:nth-child(2) { flex: 0 1 12rem; }
+.tx-tools .field:nth-child(n+2) { flex: 0 1 10rem; }
 .field-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: var(--s-4); }
 .tx-group { margin-top: var(--s-4); }
 .tx-date { display: flex; justify-content: space-between; gap: var(--s-4); padding-bottom: var(--s-2); border-bottom: 1px solid var(--rule-2); font-size: var(--text-sm); font-weight: 600; }
@@ -369,7 +377,8 @@ a { color: inherit; }
 .tx-what { display: grid; min-width: 0; }
 .tx-merchant { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tx-note { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-sm); color: var(--ink-3); }
-.tx-amt { font-weight: 600; text-align: end; }
+.tx-amt { font-weight: 600; text-align: end; white-space: nowrap; }
+.tx-amt.income { color: var(--good); }
 .tx-row select.tag {
   width: auto; min-width: 5.5rem; min-height: 2.25rem; padding: var(--s-1) var(--s-1) var(--s-1) 1.5rem;
   border: 1px solid transparent; border-radius: var(--r-sm); background-color: transparent;
@@ -475,25 +484,47 @@ td.wrap { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
 }
 
 /* ───────── 账号与错误提示 ───────── */
-.user-chip { max-width: 10rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-sm); color: var(--ink-2); }
+.user-menu { position: relative; display: inline-flex; }
+.user-chip {
+  display: inline-flex; align-items: center; min-height: 2.75rem; max-width: 8.5rem;
+  padding-inline: var(--s-3); border-radius: var(--r-md);
+  background: var(--wash); color: var(--ink-2);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: var(--text-sm); font-weight: 500;
+}
+.user-chip::after { content: "▾"; margin-inline-start: var(--s-2); font-size: var(--text-xs); color: var(--ink-3); }
+.user-pop {
+  position: absolute; top: 100%; inset-inline-end: 0; z-index: var(--z-sticky);
+  display: none; padding: var(--s-2);
+  background: var(--sheet); border: 1px solid var(--rule-2); border-radius: var(--r-md);
+  box-shadow: var(--shadow-md);
+}
+.user-menu:hover .user-pop, .user-menu:focus-within .user-pop, .user-menu.is-open .user-pop { display: block; }
 .err-banner { background: var(--alert-soft); border-inline-start-color: var(--alert); }
 .auth-dlg { width: min(26rem, calc(100vw - 2rem)); }
 @media (max-width: 44rem) {
-  .user-chip { display: none; }
+  .user-chip { max-width: 7rem; }
 }
+.tx-row.is-excluded { opacity: .62; }
+.tx-row.is-excluded .tx-amt { text-decoration: line-through; }
+.tx-exclude { justify-self: start; min-height: 1.5rem; padding: 0; font-size: var(--text-xs); color: var(--ink-3); text-decoration: underline; text-underline-offset: .18em; }
+.tx-scope-hint { margin-bottom: var(--s-3); }
 </style>
 </head>
 <body>
 <a class="skip" href="#main">跳到主要内容</a>
 
 <header class="topbar">
-  <a class="brand" href="#main"><span class="seal" aria-hidden="true">支</span><span>支出账本</span></a>
+  <a class="brand" href="#main"><span class="seal" aria-hidden="true">账</span><span>收支账本</span></a>
   <div class="topbar-actions">
-    <span class="user-chip" id="user-chip" hidden></span>
+    <div class="user-menu" id="user-menu" hidden>
+      <button class="user-chip" type="button" id="user-chip" data-act="user-menu" aria-haspopup="true" aria-expanded="false"></button>
+      <div class="user-pop" role="menu">
+        <button class="btn sm danger" type="button" data-act="logout" id="logout-btn" role="menuitem">退出登录</button>
+      </div>
+    </div>
     <button class="btn" type="button" data-act="login" id="login-btn">登录</button>
-    <button class="btn" type="button" data-act="add">记一笔</button>
-    <button class="btn primary" type="button" data-act="import">导入数据</button>
-    <button class="btn" type="button" data-act="logout" id="logout-btn" hidden>退出</button>
+    <button class="btn primary" type="button" data-act="import" id="import-btn">记一笔 / 导入</button>
   </div>
 </header>
 
@@ -541,13 +572,14 @@ td.wrap { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
       <header class="period-head">
         <div class="eyebrow">
           <button class="nav-arrow" type="button" data-act="prev" id="prev" aria-label="上一个周期">‹</button>
-          <h1 id="period-title">本月支出</h1>
+          <h1 id="period-title">本月收支</h1>
           <button class="nav-arrow" type="button" data-act="next" id="next" aria-label="下一个周期">›</button>
           <button class="link" type="button" data-act="today" id="go-today" hidden>回到今天</button>
         </div>
         <p class="range" id="period-range"></p>
         <div class="hero">
           <div>
+            <p class="hero-label">支出合计</p>
             <p class="hero-amount num" id="hero-amount"></p>
             <p class="hero-delta" id="hero-delta"></p>
           </div>
@@ -562,8 +594,14 @@ td.wrap { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
             <h2 id="trend-h">支出走势</h2>
             <p class="panel-sub" id="trend-sub"></p>
           </div>
-          <div class="legend" aria-hidden="true">
-            <span class="lg">本期</span><span class="lg lg-prev" id="lg-prev">上期同期</span><span class="lg lg-avg" id="lg-avg">日均</span>
+          <div class="trend-tools">
+            <div class="seg" role="group" aria-label="走势类型">
+              <button type="button" data-act="trend-mode" data-mode="expense" aria-pressed="true">支出</button>
+              <button type="button" data-act="trend-mode" data-mode="income" aria-pressed="false">收入</button>
+            </div>
+            <div class="legend" aria-hidden="true">
+              <span class="lg">本期</span><span class="lg lg-prev" id="lg-prev">上期同期</span><span class="lg lg-avg" id="lg-avg">日均</span>
+            </div>
           </div>
         </div>
         <div class="chart" id="chart"></div>
@@ -580,8 +618,8 @@ td.wrap { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
 
       <section class="panel cats" aria-labelledby="cats-h">
         <div class="panel-head">
-          <h2 id="cats-h">钱花在哪</h2>
-          <p class="panel-sub">按分类，点一行可筛选明细</p>
+          <h2 id="cats-h">分类统计</h2>
+          <p class="panel-sub">支出与收入分类，点一行可筛选明细</p>
         </div>
         <div id="cats-body"></div>
       </section>
@@ -602,7 +640,7 @@ td.wrap { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
 
       <section class="panel tx" aria-labelledby="tx-h">
         <div class="panel-head">
-          <h2 id="tx-h">支出明细</h2>
+          <h2 id="tx-h">收支明细</h2>
           <p class="panel-sub num" id="tx-count"></p>
         </div>
         <div class="tx-tools">
@@ -611,33 +649,41 @@ td.wrap { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
             <input type="search" id="q" placeholder="商户、备注或分类" autocomplete="off">
           </div>
           <div class="field inline">
+            <label for="type-filter">类型</label>
+            <select id="type-filter"></select>
+          </div>
+          <div class="field inline">
             <label for="cat-filter">分类</label>
             <select id="cat-filter"></select>
           </div>
           <button class="link" type="button" data-act="filter-clear" id="filter-clear" hidden>清除筛选</button>
+          <div class="seg" role="group" aria-label="明细范围">
+            <button type="button" data-act="tx-scope" data-scope="recent" aria-pressed="true">近 5 天</button>
+            <button type="button" data-act="tx-scope" data-scope="all" aria-pressed="false">本期全部</button>
+          </div>
         </div>
+        <p class="hint tx-scope-hint" id="tx-scope-hint"></p>
         <div id="tx-body"></div>
       </section>
     </div>
 
     <section class="empty" id="empty" hidden>
-      <h2>还没有支出数据</h2>
-      <p>导入微信、支付宝或银行账单，就能按日、周、月查看支出统计、分类占比和预算进度。</p>
+      <h2>还没有账单数据</h2>
+      <p>导入微信、支付宝或银行账单，就能按日、周、月查看收入、支出、结余、分类占比和预算进度。</p>
       <div class="empty-actions">
         <button class="btn primary" type="button" data-act="login" id="empty-login">登录 / 注册</button>
-        <button class="btn" type="button" data-act="import">导入数据</button>
-        <button class="btn" type="button" data-act="add">记一笔</button>
+        <button class="btn" type="button" data-act="import">记一笔 / 导入</button>
         <button class="btn" type="button" data-act="empty-demo">载入示例数据</button>
       </div>
     </section>
 
-    <noscript><p class="hint">这个页面需要启用 JavaScript 才能统计支出。</p></noscript>
+    <noscript><p class="hint">这个页面需要启用 JavaScript 才能统计收支。</p></noscript>
   </main>
 </div>
 
 <dialog class="dlg" id="dlg" aria-labelledby="dlg-title">
   <form method="dialog" class="dlg-head">
-    <h2 id="dlg-title">导入支出数据</h2>
+    <h2 id="dlg-title">导入账单数据</h2>
     <button class="icon-btn" type="submit" value="cancel" aria-label="关闭">×</button>
   </form>
   <div class="dlg-body">
@@ -668,7 +714,7 @@ td.wrap { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
           <dt>银行流水</dt>
           <dd>手机银行或网银 → 交易明细 / 流水查询 → 导出 Excel 或 CSV。金额常为正负数或带「借 / 贷」，导入时勾选「负数是支出」。</dd>
           <dt>信用卡账单</dt>
-          <dd>App 内账单明细的「导出」，或邮箱账单附件中的 CSV。</dd>
+          <dd>App 内账单明细的「导出」，或邮箱账单附件中的 CSV。金额列建议选「入账金额/币种」，支出为负数；正数入账（如退款/退货）按收入统计。</dd>
         </dl>
         <p class="hint">各平台的菜单名称会随版本调整，以实际页面为准。导出后请先删除身份证号、银行卡号等敏感信息。</p>
       </details>
@@ -677,7 +723,7 @@ td.wrap { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
     <section id="panel-paste" role="tabpanel" aria-labelledby="tab-paste" hidden>
       <div class="field">
         <label for="paste">粘贴表格内容（从 Excel、表格或记账 App 复制）</label>
-        <textarea id="paste" placeholder="日期,时间,商户,分类,金额,备注&#10;2026-12-14,08:12,瑞幸咖啡,餐饮,18.00,拿铁"></textarea>
+        <textarea id="paste" placeholder="日期,时间,商户,分类,金额,备注,收支类型&#10;2026-12-14,08:12,瑞幸咖啡,餐饮,18.00,拿铁,支出&#10;2026-12-10,09:00,某某公司,工资,8000.00,月薪,收入"></textarea>
       </div>
       <p class="err" id="err-paste" hidden></p>
       <div class="dlg-row">
@@ -701,13 +747,20 @@ td.wrap { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
         </div>
         <div class="field-row">
           <div class="field">
-            <label for="m-amount">金额（元）</label>
-            <input type="text" inputmode="decimal" id="m-amount" placeholder="38.50" autocomplete="off" aria-describedby="err-m-amount">
-            <p class="err" id="err-m-amount" hidden></p>
+            <label for="m-type">收支类型</label>
+            <select id="m-type">
+              <option value="expense">支出</option>
+              <option value="income">收入</option>
+            </select>
           </div>
           <div class="field">
             <label for="m-cat">分类</label>
             <select id="m-cat"></select>
+          </div>
+          <div class="field">
+            <label for="m-amount">金额（元）</label>
+            <input type="text" inputmode="decimal" id="m-amount" placeholder="38.50" autocomplete="off" aria-describedby="err-m-amount">
+            <p class="err" id="err-m-amount" hidden></p>
           </div>
         </div>
         <div class="field">
@@ -719,6 +772,7 @@ td.wrap { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
           <label for="m-note">备注（选填）</label>
           <input type="text" id="m-note" maxlength="60" autocomplete="off">
         </div>
+        <label class="check"><input type="checkbox" id="m-excluded">不计入总数（仅留存记录，不参与统计与预算）</label>
         <div class="dlg-row end">
           <button class="btn primary" type="submit">保存这一笔</button>
         </div>
@@ -833,6 +887,7 @@ td.wrap { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
   const nf2 = new Intl.NumberFormat('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const nfA = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 });
   const money = v => '¥' + nf2.format(Number(v) || 0);
+  const signedMoney = v => { const n = Number(v) || 0; return (n < 0 ? '-¥' : '¥') + nf2.format(Math.abs(n)); };
   const pct = v => (v * 100).toFixed(1) + '%';
   const axisFmt = v => (v >= 1e8 ? nfA.format(v / 1e8) + '亿' : v >= 1e4 ? nfA.format(v / 1e4) + '万' : nfA.format(v));
 
@@ -849,9 +904,12 @@ td.wrap { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
     if (typeof raw === 'number') return raw;
     let s = String(raw ?? '').trim(), neg = false;
     if (/^\(.*\)$/.test(s)) { neg = true; s = s.slice(1, -1); }
-    s = s.replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/[¥￥$€£,，\s元]/g, '');
-    if (/^[-−－]/.test(s)) { neg = true; s = s.slice(1); }
-    if (s.startsWith('+')) s = s.slice(1);
+    s = s.replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
+      .replace(/[A-Za-z]/g, '')
+      .replace(/人民币|美元|港币|日元|欧元|英镑/g, '')
+      .replace(/[¥￥$€£,，\s/元]/g, '');
+    if (/[-−－]/.test(s)) neg = true;
+    s = s.replace(/[-−－+]/g, '');
     if (!/^\d+(\.\d+)?$/.test(s)) return NaN;
     const v = parseFloat(s);
     return neg ? -v : v;
@@ -862,24 +920,35 @@ td.wrap { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
   const THEME_KEY = 'expense-theme';
   const PERIOD_KEY = 'expense-period';
   const PAGE = 60;
-  const CATS = ['餐饮', '交通', '购物', '居住', '娱乐', '医疗', '订阅', '其他'];
-  const CAT_VAR = { '餐饮': 'food', '交通': 'transit', '购物': 'shopping', '居住': 'housing', '娱乐': 'fun', '医疗': 'health', '订阅': 'sub', '其他': 'other' };
+  const RECENT_DAYS = 5;
+  const RECENT_LIMIT = 30;
+  const EXPENSE_CATS = ['餐饮', '交通', '购物', '居住', '娱乐', '医疗', '订阅', '其他'];
+  const INCOME_CATS = ['工资', '奖金', '兼职', '理财', '红包', '报销', '退款', '其他'];
+  const CATS = [...EXPENSE_CATS, ...INCOME_CATS.filter(c => !EXPENSE_CATS.includes(c))];
+  const catsFor = type => type === 'income' ? INCOME_CATS : EXPENSE_CATS;
+  const CAT_VAR = {
+    '餐饮': 'food', '交通': 'transit', '购物': 'shopping', '居住': 'housing', '娱乐': 'fun', '医疗': 'health', '订阅': 'sub', '其他': 'other',
+    '工资': 'housing', '奖金': 'fun', '兼职': 'sub', '理财': 'health', '红包': 'shopping', '报销': 'transit', '退款': 'food',
+  };
   const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
   const MAP_KEYS = ['date', 'time', 'amount', 'merchant', 'category', 'type', 'note'];
   const PANELS = ['file', 'paste', 'manual', 'map'];
 
   /* ───────── 状态 ───────── */
+  const emptyTxPage = () => ({ records: [], page: 1, total: 0, periodTotal: 0, sum: 0, incomeSum: 0, net: 0, hasMore: false, recent: true });
   const state = {
     token: '',
     user: null,
     period: 'month',
     anchor: today(),
+    trendMode: 'expense',
+    txScope: 'recent',
     theme: null,
     stats: null,
     sources: [],
     budget: { monthlyAmount: 0 },
-    tx: { records: [], page: 1, total: 0, sum: 0, hasMore: false },
-    filter: { q: '', cat: 'all' },
+    tx: emptyTxPage(),
+    filter: { q: '', cat: 'all', type: 'all' },
     loading: false,
     error: '',
   };
@@ -935,7 +1004,7 @@ td.wrap { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
     state.user = null;
     state.stats = null;
     state.sources = [];
-    state.tx = { records: [], page: 1, total: 0, sum: 0, hasMore: false };
+    state.tx = emptyTxPage();
     localStorage.removeItem(TOKEN_KEY);
   }
 
@@ -1003,14 +1072,44 @@ td.wrap { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
   }
 
   /* ───────── 数据加载 ───────── */
+  function sumRecords(rows) {
+    const counted = rows.filter(x => !x.excluded);
+    const sum = r2(counted.filter(x => x.type !== 'income').reduce((s, x) => s + Number(x.amount), 0));
+    const incomeSum = r2(counted.filter(x => x.type === 'income').reduce((s, x) => s + Number(x.amount), 0));
+    return { sum, incomeSum, net: r2(incomeSum - sum) };
+  }
+
+  function toTxPage(txPage) {
+    const raw = txPage.records || [];
+    const periodTotal = txPage.total || 0;
+    if (state.txScope === 'recent') {
+      /* 近 5 天：以最新一笔日期为终点；最多取 30 条，二者取较小值 */
+      const cutoff = raw.length ? addDays(raw[0].date, -(RECENT_DAYS - 1)) : '';
+      const records = raw.length ? raw.filter(x => x.date >= cutoff) : [];
+      return { records, page: 1, total: records.length, periodTotal, ...sumRecords(records), hasMore: false, recent: true };
+    }
+    return {
+      records: raw,
+      page: txPage.page || 1,
+      total: periodTotal,
+      periodTotal,
+      sum: txPage.sum || 0,
+      incomeSum: txPage.incomeSum || 0,
+      net: txPage.net || 0,
+      hasMore: !!txPage.hasMore,
+      recent: false,
+    };
+  }
+
   async function fetchTxPage(stats, page) {
     const p = new URLSearchParams();
     p.set('from', stats.start);
     p.set('to', stats.end);
+    if (state.filter.type !== 'all') p.set('type', state.filter.type);
     if (state.filter.cat !== 'all') p.set('category', state.filter.cat);
     if (state.filter.q.trim()) p.set('keyword', state.filter.q.trim());
     p.set('page', String(page));
-    p.set('size', String(PAGE));
+    p.set('size', String(state.txScope === 'recent' ? RECENT_LIMIT : PAGE));
     return api('/transactions?' + p.toString());
   }
 
@@ -1029,13 +1128,7 @@ td.wrap { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
       ]);
       state.sources = sources || [];
       state.budget = budget || { monthlyAmount: 0 };
-      state.tx = {
-        records: txPage.records || [],
-        page: txPage.page || 1,
-        total: txPage.total || 0,
-        sum: txPage.sum || 0,
-        hasMore: !!txPage.hasMore,
-      };
+      state.tx = toTxPage(txPage);
     } catch (e) {
       state.error = e.message || '加载失败';
     } finally {
@@ -1048,14 +1141,7 @@ td.wrap { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
   async function reloadTx() {
     if (!state.token || !state.stats) return;
     try {
-      const txPage = await fetchTxPage(state.stats, 1);
-      state.tx = {
-        records: txPage.records || [],
-        page: txPage.page || 1,
-        total: txPage.total || 0,
-        sum: txPage.sum || 0,
-        hasMore: !!txPage.hasMore,
-      };
+      state.tx = toTxPage(await fetchTxPage(state.stats, 1));
       state.error = '';
     } catch (e) {
       state.error = e.message || '加载明细失败';
@@ -1067,13 +1153,16 @@ td.wrap { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
   }
 
   async function loadMore() {
-    if (!state.stats || !state.tx.hasMore) return;
+    if (!state.stats || !state.tx.hasMore || state.tx.recent) return;
     try {
       const page = await fetchTxPage(state.stats, state.tx.page + 1);
       state.tx.records = state.tx.records.concat(page.records || []);
       state.tx.page = page.page || state.tx.page + 1;
       state.tx.total = page.total || state.tx.total;
+      state.tx.periodTotal = page.total || state.tx.periodTotal;
       state.tx.sum = page.sum || state.tx.sum;
+      state.tx.incomeSum = page.incomeSum != null ? page.incomeSum : state.tx.incomeSum;
+      state.tx.net = page.net != null ? page.net : state.tx.net;
       state.tx.hasMore = !!page.hasMore;
       renderTx();
     } catch (e) {
@@ -1085,10 +1174,11 @@ td.wrap { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
   function render() {
     const loggedIn = !!state.token;
     const v = state.stats;
-    $('#user-chip').hidden = !(loggedIn && state.user);
-    if (loggedIn && state.user) $('#user-chip').textContent = state.user.nickname || state.user.username;
+    const showUser = loggedIn && !!state.user;
+    $('#user-menu').hidden = !showUser;
+    if (showUser) $('#user-chip').textContent = state.user.nickname || state.user.username;
+    if (!showUser) $('#user-menu').classList.remove('is-open');
     $('#login-btn').hidden = loggedIn;
-    $('#logout-btn').hidden = !loggedIn;
     const errBanner = $('#err-banner');
     errBanner.hidden = !state.error;
     if (state.error) $('#err-text').textContent = state.error;
@@ -1132,9 +1222,9 @@ td.wrap { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
     $('#period-range').textContent = v.rangeText;
     $('#hero-amount').innerHTML = `<span class="yen">¥</span>${esc(nf2.format(v.total))}`;
     $('#hero-delta').innerHTML = deltaHtml(v);
-    const items = [['笔数', `${v.count} 笔`], ['笔均', v.count ? money(v.total / v.count) : '—']];
-    if (v.period !== 'day' && v.avg != null) items.push(['日均', money(v.avg)]);
-    items.push(['最大单笔', v.maxAmount != null ? money(v.maxAmount) : '—']);
+    const items = [['收入', money(v.income)], ['结余', signedMoney(v.net)], ['支出笔数', `${v.count} 笔`], ['收入笔数', `${v.incomeCount} 笔`]];
+    if (v.period !== 'day' && v.avg != null) items.push(['日均支出', money(v.avg)]);
+    items.push(['最大单笔支出', v.maxAmount != null ? money(v.maxAmount) : '—']);
     $('#metrics').innerHTML = items.map(([k, val]) => `<div class="metric"><dt>${k}</dt><dd class="num">${esc(val)}</dd></div>`).join('');
     $('#next').disabled = v.end >= today();
     $('#go-today').hidden = v.anchor === today();
@@ -1151,18 +1241,26 @@ td.wrap { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
 
   function renderTrend(v) {
     const wrap = $('#chart');
+    const incomeMode = state.trendMode === 'income';
+    const seriesName = incomeMode ? '收入' : '支出';
+    const curOf = sl => Number(incomeMode ? sl.incomeCurrent : sl.current) || 0;
+    const prevOf = sl => Number(incomeMode ? sl.incomePrevious : sl.previous) || 0;
+    const avg = incomeMode ? (v.incomeAvg == null ? 0 : v.incomeAvg) : (v.avg == null ? 0 : v.avg);
+    const total = incomeMode ? v.income : v.total;
+    const untimed = incomeMode ? v.incomeUntimed : v.untimed;
+    $('#trend-h').textContent = incomeMode ? '收入走势' : '支出走势';
     $('#trend-sub').textContent = v.period === 'day' ? '按小时' : '按天';
     $('#lg-prev').textContent = v.prevLabel;
+    for (const b of $$('[data-act="trend-mode"]')) b.setAttribute('aria-pressed', String(b.dataset.mode === state.trendMode));
     const note = $('#chart-note');
-    note.hidden = !v.untimed;
-    note.textContent = `另有 ${v.untimed} 笔记录没有时间信息，未计入图表。`;
+    note.hidden = !untimed;
+    note.textContent = `另有 ${untimed} 笔${seriesName}记录没有时间信息，未计入图表。`;
 
     const W = Math.max(260, Math.floor(wrap.clientWidth || 0)), H = 240;
     chartW = W;
-    const avg = v.avg == null ? 0 : v.avg;
-    const peak = Math.max(...v.slots.map(s => Math.max(s.current, s.previous)), avg, 0);
+    const peak = Math.max(...v.slots.map(s => Math.max(curOf(s), prevOf(s))), avg, 0);
     /* 房租日这类极端值会把其余柱子压扁：坐标轴封顶在「非零柱里 85% 的位置」，超出的柱子截断并标出数值 */
-    const nz = v.slots.map(s => s.current).filter(x => x > 0).sort((a, b) => a - b);
+    const nz = v.slots.map(curOf).filter(x => x > 0).sort((a, b) => a - b);
     const base85 = nz.length >= 4 ? nz[Math.ceil(nz.length * 0.85) - 1] : 0;
     const capped = base85 > 0 && nz[nz.length - 1] > 2.6 * base85;
     const sc = peak > 0 ? niceScale(capped ? base85 * 1.25 : peak) : null;
@@ -1179,7 +1277,7 @@ td.wrap { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
     const sw = iw / n, bw = Math.max(2, Math.min(44, sw * 0.6));
     const base = m.t + ih;
     let focusIdx = n - 1;
-    while (focusIdx > 0 && !(v.slots[focusIdx].current > 0)) focusIdx--;
+    while (focusIdx > 0 && !(curOf(v.slots[focusIdx]) > 0)) focusIdx--;
     let s = '';
 
     if (sc) {
@@ -1194,18 +1292,19 @@ td.wrap { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
     }
     v.slots.forEach((sl, i) => {
       const cx = m.l + sw * i + sw / 2, bx = cx - bw / 2;
-      const over = sl.current > max;
-      const h = sl.current > 0 ? (over ? ih : Math.max(2, (sl.current / max) * ih)) : 0;
-      const aria = sl.future ? `${sl.full}：尚未到来` : `${sl.full}：本期 ${money(sl.current)}，${v.prevLabel} ${money(sl.previous)}`;
+      const cur = curOf(sl), prev = prevOf(sl);
+      const over = cur > max;
+      const h = cur > 0 ? (over ? ih : Math.max(2, (cur / max) * ih)) : 0;
+      const aria = sl.future ? `${sl.full}：尚未到来` : `${sl.full}：本期${seriesName} ${money(cur)}，${v.prevLabel} ${money(prev)}`;
       s += `<g class="slot${sl.today ? ' is-today' : ''}" tabindex="${i === focusIdx ? 0 : -1}" role="img" aria-label="${esc(aria)}" data-i="${i}">`;
       s += `<rect class="band" x="${(m.l + sw * i).toFixed(2)}" y="${m.t}" width="${sw.toFixed(2)}" height="${ih}" rx="3"/>`;
       if (h > 0) s += `<rect class="bar" x="${bx.toFixed(2)}" y="${(base - h).toFixed(2)}" width="${bw.toFixed(2)}" height="${h.toFixed(2)}" rx="${Math.min(3, bw / 2).toFixed(1)}" style="--d:${Math.min(i * 12, 240)}ms"/>`;
       if (over) {
         const y0 = m.t + 9, x0 = bx.toFixed(2), x1 = (bx + bw).toFixed(2);
         s += `<path class="break" d="M${x0} ${y0}L${x1} ${y0 - 5}M${x0} ${y0 + 6}L${x1} ${y0 + 1}"/>`;
-        s += `<text class="over-label" x="${cx.toFixed(1)}" y="${m.t - 6}" text-anchor="middle">${esc(axisFmt(sl.current))}</text>`;
+        s += `<text class="over-label" x="${cx.toFixed(1)}" y="${m.t - 6}" text-anchor="middle">${esc(axisFmt(cur))}</text>`;
       }
-      if (sl.previous > 0) { const py = (sl.previous > max ? m.t : y(sl.previous)).toFixed(1); s += `<line class="prev" x1="${(bx - 3).toFixed(2)}" x2="${(bx + bw + 3).toFixed(2)}" y1="${py}" y2="${py}"/>`; }
+      if (prev > 0) { const py = (prev > max ? m.t : y(prev)).toFixed(1); s += `<line class="prev" x1="${(bx - 3).toFixed(2)}" x2="${(bx + bw + 3).toFixed(2)}" y1="${py}" y2="${py}"/>`; }
       s += '</g>';
     });
     s += `<line class="base" x1="${m.l}" x2="${W - m.r}" y1="${base}" y2="${base}"/>`;
@@ -1223,7 +1322,7 @@ td.wrap { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
       if (label) s += `<text class="axis" x="${(m.l + sw * i + sw / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle">${esc(label)}</text>`;
     }
 
-    wrap.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="group" aria-label="${esc(`支出走势，按${v.unit}，合计 ${money(v.total)}`)}">${s}</svg><div class="tip" id="chart-tip" hidden></div>`;
+    wrap.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="group" aria-label="${esc(`${seriesName}走势，按${v.unit}，合计 ${money(total)}`)}">${s}</svg><div class="tip" id="chart-tip" hidden></div>`;
   }
 
   function showTip(g) {
@@ -1231,7 +1330,10 @@ td.wrap { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
     const sl = v && v.slots[+g.dataset.i];
     const tip = $('#chart-tip');
     if (!sl || !tip) return;
-    tip.innerHTML = `<b>${esc(sl.full)}</b>` + (sl.future ? '尚未到来' : `本期 ${money(sl.current)}<br>${esc(v.prevLabel)} ${money(sl.previous)}`);
+    const incomeMode = state.trendMode === 'income';
+    const cur = incomeMode ? sl.incomeCurrent : sl.current;
+    const prev = incomeMode ? sl.incomePrevious : sl.previous;
+    tip.innerHTML = `<b>${esc(sl.full)}</b>` + (sl.future ? '尚未到来' : `本期${incomeMode ? '收入' : '支出'} ${money(cur)}<br>${esc(v.prevLabel)} ${money(prev)}`);
     tip.hidden = false;
     const wrap = $('#chart'), wr = wrap.getBoundingClientRect();
     const br = (g.querySelector('.bar') || g).getBoundingClientRect();
@@ -1288,22 +1390,31 @@ td.wrap { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
 
   function renderCats(v) {
     const body = $('#cats-body');
-    const cats = v.categories || [];
-    if (!cats.length) { body.innerHTML = '<p class="hint">本期没有支出记录。</p>'; return; }
-    const top = cats[0].amount;
-    const seg = cats.map(c => `<span style="flex:${c.amount} 1 0;background:var(--cat-${CAT_VAR[c.name]})" title="${esc(`${c.name} ${pct(c.amount / v.total)} · ${money(c.amount)}`)}"></span>`).join('');
-    const rows = cats.map(c => {
-      const d = c.previous > 0 ? (c.amount - c.previous) / c.previous : null;
-      const delta = d === null ? '上期无此项' : Math.abs(d) < 0.005 ? '与上期持平' : `<span aria-hidden="true">${d > 0 ? '▲' : '▼'}</span> ${pct(Math.abs(d))} 较${esc(v.prevLabel)}`;
-      return `<button class="cat-row" type="button" data-act="cat-filter" data-cat="${esc(c.name)}" aria-pressed="${state.filter.cat === c.name}" style="--c:var(--cat-${CAT_VAR[c.name]});--w:${((c.amount / top) * 100).toFixed(2)}">
-        <span class="cat-name"><span class="dot" aria-hidden="true"></span>${esc(c.name)}</span>
-        <span class="cat-amt num">${money(c.amount)}</span>
-        <span class="meter" aria-hidden="true"><i></i></span>
-        <span class="meta num"><span>${c.count} 笔</span><span>占 ${pct(c.amount / v.total)}</span><span>${delta}</span></span>
-      </button>`;
-    }).join('');
-    const label = cats.map(c => `${c.name} ${pct(c.amount / v.total)}`).join('，');
-    body.innerHTML = `<div class="stack" role="img" aria-label="${esc(`分类占比：${label}`)}">${seg}</div><div class="cat-list">${rows}</div>`;
+    const block = (title, cats, total, type) => {
+      const typeName = type === 'income' ? '收入' : '支出';
+      const head = `<p class="cat-subhead">${typeName}分类</p>`;
+      if (!cats.length || !(total > 0)) {
+        return `<div class="cat-block">${head}<p class="hint">本期没有${typeName}记录。</p></div>`;
+      }
+      const top = cats[0].amount;
+      const seg = cats.map(c => `<span style="flex:${c.amount} 1 0;background:var(--cat-${CAT_VAR[c.name] || 'other'})" title="${esc(`${c.name} ${pct(c.amount / total)} · ${money(c.amount)}`)}"></span>`).join('');
+      const rows = cats.map(c => {
+        const d = c.previous > 0 ? (c.amount - c.previous) / c.previous : null;
+        const delta = d === null ? '上期无此项' : Math.abs(d) < 0.005 ? '与上期持平' : `<span aria-hidden="true">${d > 0 ? '▲' : '▼'}</span> ${pct(Math.abs(d))} 较${esc(v.prevLabel)}`;
+        const pressed = state.filter.cat === c.name && state.filter.type === type;
+        const color = `var(--cat-${CAT_VAR[c.name] || 'other'})`;
+        return `<button class="cat-row" type="button" data-act="cat-filter" data-cat="${esc(c.name)}" data-type="${type}" aria-pressed="${pressed}" style="--c:${color};--w:${((c.amount / top) * 100).toFixed(2)}">
+          <span class="cat-name"><span class="dot" aria-hidden="true"></span>${esc(c.name)}</span>
+          <span class="cat-amt num">${money(c.amount)}</span>
+          <span class="meter" aria-hidden="true"><i></i></span>
+          <span class="meta num"><span>${c.count} 笔</span><span>占 ${pct(c.amount / total)}</span><span>${delta}</span></span>
+        </button>`;
+      }).join('');
+      const label = cats.map(c => `${c.name} ${pct(c.amount / total)}`).join('，');
+      return `<div class="cat-block">${head}<div class="stack" role="img" aria-label="${esc(`${title}占比：${label}`)}">${seg}</div><div class="cat-list">${rows}</div></div>`;
+    };
+    body.innerHTML = block('支出分类', v.categories || [], Number(v.total), 'expense')
+      + block('收入分类', v.incomeCategories || [], Number(v.income), 'income');
   }
 
   function insightHtml(item) {
@@ -1318,7 +1429,7 @@ td.wrap { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
   function renderInsights(v) {
     const list = $('#ins-list');
     const items = v.insights || [];
-    list.innerHTML = items.length ? items.map(item => `<li>${insightHtml(item)}</li>`).join('') : '<li>本期没有支出记录。</li>';
+    list.innerHTML = items.length ? items.map(item => `<li>${insightHtml(item)}</li>`).join('') : '<li>本期没有收支记录。</li>';
   }
 
   function renderMerchants(v) {
@@ -1334,23 +1445,45 @@ td.wrap { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
     </li>`).join('');
   }
 
+  function txAmountText(tx) {
+    const a = Number(tx.amount) || 0;
+    if (tx.type === 'income') return `+${money(Math.abs(a))}`;
+    return a < 0 ? `+${money(Math.abs(a))}` : `-${money(a)}`;
+  }
+
   function txRow(tx) {
-    const opts = CATS.map(c => `<option value="${c}"${c === tx.category ? ' selected' : ''}>${c}</option>`).join('');
-    return `<li class="tx-row">
+    const opts = catsFor(tx.type).map(c => `<option value="${c}"${c === tx.category ? ' selected' : ''}>${c}</option>`).join('');
+    const isIncome = tx.type === 'income';
+    const excluded = !!tx.excluded;
+    const a = Number(tx.amount) || 0;
+    return `<li class="tx-row${excluded ? ' is-excluded' : ''}">
       <span class="tx-time num">${esc(tx.time || '—')}</span>
-      <span class="tx-what"><span class="tx-merchant">${esc(tx.merchant)}</span>${tx.note ? `<span class="tx-note">${esc(tx.note)}</span>` : ''}</span>
+      <span class="tx-what">
+        <span class="tx-merchant">${isIncome ? '<span class="tag">收入</span> ' : ''}${excluded ? '<span class="tag">不计入</span> ' : ''}${esc(tx.merchant)}</span>
+        ${tx.note ? `<span class="tx-note">${esc(tx.note)}</span>` : ''}
+        <button class="tx-exclude" type="button" data-act="tx-exclude" data-id="${esc(tx.id)}">${excluded ? '重新计入总数' : '不计入总数'}</button>
+      </span>
       <select class="tag" data-id="${esc(tx.id)}" aria-label="${esc(`修改「${tx.merchant}」的分类`)}" style="--c:var(--cat-${CAT_VAR[tx.category] || 'other'})">${opts}</select>
-      <span class="tx-amt num">${money(tx.amount)}</span>
-      <button class="icon-btn tx-del" type="button" data-act="tx-del" data-id="${esc(tx.id)}" aria-label="${esc(`删除 ${tx.merchant} ${money(tx.amount)}`)}">×</button>
+      <span class="tx-amt num${isIncome ? ' income' : ''}">${esc(txAmountText(tx))}</span>
+      <button class="icon-btn tx-del" type="button" data-act="tx-del" data-id="${esc(tx.id)}" aria-label="${esc(`删除 ${tx.merchant} ${money(Math.abs(a))}`)}">×</button>
     </li>`;
   }
 
   function renderTx() {
     const rows = state.tx.records;
-    const filtered = !!(state.filter.q.trim() || state.filter.cat !== 'all');
-    $('#tx-count').textContent = `${state.tx.total} 笔 · 合计 ${money(state.tx.sum)}`;
+    const filtered = !!(state.filter.q.trim() || state.filter.cat !== 'all' || state.filter.type !== 'all');
+    const recent = !!state.tx.recent;
+    const countText = recent
+      ? `近 ${RECENT_DAYS} 天 ${state.tx.total} 笔（本期共 ${state.tx.periodTotal} 笔）`
+      : `${state.tx.total} 笔`;
+    $('#tx-count').textContent = `${countText} · 支出 ${money(state.tx.sum)} · 收入 ${money(state.tx.incomeSum)} · 结余 ${signedMoney(state.tx.net)}`;
+    $('#tx-scope-hint').textContent = recent
+      ? `只显示最近 ${RECENT_DAYS} 天的记录，且最多 ${RECENT_LIMIT} 条，二者取较小值；点「本期全部」可查看完整明细。`
+      : `显示本期全部明细，每次加载 ${PAGE} 条。`;
+    for (const b of $$('[data-act="tx-scope"]')) b.setAttribute('aria-pressed', String(b.dataset.scope === state.txScope));
     $('#filter-clear').hidden = !filtered;
     $('#q').value = state.filter.q;
+    $('#type-filter').value = state.filter.type;
     $('#cat-filter').value = state.filter.cat;
 
     const groups = new Map();
@@ -1358,12 +1491,15 @@ td.wrap { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
     const t = today();
     let html = '';
     for (const [date, list] of groups) {
-      const sub = r2(list.reduce((s, x) => s + Number(x.amount), 0));
+      const counted = list.filter(x => !x.excluded);
+      const exp = r2(counted.filter(x => x.type !== 'income').reduce((s, x) => s + Number(x.amount), 0));
+      const inc = r2(counted.filter(x => x.type === 'income').reduce((s, x) => s + Number(x.amount), 0));
+      const subText = inc > 0 ? `小计 支出 ${money(exp)} · 收入 ${money(inc)}` : `小计 ${money(exp)}`;
       const name = date === t ? '今天' : date === addDays(t, -1) ? '昨天' : '';
-      html += `<div class="tx-group"><div class="tx-date"><span>${name ? `${name} · ${fmtDayW(date)}` : fmtDayW(date)}</span><span class="num">小计 ${money(sub)}</span></div><ul class="tx-rows">${list.map(txRow).join('')}</ul></div>`;
+      html += `<div class="tx-group"><div class="tx-date"><span>${name ? `${name} · ${fmtDayW(date)}` : fmtDayW(date)}</span><span class="num">${subText}</span></div><ul class="tx-rows">${list.map(txRow).join('')}</ul></div>`;
     }
     if (state.tx.hasMore) html += `<div class="tx-more"><button class="btn" type="button" data-act="more">再显示 ${Math.min(PAGE, Math.max(0, state.tx.total - rows.length))} 条（共 ${state.tx.total} 条）</button></div>`;
-    if (!rows.length) html = `<p class="tx-none">${filtered ? '没有符合筛选条件的记录。' : '本期没有支出记录。'}</p>`;
+    if (!rows.length) html = `<p class="tx-none">${filtered ? '没有符合筛选条件的记录。' : recent ? `近 ${RECENT_DAYS} 天没有记录，可切换到「本期全部」查看。` : '本期没有收支记录。'}</p>`;
     $('#tx-body').innerHTML = html;
   }
 
@@ -1408,7 +1544,11 @@ td.wrap { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
     if (state.anchor > today()) state.anchor = today();
     refresh();
   }
-  function announce() { if (state.stats) $('#live').textContent = `${state.stats.title}，合计 ${money(state.stats.total)}`; }
+  function announce() {
+    if (!state.stats) return;
+    const v = state.stats;
+    $('#live').textContent = `${v.title}，支出 ${money(v.total)}，收入 ${money(v.income)}，结余 ${signedMoney(v.net)}`;
+  }
 
   async function deleteTx(id) {
     const tx = state.tx.records.find(x => String(x.id) === String(id));
@@ -1416,11 +1556,11 @@ td.wrap { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
     try {
       await api('/transactions/' + encodeURIComponent(id), { method: 'DELETE' });
       await refresh();
-      toast(`已删除「${tx.merchant}」${money(tx.amount)}。`, {
+      toast(`已删除「${tx.merchant}」${txAmountText(tx)}。`, {
         undo: async () => {
-          await api('/transactions', { method: 'POST', json: { date: tx.date, time: tx.time || null, merchant: tx.merchant, note: tx.note || null, category: tx.category, amount: tx.amount } });
+          await api('/transactions', { method: 'POST', json: { date: tx.date, time: tx.time || null, type: tx.type || 'expense', merchant: tx.merchant, note: tx.note || null, category: tx.category, amount: Math.abs(tx.amount) } });
           await refresh();
-          toast(`已恢复「${tx.merchant}」${money(tx.amount)}。`);
+          toast(`已恢复「${tx.merchant}」${txAmountText(tx)}。`);
         },
       });
     } catch (e) { toast(e.message || '删除失败，请重试'); }
@@ -1435,6 +1575,19 @@ td.wrap { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
     } catch (e) {
       toast(e.message || '修改分类失败');
       await refresh();
+    }
+  }
+
+  async function toggleExclude(id) {
+    const tx = state.tx.records.find(x => String(x.id) === String(id));
+    if (!tx) return;
+    const next = !tx.excluded;
+    try {
+      await api('/transactions/' + encodeURIComponent(id), { method: 'PUT', json: { excluded: next } });
+      await refresh();
+      toast(next ? `已将「${tx.merchant}」设为不计入总数。` : `已恢复「${tx.merchant}」计入总数。`);
+    } catch (e) {
+      toast(e.message || '操作失败，请重试');
     }
   }
 
@@ -1500,15 +1653,15 @@ td.wrap { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   async function exportCsv() {
-    try { await downloadFile('/exports/transactions?format=csv', `支出账本-${today()}.csv`); }
+    try { await downloadFile('/exports/transactions?format=csv', `收支账本-${today()}.csv`); }
     catch (e) { toast(e.message || '导出失败，请重试'); }
   }
   async function exportJson() {
-    try { await downloadFile('/exports/transactions?format=json', `支出账本-${today()}.json`); }
+    try { await downloadFile('/exports/transactions?format=json', `收支账本-${today()}.json`); }
     catch (e) { toast(e.message || '导出失败，请重试'); }
   }
   async function downloadTemplate() {
-    try { await downloadFile('/imports/template', '支出账本-导入模板.csv'); }
+    try { await downloadFile('/imports/template', '收支账本-导入模板.csv'); }
     catch (e) { toast(e.message || '下载模板失败，请重试'); }
   }
 
@@ -1518,13 +1671,21 @@ td.wrap { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
     for (const k of PANELS) $('#panel-' + k).hidden = k !== name;
     $('#dlg').scrollTop = 0;
   }
+  function syncManualCats() {
+    const type = $('#m-type').value;
+    $('#m-cat').innerHTML = catsFor(type).map(c => `<option value="${c}">${c}</option>`).join('');
+  }
+
   function setTab(tab) {
     for (const b of $$('.tab')) { const on = b.dataset.tab === tab; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; }
     showPanel(tab);
     if (tab === 'manual') {
       $('#m-date').value = today(); $('#m-date').max = today();
       $('#m-time').value = nowTime();
+      $('#m-type').value = 'expense';
+      syncManualCats();
       $('#m-amount').value = ''; $('#m-merchant').value = ''; $('#m-note').value = '';
+      $('#m-excluded').checked = false;
       for (const k of ['m-date', 'm-amount', 'm-merchant']) setErr(k, '');
     }
   }
@@ -1555,7 +1716,7 @@ td.wrap { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
   async function parsePaste() {
     setErr('paste', '');
     const text = $('#paste').value;
-    if (!text.trim()) { setErr('paste', '内容是空的，请选择或粘贴包含支出记录的内容。'); return; }
+    if (!text.trim()) { setErr('paste', '内容是空的，请选择或粘贴包含收支记录的内容。'); return; }
     const fd = new FormData();
     fd.append('text', text);
     fd.append('name', '粘贴的内容');
@@ -1566,6 +1727,9 @@ td.wrap { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
   }
 
   function populateMap(preview, kind) {
+    if (imp && imp.uploadId && imp.uploadId !== preview.uploadId) {
+      api('/imports/' + encodeURIComponent(imp.uploadId), { method: 'DELETE' }).catch(() => {});
+    }
     imp = {
       kind,
       uploadId: preview.uploadId,
@@ -1615,7 +1779,7 @@ td.wrap { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
       imp.result = null;
       btn.disabled = true;
       btn.textContent = '导入';
-      $('#map-preview').innerHTML = '<thead><tr><th>日期</th><th>时间</th><th>商户</th><th>分类</th><th class="amt">金额</th></tr></thead><tbody><tr><td colspan="5">暂无可导入的记录</td></tr></tbody>';
+      $('#map-preview').innerHTML = '<thead><tr><th>日期</th><th>时间</th><th>类型</th><th>商户</th><th>分类</th><th class="amt">金额</th></tr></thead><tbody><tr><td colspan="6">暂无可导入的记录</td></tr></tbody>';
       $('#map-valid').textContent = '请先选择日期列和金额列。';
       $('#map-skips').hidden = true;
       return;
@@ -1643,17 +1807,20 @@ td.wrap { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
     btn.disabled = hasErrors || !(res.validCount > 0);
     btn.textContent = res.validCount ? `导入 ${res.validCount} 条` : '导入';
     const samples = res.samples || [];
-    $('#map-preview').innerHTML = '<thead><tr><th>日期</th><th>时间</th><th>商户</th><th>分类</th><th class="amt">金额</th></tr></thead><tbody>'
-      + (samples.length ? samples.map(tx => `<tr><td class="num">${esc(tx.date)}</td><td class="num">${esc(tx.time || '—')}</td><td class="wrap">${esc(tx.merchant)}</td><td>${esc(tx.category)}</td><td class="amt num">${money(tx.amount)}</td></tr>`).join('') : '<tr><td colspan="5">暂无可导入的记录</td></tr>')
+    $('#map-preview').innerHTML = '<thead><tr><th>日期</th><th>时间</th><th>类型</th><th>商户</th><th>分类</th><th class="amt">金额</th></tr></thead><tbody>'
+      + (samples.length ? samples.map(tx => {
+        const inc = tx.type === 'income';
+        return `<tr><td class="num">${esc(tx.date)}</td><td class="num">${esc(tx.time || '—')}</td><td>${inc ? '收入' : '支出'}</td><td class="wrap">${esc(tx.merchant)}</td><td>${esc(tx.category)}</td><td class="amt num">${inc ? '+' : '-'}${money(Math.abs(tx.amount))}</td></tr>`;
+      }).join('') : '<tr><td colspan="6">暂无可导入的记录</td></tr>')
       + '</tbody>';
     const parts = [];
     if (res.duplicates) parts.push(`重复 ${res.duplicates} 条`);
-    if (res.income) parts.push(`非支出 ${res.income} 条`);
     const skips = res.skips || [];
     if (skips.length) parts.push(`格式有误 ${skips.length} 条`);
+    const incomeNote = res.income ? `（含收入 ${res.income} 条、支出 ${Math.max(0, res.validCount - res.income)} 条，均会导入）` : '';
     $('#map-valid').innerHTML = hasErrors
       ? '请先选择日期列和金额列。'
-      : `可导入 <b>${res.validCount}</b> 条${parts.length ? `；跳过 ${parts.join('、')}` : '。'}`;
+      : `可导入 <b>${res.validCount}</b> 条${incomeNote}${parts.length ? `；跳过 ${parts.join('、')}` : '。'}`;
     $('#map-skips').hidden = !skips.length;
     $('#map-skip-list').innerHTML = skips.slice(0, 30).map(s => `<li>第 ${s.line} 行：${esc(s.reason)}</li>`).join('');
   }
@@ -1670,8 +1837,9 @@ td.wrap { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
       const v = state.stats;
       if (!v || res.lastDate < v.start || res.firstDate > v.end) state.anchor = res.lastDate;
       await refresh();
-      const extra = [res.duplicates ? `重复 ${res.duplicates} 条` : '', res.income ? `非支出 ${res.income} 条` : '', res.skipped ? `格式有误 ${res.skipped} 条` : ''].filter(Boolean).join('、');
-      toast(`已导入 ${res.imported} 条（${name}）${extra ? `，跳过 ${extra}` : ''}。`, {
+      const skippedParts = [res.duplicates ? `重复 ${res.duplicates} 条` : '', res.skipped ? `格式有误 ${res.skipped} 条` : ''].filter(Boolean);
+      const incomeNote = res.income ? `，含收入 ${res.income} 条` : '';
+      toast(`已导入 ${res.imported} 条（${name}${incomeNote}）${skippedParts.length ? `，跳过 ${skippedParts.join('、')}` : ''}。`, {
         undo: async () => {
           await api('/sources/' + encodeURIComponent(res.sourceId), { method: 'DELETE' });
           await refresh();
@@ -1687,6 +1855,7 @@ td.wrap { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
   async function submitManual(e) {
     e.preventDefault();
     const date = $('#m-date').value, time = $('#m-time').value;
+    const type = $('#m-type').value === 'income' ? 'income' : 'expense';
     const amt = parseAmount($('#m-amount').value);
     const merchant = clean($('#m-merchant').value, 60), note = clean($('#m-note').value, 60);
     let ok = true;
@@ -1702,17 +1871,17 @@ td.wrap { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
     try {
       const tx = await api('/transactions', {
         method: 'POST',
-        json: { date, time: /^\d{2}:\d{2}$/.test(time) ? time : null, merchant, note: note || null, category: $('#m-cat').value, amount: r2(amt) },
+        json: { date, time: /^\d{2}:\d{2}$/.test(time) ? time : null, type, merchant, note: note || null, category: $('#m-cat').value, amount: r2(amt), excluded: $('#m-excluded').checked },
       });
       $('#dlg').close();
       const v = state.stats;
       if (!v || tx.date < v.start || tx.date > v.end) state.anchor = tx.date;
       await refresh();
-      toast(`已记一笔：「${tx.merchant}」${money(tx.amount)}。`, {
+      toast(`已记一笔：「${tx.merchant}」${txAmountText(tx)}。`, {
         undo: async () => {
           await api('/transactions/' + encodeURIComponent(tx.id), { method: 'DELETE' });
           await refresh();
-          toast(`已撤销「${tx.merchant}」${money(tx.amount)}。`);
+          toast(`已撤销「${tx.merchant}」${txAmountText(tx)}。`);
         },
       });
     } catch (err) {
@@ -1759,6 +1928,13 @@ td.wrap { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
   function bind() {
     document.addEventListener('click', e => {
       if (!e.target.closest('#chart')) hideTip();
+      if (!e.target.closest('.user-menu')) {
+        const menu = $('#user-menu');
+        if (menu && menu.classList.contains('is-open')) {
+          menu.classList.remove('is-open');
+          $('#user-chip').setAttribute('aria-expanded', 'false');
+        }
+      }
       const el = e.target.closest('[data-act]');
       if (!el) return;
       const act = el.dataset.act;
@@ -1770,15 +1946,27 @@ td.wrap { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
       } else if (act === 'import') openDialog('file');
       else if (act === 'add') openDialog('manual');
       else if (act === 'login') openAuth('login');
-      else if (act === 'logout') logout();
-      else if (act === 'retry') refresh();
+      else if (act === 'user-menu') {
+        const menu = el.closest('.user-menu');
+        const open = menu.classList.toggle('is-open');
+        el.setAttribute('aria-expanded', String(open));
+      } else if (act === 'logout') logout();
+      else if (act === 'tx-exclude') toggleExclude(el.dataset.id);
+      else if (act === 'tx-scope') {
+        state.txScope = el.dataset.scope === 'all' ? 'all' : 'recent';
+        reloadTx();
+      } else if (act === 'retry') refresh();
       else if (act === 'tab') setTab(el.dataset.tab);
       else if (act === 'tpl') downloadTemplate();
       else if (act === 'fill-sample') {
         const d1 = addDays(today(), -1), d2 = addDays(today(), -2);
-        $('#paste').value = ['日期,时间,商户,分类,金额,备注', `${d1},08:12,瑞幸咖啡,餐饮,18.00,拿铁`, `${d1},12:30,美团外卖,餐饮,35.90,午餐`, `${d2},19:05,地铁乘车,交通,4.00,`, `${d2},20:40,淘宝,购物,129.00,数据线`].join('\n');
+        $('#paste').value = ['日期,时间,商户,分类,金额,备注,收支类型', `${d1},08:12,瑞幸咖啡,餐饮,18.00,拿铁,支出`, `${d1},12:30,美团外卖,餐饮,35.90,午餐,支出`, `${d2},19:05,地铁乘车,交通,4.00,,支出`, `${d2},20:40,淘宝,购物,129.00,数据线,支出`, `${d2},09:00,某某公司,工资,8000.00,月薪,收入`].join('\n');
         setErr('paste', '');
       } else if (act === 'parse') parsePaste();
+      else if (act === 'trend-mode') {
+        state.trendMode = el.dataset.mode === 'income' ? 'income' : 'expense';
+        if (state.stats) renderTrend(state.stats);
+      }
       else if (act === 'map-back') setTab(imp && imp.kind === 'paste' ? 'paste' : 'file');
       else if (act === 'do-import') commitImport();
       else if (act === 'toast-undo') {
@@ -1790,12 +1978,16 @@ td.wrap { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
       else if (act === 'budget-edit') { budgetEditing = true; renderBudget(state.stats); const i = $('#budget-input'); if (i) { i.focus(); i.select(); } }
       else if (act === 'budget-cancel') { budgetEditing = false; renderBudget(state.stats); }
       else if (act === 'cat-filter') {
-        state.filter.cat = state.filter.cat === el.dataset.cat ? 'all' : el.dataset.cat;
+        const type = el.dataset.type || 'expense';
+        const same = state.filter.cat === el.dataset.cat && state.filter.type === type;
+        state.filter.cat = same ? 'all' : el.dataset.cat;
+        state.filter.type = same ? 'all' : type;
         $('#cat-filter').value = state.filter.cat;
+        $('#type-filter').value = state.filter.type;
         reloadTx();
       } else if (act === 'filter-clear') {
-        state.filter.q = ''; state.filter.cat = 'all';
-        $('#q').value = ''; $('#cat-filter').value = 'all';
+        state.filter.q = ''; state.filter.cat = 'all'; state.filter.type = 'all';
+        $('#q').value = ''; $('#cat-filter').value = 'all'; $('#type-filter').value = 'all';
         reloadTx();
       } else if (act === 'more') loadMore();
       else if (act === 'tx-del') deleteTx(el.dataset.id);
@@ -1821,7 +2013,9 @@ td.wrap { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
     document.addEventListener('change', e => {
       const t = e.target;
       if (t.name === 'period') { state.period = t.value; localStorage.setItem(PERIOD_KEY, state.period); refresh(); }
+      else if (t.id === 'type-filter') { state.filter.type = t.value; reloadTx(); }
       else if (t.id === 'cat-filter') { state.filter.cat = t.value; reloadTx(); }
+      else if (t.id === 'm-type') syncManualCats();
       else if (t.classList.contains('tag')) changeCategory(t.dataset.id, t.value);
       else if (t.id === 'file') { handleFile(t.files[0]); t.value = ''; }
       else if (t.id.startsWith('map-') || t.id === 'opt-neg' || t.id === 'opt-dedupe') refreshMap();
@@ -1876,7 +2070,25 @@ td.wrap { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
 
     const dlg = $('#dlg');
     dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
-    dlg.addEventListener('close', () => { imp = null; mapSeq++; });
+    dlg.addEventListener('close', () => {
+      /* 未点击确认导入就关闭对话框：删除预览阶段已落盘的临时文件 */
+      if (imp && imp.uploadId) {
+        api('/imports/' + encodeURIComponent(imp.uploadId), { method: 'DELETE' }).catch(() => {});
+      }
+      imp = null;
+      mapSeq++;
+    });
+    window.addEventListener('pagehide', () => {
+      if (imp && imp.uploadId && state.token) {
+        try {
+          fetch('/api/imports/' + encodeURIComponent(imp.uploadId), {
+            method: 'DELETE',
+            headers: { Authorization: 'Bearer ' + state.token },
+            keepalive: true,
+          });
+        } catch (e) { /* 忽略页面离开时的清理失败 */ }
+      }
+    });
 
     const drop = $('#drop');
     drop.addEventListener('click', () => $('#file').click());
@@ -1924,8 +2136,9 @@ td.wrap { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
     const savedPeriod = localStorage.getItem(PERIOD_KEY);
     if (['day', 'week', 'month'].includes(savedPeriod)) state.period = savedPeriod;
     state.token = localStorage.getItem(TOKEN_KEY) || '';
+    $('#type-filter').innerHTML = '<option value="all">全部类型</option><option value="expense">支出</option><option value="income">收入</option>';
     $('#cat-filter').innerHTML = '<option value="all">全部分类</option>' + CATS.map(c => `<option value="${c}">${c}</option>`).join('');
-    $('#m-cat').innerHTML = CATS.map(c => `<option value="${c}">${c}</option>`).join('');
+    syncManualCats();
     applyTheme();
     bind();
     render();

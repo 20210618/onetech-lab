@@ -8,6 +8,7 @@ import java.math.BigDecimal;
 public class ExportRow {
     private String date;
     private String time;
+    private String type;
     private String merchant;
     private String category;
     private BigDecimal amount;
