@@ -6,7 +6,9 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -49,12 +51,18 @@ public class ImportController {
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.created(result));
     }
 
+    @DeleteMapping("/{uploadId}")
+    public ApiResponse<Void> cancel(@PathVariable String uploadId) {
+        importService.cancel(CurrentUser.id(), uploadId);
+        return ApiResponse.ok();
+    }
+
     @GetMapping("/template")
     public ResponseEntity<byte[]> template() {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(new MediaType("text", "csv", StandardCharsets.UTF_8));
         headers.setContentDisposition(ContentDisposition.attachment()
-                .filename("支出账本-导入模板.csv", StandardCharsets.UTF_8)
+                .filename("收支账本-导入模板.csv", StandardCharsets.UTF_8)
                 .build());
         return ResponseEntity.ok().headers(headers).body(importService.template());
     }

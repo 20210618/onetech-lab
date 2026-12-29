@@ -1,6 +1,7 @@
 package org.onetech.expense.demo.service;
 
 import org.springframework.stereotype.Component;
+import org.onetech.expense.common.Categories;
 import org.onetech.expense.transaction.entity.ExpenseTransaction;
 import org.onetech.expense.transaction.service.TransactionService;
 
@@ -76,6 +77,15 @@ public class DemoDataGenerator {
             if (dom == 12) add(txs, date, 490, "iCloud 存储", "订阅", new BigDecimal("21"), "", today, nowMinutes);
             if (dom == 20) add(txs, date, 1140, "音乐会员", "订阅", new BigDecimal("15"), "", today, nowMinutes);
             if (dom == 22) add(txs, date, 1260, "效率工具订阅", "订阅", new BigDecimal("68"), "", today, nowMinutes);
+            // 收入示例：工资、理财收益、偶发红包与兼职，便于查看收支与结余统计
+            if (dom == 10) addIncome(txs, date, 600, "某某科技有限公司", "工资", new BigDecimal("18000"), "月薪", today, nowMinutes);
+            if (dom == 15) addIncome(txs, date, 720, "余额宝", "理财", price(rnd, 28, 128), "收益", today, nowMinutes);
+            if (rnd.next() < 0.08) {
+                addIncome(txs, date, R(rnd, 600, 1320), pick(rnd, "微信红包", "亲友转账", "礼金"), "红包", price(rnd, 50, 200), "", today, nowMinutes);
+            }
+            if (rnd.next() < 0.05) {
+                addIncome(txs, date, R(rnd, 1200, 1380), "外包项目结款", "兼职", price(rnd, 300, 1200), "", today, nowMinutes);
+            }
         }
         txs.sort(Comparator.comparing(ExpenseTransaction::getTxDate).thenComparing(ExpenseTransaction::getTxTime));
         return txs;
@@ -83,6 +93,16 @@ public class DemoDataGenerator {
 
     private static void add(List<ExpenseTransaction> txs, LocalDate date, double minutes, String merchant, String category,
                             BigDecimal amount, String note, LocalDate today, int nowMinutes) {
+        add(txs, date, minutes, merchant, category, amount, note, Categories.EXPENSE, today, nowMinutes);
+    }
+
+    private static void addIncome(List<ExpenseTransaction> txs, LocalDate date, double minutes, String merchant, String category,
+                                  BigDecimal amount, String note, LocalDate today, int nowMinutes) {
+        add(txs, date, minutes, merchant, category, amount, note, Categories.INCOME, today, nowMinutes);
+    }
+
+    private static void add(List<ExpenseTransaction> txs, LocalDate date, double minutes, String merchant, String category,
+                            BigDecimal amount, String note, String txType, LocalDate today, int nowMinutes) {
         int min = (int) Math.floor(minutes);
         if (date.isAfter(today) || (date.equals(today) && min > nowMinutes)) {
             return;
@@ -93,11 +113,13 @@ public class DemoDataGenerator {
         ExpenseTransaction tx = new ExpenseTransaction();
         tx.setTxDate(date);
         tx.setTxTime(time);
+        tx.setTxType(txType);
         tx.setMerchant(merchant);
         tx.setNote(note);
         tx.setCategory(category);
         tx.setAmount(scaled);
-        tx.setDedupeKey(TransactionService.dedupeKey(date.toString(), time, scaled, merchant));
+        tx.setExcluded(false);
+        tx.setDedupeKey(TransactionService.dedupeKey(txType, date.toString(), time, scaled, merchant));
         txs.add(tx);
     }
 

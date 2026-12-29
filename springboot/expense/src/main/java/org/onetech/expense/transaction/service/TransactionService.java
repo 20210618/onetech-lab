@@ -32,19 +32,24 @@ public class TransactionService {
     private final SourceMapper sourceMapper;
 
     public PageResult<TransactionView> list(long userId, LocalDate from, LocalDate to, String category, String keyword,
-                                            int page, int size) {
+                                            String type, int page, int size) {
         int safePage = Math.max(page, 1);
         int safeSize = Math.min(Math.max(size, 1), 200);
         String cat = category == null || category.isBlank() || "all".equals(category) ? null : category.trim();
         String kw = keyword == null || keyword.isBlank() ? null : keyword.trim();
-        long total = transactionMapper.countPage(userId, from, to, cat, kw);
-        List<TransactionView> records = transactionMapper.selectPage(userId, from, to, cat, kw, safeSize, (long) (safePage - 1) * safeSize);
-        BigDecimal sum = transactionMapper.sumPage(userId, from, to, cat, kw);
-        if (sum == null) {
-            sum = BigDecimal.ZERO;
-        }
+        String filterType = normalizeFilterType(type);
+        long total = transactionMapper.countPage(userId, from, to, cat, kw, filterType);
+        List<TransactionView> records = transactionMapper.selectPage(userId, from, to, cat, kw, filterType,
+                safeSize, (long) (safePage - 1) * safeSize);
+        BigDecimal expenseSum = Categories.INCOME.equals(filterType)
+                ? BigDecimal.ZERO : transactionMapper.sumPage(userId, from, to, cat, kw, Categories.EXPENSE);
+        BigDecimal incomeSum = Categories.EXPENSE.equals(filterType)
+                ? BigDecimal.ZERO : transactionMapper.sumPage(userId, from, to, cat, kw, Categories.INCOME);
+        expenseSum = scale2(expenseSum);
+        incomeSum = scale2(incomeSum);
+        BigDecimal net = scale2(incomeSum.subtract(expenseSum));
         return new PageResult<>(records, total, safePage, safeSize, (long) safePage * safeSize < total,
-                sum.setScale(2, RoundingMode.HALF_UP));
+                expenseSum, incomeSum, net);
     }
 
     @Transactional
@@ -59,7 +64,8 @@ public class TransactionService {
             throw new BusinessException("请填写商户或描述");
         }
         String note = Texts.clean(request.note(), 60);
-        if (!Categories.isValid(request.category())) {
+        String type = Categories.normalizeType(request.type());
+        if (!Categories.isValid(type, request.category())) {
             throw new BusinessException("请选择分类");
         }
         BigDecimal amount = normalizeAmount(request.amount());
@@ -70,11 +76,13 @@ public class TransactionService {
         tx.setSourceId(manual.getId());
         tx.setTxDate(request.date());
         tx.setTxTime(time);
+        tx.setTxType(type);
         tx.setMerchant(merchant);
         tx.setNote(note);
         tx.setCategory(request.category());
         tx.setAmount(amount);
-        tx.setDedupeKey(dedupeKey(request.date().toString(), time, amount, merchant));
+        tx.setExcluded(Boolean.TRUE.equals(request.excluded()));
+        tx.setDedupeKey(dedupeKey(type, request.date().toString(), time, amount, merchant));
         transactionMapper.insert(tx);
         return transactionMapper.selectViewByIdAndUser(tx.getId(), userId);
     }
@@ -89,6 +97,12 @@ public class TransactionService {
         patch.setId(id);
         patch.setUserId(userId);
         boolean changed = false;
+        String nextType = existing.getTxType() == null ? Categories.EXPENSE : existing.getTxType();
+        if (request.type() != null) {
+            nextType = Categories.normalizeType(request.type());
+            patch.setTxType(nextType);
+            changed = true;
+        }
         if (request.date() != null) {
             validateDate(request.date());
             patch.setTxDate(request.date());
@@ -111,14 +125,20 @@ public class TransactionService {
             changed = true;
         }
         if (request.category() != null) {
-            if (!Categories.isValid(request.category())) {
+            if (!Categories.isValid(nextType, request.category())) {
                 throw new BusinessException("分类不合法");
             }
             patch.setCategory(request.category());
             changed = true;
+        } else if (request.type() != null && !Categories.isValid(nextType, existing.getCategory())) {
+            throw new BusinessException("分类与收支类型不匹配，请同时选择分类");
         }
         if (request.amount() != null) {
             patch.setAmount(normalizeAmount(request.amount()));
+            changed = true;
+        }
+        if (request.excluded() != null) {
+            patch.setExcluded(request.excluded());
             changed = true;
         }
         if (!changed) {
@@ -128,7 +148,7 @@ public class TransactionService {
         String time = patch.getTxTime() != null ? patch.getTxTime() : existing.getTxTime();
         String merchant = patch.getMerchant() != null ? patch.getMerchant() : existing.getMerchant();
         BigDecimal amount = patch.getAmount() != null ? patch.getAmount() : existing.getAmount();
-        patch.setDedupeKey(dedupeKey(date.toString(), time, amount, merchant));
+        patch.setDedupeKey(dedupeKey(nextType, date.toString(), time, amount, merchant));
         transactionMapper.updateSelective(patch);
         return transactionMapper.selectViewByIdAndUser(id, userId);
     }
@@ -137,6 +157,13 @@ public class TransactionService {
         if (transactionMapper.deleteByIdAndUser(id, userId) == 0) {
             throw new BusinessException(HttpStatus.NOT_FOUND, "记录不存在");
         }
+    }
+
+    private String normalizeFilterType(String type) {
+        if (type == null || type.isBlank() || "all".equalsIgnoreCase(type.trim())) {
+            return null;
+        }
+        return Categories.normalizeType(type);
     }
 
     private ExpenseSource findOrCreateManualSource(long userId) {
@@ -182,8 +209,16 @@ public class TransactionService {
         return amount.setScale(2, RoundingMode.HALF_UP);
     }
 
-    public static String dedupeKey(String date, String time, BigDecimal amount, String merchant) {
-        return date + "|" + (time == null ? "" : time) + "|"
+    public static String dedupeKey(String type, String date, String time, BigDecimal amount, String merchant) {
+        String txType = type == null || type.isBlank() ? Categories.EXPENSE : type;
+        return txType + "|" + date + "|" + (time == null ? "" : time) + "|"
                 + amount.setScale(2, RoundingMode.HALF_UP).toPlainString() + "|" + (merchant == null ? "" : merchant);
+    }
+
+    private static BigDecimal scale2(BigDecimal value) {
+        if (value == null) {
+            return BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+        }
+        return value.setScale(2, RoundingMode.HALF_UP);
     }
 }

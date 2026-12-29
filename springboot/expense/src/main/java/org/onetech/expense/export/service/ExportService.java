@@ -43,9 +43,9 @@ public class ExportService {
         }
         LocalDate today = LocalDate.now();
         if (fmt.equals("csv")) {
-            return new ExportPayload("支出账本-" + today + ".csv", "text/csv;charset=UTF-8", csv(userId, from, to));
+            return new ExportPayload("收支账本-" + today + ".csv", "text/csv;charset=UTF-8", csv(userId, from, to));
         }
-        return new ExportPayload("支出账本-" + today + ".json", "application/json;charset=UTF-8", json(userId, from, to));
+        return new ExportPayload("收支账本-" + today + ".json", "application/json;charset=UTF-8", json(userId, from, to));
     }
 
     private byte[] csv(long userId, LocalDate from, LocalDate to) {
@@ -53,11 +53,11 @@ public class ExportService {
         StringWriter writer = new StringWriter();
         writer.write("\uFEFF");
         CSVFormat format = CSVFormat.DEFAULT.builder()
-                .setHeader("日期", "时间", "商户", "分类", "金额", "备注", "来源")
+                .setHeader("日期", "时间", "类型", "商户", "分类", "金额", "备注", "来源")
                 .build();
         try (CSVPrinter printer = new CSVPrinter(writer, format)) {
             for (ExportRow row : rows) {
-                printer.printRecord(row.getDate(), row.getTime(), row.getMerchant(), row.getCategory(),
+                printer.printRecord(row.getDate(), row.getTime(), typeLabel(row.getType()), row.getMerchant(), row.getCategory(),
                         row.getAmount() == null ? "0.00" : row.getAmount().setScale(2, RoundingMode.HALF_UP).toPlainString(),
                         row.getNote(), row.getSourceName());
             }
@@ -65,6 +65,10 @@ public class ExportService {
             throw new BusinessException("导出失败，请稍后重试");
         }
         return writer.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+    }
+
+    private static String typeLabel(String type) {
+        return "income".equals(type) ? "收入" : "支出";
     }
 
     private byte[] json(long userId, LocalDate from, LocalDate to) {
@@ -95,6 +99,7 @@ public class ExportService {
             Map<String, Object> item = new LinkedHashMap<>();
             item.put("date", row.getDate());
             item.put("time", row.getTime());
+            item.put("type", row.getType() == null ? "expense" : row.getType());
             item.put("merchant", row.getMerchant());
             item.put("note", row.getNote());
             item.put("category", row.getCategory());

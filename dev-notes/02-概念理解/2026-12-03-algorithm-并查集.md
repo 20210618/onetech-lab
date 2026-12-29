@@ -113,7 +113,9 @@ class UnionFind {
         int ra = find(a), rb = find(b);
         if (ra == rb) return false;
         if (size[ra] < size[rb]) {          // 小树挂大树
-            int t = ra; ra = rb; rb = t;
+            int t = ra;
+            ra = rb;
+            rb = t;
         }
         parent[rb] = ra;
         size[ra] += size[rb];

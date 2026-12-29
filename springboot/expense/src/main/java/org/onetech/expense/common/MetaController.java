@@ -10,8 +10,11 @@ import java.util.List;
 @RequestMapping("/api/meta")
 public class MetaController {
 
+    public record CategoriesMeta(List<String> expense, List<String> income) {
+    }
+
     @GetMapping("/categories")
-    public ApiResponse<List<String>> categories() {
-        return ApiResponse.ok(Categories.ALL);
+    public ApiResponse<CategoriesMeta> categories() {
+        return ApiResponse.ok(new CategoriesMeta(Categories.EXPENSE_CATEGORIES, Categories.INCOME_CATEGORIES));
     }
 }

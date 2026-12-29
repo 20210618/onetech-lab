@@ -83,18 +83,18 @@ public final class PeriodCalculator {
         String rangeText;
         String unit;
         if (p.equals("day")) {
-            title = anchorDate.equals(today) ? "今日支出" : (anchorDate.getMonthValue()) + "月" + anchorDate.getDayOfMonth() + "日支出";
+            title = anchorDate.equals(today) ? "今日收支" : (anchorDate.getMonthValue()) + "月" + anchorDate.getDayOfMonth() + "日收支";
             rangeText = anchorDate.getYear() + "年" + anchorDate.getMonthValue() + "月" + anchorDate.getDayOfMonth() + "日 "
                     + weekday(anchorDate);
             unit = "小时";
         } else if (p.equals("week")) {
             String span = weekSpan(start, end);
-            title = isCurrent ? "本周支出" : span + "支出";
+            title = isCurrent ? "本周收支" : span + "收支";
             rangeText = start.getYear() + "年" + span + (isCurrent ? " · 已过 " + elapsed + " 天" : "");
             unit = "天";
         } else {
             String span = start.getMonthValue() + "月1日–" + end.getDayOfMonth() + "日";
-            title = isCurrent ? "本月支出" : start.getYear() + "年" + start.getMonthValue() + "月支出";
+            title = isCurrent ? "本月收支" : start.getYear() + "年" + start.getMonthValue() + "月收支";
             rangeText = start.getYear() + "年" + span + (isCurrent ? " · 已过 " + elapsed + " 天" : "");
             unit = "天";
         }

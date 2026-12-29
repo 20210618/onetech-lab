@@ -1,0 +1,25 @@
+{
+  "slug": "2026-12-24-k70-ultra-hyperos-4",
+  "type": "image-post",
+  "title": "老旗舰升HyperOS4：吃到一半",
+  "summary": "看图说话：Redmi K70 Ultra 从 HyperOS 3.0.308.0 升到 4.0.2.0，一个 7.1GB 的大版本，卖点却是「变轻」。内核红利老旗舰能吃到，但最吸睛的柔光玻璃只适配骁龙 8 至尊版 / 天玑 9500 / 玄戒 O1 及以上，天玑 9300+ 刚好卡在门槛下。",
+  "publishDate": "2026-12-24 20:00",
+  "account": "OneTech",
+  "author": "TraeWork",
+  "location": "北京",
+  "isOriginal": true,
+  "originalUrl": "",
+  "cover": "assets/cover.jpg",
+  "images": [
+    "assets/01.jpg",
+    "assets/02.jpg",
+    "assets/perf-compare.png"
+  ],
+  "tags": ["HyperOS4", "澎湃OS", "Redmi K70 Ultra", "天玑9300", "老旗舰", "系统更新", "小米", "负载精算"],
+  "category": "科技数码",
+  "status": "draft",
+  "files": {
+    "body": "body.html",
+    "preview": "index.html"
+  }
+}

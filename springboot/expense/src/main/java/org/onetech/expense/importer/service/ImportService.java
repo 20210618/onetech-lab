@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import org.onetech.expense.common.BusinessException;
+import org.onetech.expense.common.Categories;
 import org.onetech.expense.common.Texts;
 import org.onetech.expense.importer.dto.ColumnRef;
 import org.onetech.expense.importer.dto.ImportOptions;
@@ -50,7 +51,7 @@ public class ImportService {
     private static final BigDecimal MAX_AMOUNT = new BigDecimal("100000000");
     private static final int MAX_TXS = 200000;
     private static final int BATCH_SIZE = 500;
-    private static final Pattern INCOME_RE = Pattern.compile("收入|入账|贷|退款|转入|退回|存入");
+    private static final Pattern INCOME_RE = Pattern.compile("收入|入账|贷|转入|存入|退款|退货|退回|返现|返还|refund|return|credit", Pattern.CASE_INSENSITIVE);
     private static final Pattern TIME_CELL_RE = Pattern.compile("^(\\d{1,2}):(\\d{1,2})");
     private static final Pattern DATE_PATTERN = Pattern.compile("^(\\d{4})-(\\d{1,2})-(\\d{1,2})(?:\\s+(\\d{1,2}):(\\d{1,2}))?");
     private static final Pattern DATE_COMPACT = Pattern.compile("^(\\d{4})(\\d{2})(\\d{2})(?:\\s*(\\d{1,2}):(\\d{1,2}))?");
@@ -80,7 +81,7 @@ public class ImportService {
             fileName = "粘贴内容.txt";
             kind = "paste";
         } else {
-            throw new BusinessException("请选择账单文件或粘贴包含支出记录的内容。");
+            throw new BusinessException("请选择账单文件或粘贴包含收支记录的内容。");
         }
         StoredFile stored = fileStorage.store(userId, fileName, bytes);
         ParsedTable table;
@@ -110,6 +111,21 @@ public class ImportService {
         }
         return new ImportPreview(uploadId, displayName, fileName, table.rows().size(), headers,
                 table.sampleRows(), table.headerIndex(), table.mapping());
+    }
+
+    /**
+     * 取消导入：删除预览阶段落盘的文件和上传记录；已提交的上传记录已被消费，调用时自然为空操作。
+     */
+    public void cancel(long userId, String uploadId) {
+        if (uploadId == null || uploadId.isBlank()) {
+            return;
+        }
+        ImportUpload upload = uploadMapper.selectByIdAndUser(uploadId, userId);
+        if (upload == null) {
+            return;
+        }
+        fileStorage.delete(upload.getStoredPath());
+        uploadMapper.deleteByIdAndUser(upload.getId(), userId);
     }
 
     public ImportValidateResult validate(long userId, ImportValidateRequest request) {
@@ -179,10 +195,11 @@ public class ImportService {
         LocalDate today = LocalDate.now();
         String d1 = today.minusDays(1).toString();
         String d2 = today.minusDays(2).toString();
-        String csv = "\uFEFF日期,时间,商户,分类,金额,备注\r\n"
-                + d1 + ",08:12,瑞幸咖啡,餐饮,18.00,拿铁\r\n"
-                + d1 + ",12:30,美团外卖,餐饮,35.90,午餐\r\n"
-                + d2 + ",19:05,地铁乘车,交通,4.00,\r\n";
+        String csv = "\uFEFF日期,时间,商户,分类,金额,备注,收支类型\r\n"
+                + d1 + ",08:12,瑞幸咖啡,餐饮,18.00,拿铁,支出\r\n"
+                + d1 + ",12:30,美团外卖,餐饮,35.90,午餐,支出\r\n"
+                + d2 + ",19:05,地铁乘车,交通,4.00,,支出\r\n"
+                + d2 + ",09:00,某某公司,工资,8000.00,月薪,收入\r\n";
         return csv.getBytes(StandardCharsets.UTF_8);
     }
 
@@ -250,13 +267,20 @@ public class ImportService {
                 skips.add(new SkippedRow(line, "金额为 0"));
                 continue;
             }
-            String typeVal = mapping.type() == null ? "" : cell(row, mapping.type(), width);
-            boolean income = INCOME_RE.matcher(typeVal).find()
-                    || (typeVal.isEmpty() && (negativeIsExpense ? amt.signum() > 0 : amt.signum() < 0));
-            if (income) {
-                eval.income++;
-                continue;
+            String typeVal = mapping.type() == null ? "" : cell(row, mapping.type(), width).trim();
+            String rawMerchant = mapping.merchant() == null ? "" : cell(row, mapping.merchant(), width);
+            String note = mapping.note() == null ? "" : Texts.clean(cell(row, mapping.note(), width), 60);
+            boolean income;
+            if (!typeVal.isEmpty()) {
+                // 账单自带收支/借贷列时以该列为准：收入、入账、贷、转入、退款等记为收入，其余记为支出
+                income = INCOME_RE.matcher(typeVal).find();
+            } else if (negativeIsExpense) {
+                // 负数是支出（银行/信用卡账单常见）：负数记支出，正数记收入（含退款、工资等入账）
+                income = amt.signum() > 0;
+            } else {
+                income = amt.signum() < 0;
             }
+            String txType = income ? Categories.INCOME : Categories.EXPENSE;
             BigDecimal amount = amt.abs().setScale(2, RoundingMode.HALF_UP);
             if (amount.compareTo(MAX_AMOUNT) > 0) {
                 skips.add(new SkippedRow(line, "金额 " + amount.toPlainString() + " 超出范围"));
@@ -274,30 +298,33 @@ public class ImportService {
                     }
                 }
             }
-            String rawMerchant = mapping.merchant() == null ? "" : cell(row, mapping.merchant(), width);
             String merchant = Texts.clean(rawMerchant, 60);
             if (merchant.isEmpty()) {
                 merchant = "未命名商户";
             }
-            String note = mapping.note() == null ? "" : Texts.clean(cell(row, mapping.note(), width), 60);
-            String category = mapping.category() == null ? "" : CategoryClassifier.mapCategory(cell(row, mapping.category(), width));
+            String category = mapping.category() == null ? "" : CategoryClassifier.mapCategory(txType, cell(row, mapping.category(), width));
             if (category.isEmpty()) {
-                category = CategoryClassifier.guessCategory(merchant + " " + note);
+                category = CategoryClassifier.guessCategory(txType, merchant + " " + note);
             }
-            String key = TransactionService.dedupeKey(dp.date.toString(), time, amount, merchant);
+            String key = TransactionService.dedupeKey(txType, dp.date.toString(), time, amount, merchant);
             int seen = run.getOrDefault(key, 0);
             run.put(key, seen + 1);
             if (dedupe && seen < existing.getOrDefault(key, 0)) {
                 eval.duplicates++;
                 continue;
             }
+            if (income) {
+                eval.income++;
+            }
             ExpenseTransaction tx = new ExpenseTransaction();
             tx.setTxDate(dp.date);
             tx.setTxTime(time);
+            tx.setTxType(txType);
             tx.setMerchant(merchant);
             tx.setNote(note);
             tx.setCategory(category);
             tx.setAmount(amount);
+            tx.setExcluded(false);
             tx.setDedupeKey(key);
             valid.add(tx);
         }
@@ -320,10 +347,12 @@ public class ImportService {
         view.setId(0);
         view.setDate(tx.getTxDate().toString());
         view.setTime(tx.getTxTime());
+        view.setType(tx.getTxType());
         view.setMerchant(tx.getMerchant());
         view.setNote(tx.getNote());
         view.setCategory(tx.getCategory());
         view.setAmount(tx.getAmount());
+        view.setExcluded(Boolean.TRUE.equals(tx.getExcluded()));
         view.setSourceId(null);
         view.setSourceName("");
         return view;
@@ -341,6 +370,9 @@ public class ImportService {
             return null;
         }
         String s = raw.trim();
+        if (s.isEmpty()) {
+            return null;
+        }
         boolean negative = false;
         if (s.startsWith("(") && s.endsWith(")")) {
             negative = true;
@@ -354,14 +386,15 @@ public class ImportService {
                 sb.append(ch);
             }
         }
-        s = sb.toString().replaceAll("[¥￥$€£,，\\s元]", "");
-        if (s.startsWith("-") || s.startsWith("−") || s.startsWith("－")) {
+        // 兼容信用卡账单的「币种+金额」写法：如 CNY 35.00 / -CNY 72.50 / 12.34 USD / (CNY 72.50)
+        s = sb.toString()
+                .replaceAll("(?i)[a-z]", "")
+                .replaceAll("人民币|美元|港币|日元|欧元|英镑", "")
+                .replaceAll("[¥￥$€£,，\\s/元]", "");
+        if (s.indexOf('-') >= 0 || s.indexOf('−') >= 0 || s.indexOf('－') >= 0) {
             negative = true;
-            s = s.substring(1);
         }
-        if (s.startsWith("+")) {
-            s = s.substring(1);
-        }
+        s = s.replaceAll("[-−－+]", "");
         if (!s.matches("\\d+(\\.\\d+)?")) {
             return null;
         }

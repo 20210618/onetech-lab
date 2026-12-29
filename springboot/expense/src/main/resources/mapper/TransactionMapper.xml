@@ -3,20 +3,20 @@
 <mapper namespace="org.onetech.expense.transaction.mapper.TransactionMapper">
 
     <sql id="txColumns">
-        id, user_id, source_id, tx_date, tx_time, merchant, note, category, amount, dedupe_key, created_at
+        id, user_id, source_id, tx_date, tx_time, tx_type, merchant, note, category, amount, excluded, dedupe_key, created_at
     </sql>
 
     <insert id="insert" parameterType="org.onetech.expense.transaction.entity.ExpenseTransaction"
             useGeneratedKeys="true" keyProperty="id" keyColumn="id">
-        insert into expense_transaction (user_id, source_id, tx_date, tx_time, merchant, note, category, amount, dedupe_key)
-        values (#{userId}, #{sourceId}, #{txDate}, #{txTime}, #{merchant}, #{note}, #{category}, #{amount}, #{dedupeKey})
+        insert into expense_transaction (user_id, source_id, tx_date, tx_time, tx_type, merchant, note, category, amount, excluded, dedupe_key)
+        values (#{userId}, #{sourceId}, #{txDate}, #{txTime}, #{txType}, #{merchant}, #{note}, #{category}, #{amount}, coalesce(#{excluded}, false), #{dedupeKey})
     </insert>
 
     <insert id="insertBatch">
-        insert into expense_transaction (user_id, source_id, tx_date, tx_time, merchant, note, category, amount, dedupe_key)
+        insert into expense_transaction (user_id, source_id, tx_date, tx_time, tx_type, merchant, note, category, amount, excluded, dedupe_key)
         values
         <foreach collection="list" item="tx" separator=",">
-            (#{tx.userId}, #{tx.sourceId}, #{tx.txDate}, #{tx.txTime}, #{tx.merchant}, #{tx.note}, #{tx.category}, #{tx.amount}, #{tx.dedupeKey})
+            (#{tx.userId}, #{tx.sourceId}, #{tx.txDate}, #{tx.txTime}, #{tx.txType}, #{tx.merchant}, #{tx.note}, #{tx.category}, #{tx.amount}, coalesce(#{tx.excluded}, false), #{tx.dedupeKey})
         </foreach>
     </insert>
 
@@ -26,10 +26,12 @@
             <if test="sourceId != null">source_id = #{sourceId},</if>
             <if test="txDate != null">tx_date = #{txDate},</if>
             <if test="txTime != null">tx_time = #{txTime},</if>
+            <if test="txType != null">tx_type = #{txType},</if>
             <if test="merchant != null">merchant = #{merchant},</if>
             <if test="note != null">note = #{note},</if>
             <if test="category != null">category = #{category},</if>
             <if test="amount != null">amount = #{amount},</if>
+            <if test="excluded != null">excluded = #{excluded},</if>
             <if test="dedupeKey != null">dedupe_key = #{dedupeKey},</if>
         </set>
         where id = #{id} and user_id = #{userId}
@@ -46,7 +48,7 @@
         where id = #{id} and user_id = #{userId}
     </select>
 
-    <sql id="pageFilter">
+    <sql id="baseFilter">
         where t.user_id = #{userId}
         <if test="from != null"> and t.tx_date &gt;= #{from}</if>
         <if test="to != null"> and t.tx_date &lt;= #{to}</if>
@@ -58,14 +60,21 @@
         </if>
     </sql>
 
+    <sql id="pageFilter">
+        <include refid="baseFilter"/>
+        <if test="filterType != null and filterType != ''"> and t.tx_type = #{filterType}</if>
+    </sql>
+
     <select id="selectPage" resultType="org.onetech.expense.transaction.dto.TransactionView">
         select t.id,
                to_char(t.tx_date, 'YYYY-MM-DD') as "date",
                t.tx_time as "time",
+               t.tx_type as "type",
                t.merchant,
                t.note,
                t.category,
                t.amount,
+               t.excluded,
                t.source_id,
                coalesce(s.name, '') as source_name
         from expense_transaction t
@@ -84,17 +93,21 @@
     <select id="sumPage" resultType="java.math.BigDecimal">
         select coalesce(sum(t.amount), 0)
         from expense_transaction t
-        <include refid="pageFilter"/>
+        <include refid="baseFilter"/>
+        and t.tx_type = #{type}
+        and t.excluded = false
     </select>
 
     <select id="selectViewByIdAndUser" resultType="org.onetech.expense.transaction.dto.TransactionView">
         select t.id,
                to_char(t.tx_date, 'YYYY-MM-DD') as "date",
                t.tx_time as "time",
+               t.tx_type as "type",
                t.merchant,
                t.note,
                t.category,
                t.amount,
+               t.excluded,
                t.source_id,
                coalesce(s.name, '') as source_name
         from expense_transaction t
@@ -114,6 +127,8 @@
         select <include refid="txColumns"/>
         from expense_transaction
         where user_id = #{userId}
+          and tx_type = #{type}
+          and excluded = false
           and tx_date between #{from} and #{to}
         order by amount desc, id asc
         limit 1
@@ -123,6 +138,8 @@
         select tx_time as "time", sum(amount) as amount, count(*) as "count"
         from expense_transaction
         where user_id = #{userId}
+          and tx_type = #{type}
+          and excluded = false
           and tx_date = #{date}
           <if test="cutoffTime != null and cutoffTime != ''">
               and tx_time &lt;&gt; '' and tx_time &lt;= #{cutoffTime}
@@ -134,6 +151,8 @@
         select to_char(tx_date, 'YYYY-MM-DD') as "date", sum(amount) as amount, count(*) as "count"
         from expense_transaction
         where user_id = #{userId}
+          and tx_type = #{type}
+          and excluded = false
           and tx_date between #{from} and #{to}
           <if test="cutoffTime != null and cutoffTime != ''">
               and (tx_date &lt; #{to} or tx_time &lt;= #{cutoffTime})
@@ -146,6 +165,8 @@
         select category, sum(amount) as amount, count(*) as "count"
         from expense_transaction
         where user_id = #{userId}
+          and tx_type = #{type}
+          and excluded = false
           and tx_date between #{from} and #{to}
           <if test="cutoffTime != null and cutoffTime != ''">
               and (tx_date &lt; #{to} or tx_time &lt;= #{cutoffTime})
@@ -157,6 +178,8 @@
         select merchant, sum(amount) as amount, count(*) as "count"
         from expense_transaction
         where user_id = #{userId}
+          and tx_type = #{type}
+          and excluded = false
           and tx_date between #{from} and #{to}
         group by merchant
         order by amount desc, merchant asc
@@ -169,6 +192,8 @@
                count(*) as "count"
         from expense_transaction
         where user_id = #{userId}
+          and tx_type = #{type}
+          and excluded = false
           and tx_date between #{from} and #{to}
         group by merchant, to_char(tx_date, 'YYYY-MM')
     </select>
@@ -177,6 +202,8 @@
         select to_char(tx_date, 'YYYY-MM-DD') as "date", merchant, sum(amount) as amount
         from expense_transaction
         where user_id = #{userId}
+          and tx_type = #{type}
+          and excluded = false
           and tx_date between #{from} and #{to}
         group by tx_date, merchant
     </select>
@@ -185,8 +212,10 @@
         select count(*) as "count", coalesce(sum(amount), 0) as amount
         from expense_transaction
         where user_id = #{userId}
+          and tx_type = #{type}
+          and excluded = false
           and tx_date between #{from} and #{to}
-          and amount &lt; 20
+          and amount &gt; 0 and amount &lt; 20
     </select>
 
     <select id="selectDedupeKeys" resultType="string">
@@ -199,6 +228,7 @@
     <select id="selectExportRows" resultType="org.onetech.expense.transaction.dto.ExportRow">
         select to_char(t.tx_date, 'YYYY-MM-DD') as "date",
                t.tx_time as "time",
+               t.tx_type as "type",
                t.merchant,
                t.category,
                t.amount,

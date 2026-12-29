@@ -39,7 +39,7 @@ mvn spring-boot:run
 
 ### dev-notes/
 
-自带完整知识库规范：文件命名 `YYYY-MM-DD-技术栈-关键词.md`，含五类笔记模板、标签体系、索引登记与周复盘机制，详见 [dev-notes/README.md](dev-notes/README.md)。
+按问题类型分五个目录归档，文件命名 `YYYY-MM-DD-技术栈-关键词.md`，统一索引见 [dev-notes/README.md](dev-notes/README.md)。
 
 ### wechat-posts/
 

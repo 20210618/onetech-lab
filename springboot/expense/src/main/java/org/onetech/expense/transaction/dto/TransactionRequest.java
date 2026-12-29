@@ -5,6 +5,7 @@ import java.time.LocalDate;
 
 /**
  * 新增与局部更新共用：新增时校验必填字段，更新时只处理非 null 字段。
+ * type 取值 expense（支出）/ income（收入），不传默认按支出处理。
  */
 public record TransactionRequest(
         LocalDate date,
@@ -12,6 +13,8 @@ public record TransactionRequest(
         String merchant,
         String note,
         String category,
-        BigDecimal amount
+        BigDecimal amount,
+        String type,
+        Boolean excluded
 ) {
 }

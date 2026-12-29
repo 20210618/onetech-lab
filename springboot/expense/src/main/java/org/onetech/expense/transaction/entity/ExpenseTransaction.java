@@ -13,10 +13,12 @@ public class ExpenseTransaction {
     private Long sourceId;
     private LocalDate txDate;
     private String txTime;
+    private String txType;
     private String merchant;
     private String note;
     private String category;
     private BigDecimal amount;
+    private Boolean excluded;
     private String dedupeKey;
     private OffsetDateTime createdAt;
 }

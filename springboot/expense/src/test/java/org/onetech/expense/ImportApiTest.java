@@ -4,6 +4,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockMultipartFile;
 
 import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -108,7 +110,7 @@ class ImportApiTest extends AbstractApiTest {
 
         Resp v = validate(token, uploadId, mapping, false, true);
         assertEquals(200, v.status(), v.raw());
-        assertEquals(5, intOf(v.data(), "validCount"));
+        assertEquals(6, intOf(v.data(), "validCount"));
         assertEquals(1, intOf(v.data(), "income"));
         assertEquals(0, intOf(v.data(), "duplicates"));
         List<Object> skips = list(v.data().get("skips"));
@@ -123,14 +125,19 @@ class ImportApiTest extends AbstractApiTest {
         List<Object> samples = list(v.data().get("samples"));
         assertEquals(5, samples.size());
         assertEquals("餐饮", map(samples.get(0)).get("category"));
+        assertEquals("expense", map(samples.get(0)).get("type"));
         assertEquals("餐饮", map(samples.get(1)).get("category"));
         assertEquals("交通", map(samples.get(2)).get("category"));
-        assertEquals("购物", map(samples.get(3)).get("category"));
-        assertEquals("其他", map(samples.get(4)).get("category"));
+        Map<String, Object> redPacket = map(samples.get(3));
+        assertEquals("张三", redPacket.get("merchant"));
+        assertEquals("income", redPacket.get("type"));
+        assertEquals("其他", redPacket.get("category"));
+        assertAmount(redPacket.get("amount"), "200.00");
+        assertEquals("购物", map(samples.get(4)).get("category"));
 
         Resp committed = commit(token, uploadId, mapping, false, true, "微信账单");
         assertEquals(201, committed.status(), committed.raw());
-        assertEquals(5, intOf(committed.data(), "imported"));
+        assertEquals(6, intOf(committed.data(), "imported"));
         assertEquals(0, intOf(committed.data(), "duplicates"));
         assertEquals(1, intOf(committed.data(), "income"));
         assertEquals(2, intOf(committed.data(), "skipped"));
@@ -145,22 +152,28 @@ class ImportApiTest extends AbstractApiTest {
         Map<String, Object> source = map(sourceList.get(0));
         assertEquals("微信账单", source.get("name"));
         assertEquals("file", source.get("kind"));
-        assertEquals(5, intOf(source, "count"));
+        assertEquals(6, intOf(source, "count"));
         assertEquals("2026-12-11", source.get("firstDate"));
         assertEquals("2026-12-14", source.get("lastDate"));
         assertEquals("wechat.csv", source.get("fileName"));
 
         Resp listResp = call(get("/api/transactions").param("from", "2026-12-01").param("to", "2026-12-31"), token);
         Map<String, Object> txData = map(listResp.body().get("data"));
-        assertEquals(5, intOf(txData, "total"));
+        assertEquals(6, intOf(txData, "total"));
         assertAmount(txData.get("sum"), "198.90");
+        assertAmount(txData.get("incomeSum"), "200.00");
+        assertAmount(txData.get("net"), "1.10");
         List<Object> records = list(txData.get("records"));
         Map<String, Object> luckin = records.stream().map(this::map)
                 .filter(m -> "瑞幸咖啡".equals(m.get("merchant"))).findFirst().orElseThrow();
         assertEquals("08:12", luckin.get("time"));
         assertEquals("咖啡, 大杯", luckin.get("note"));
         assertAmount(luckin.get("amount"), "18.00");
-        assertTrue(records.stream().map(this::map).noneMatch(m -> "张三".equals(m.get("merchant"))));
+        Map<String, Object> zhang = records.stream().map(this::map)
+                .filter(m -> "张三".equals(m.get("merchant"))).findFirst().orElseThrow();
+        assertEquals("income", zhang.get("type"));
+        assertEquals("其他", zhang.get("category"));
+        assertAmount(zhang.get("amount"), "200.00");
 
         Resp file = call(get("/api/sources/" + sourceId + "/file"), token);
         assertEquals(200, file.status());
@@ -172,21 +185,22 @@ class ImportApiTest extends AbstractApiTest {
         Object uploadId2 = preview2.get("uploadId");
         Resp v2 = validate(token, uploadId2, mappingOf(preview2), false, true);
         assertEquals(0, intOf(v2.data(), "validCount"));
-        assertEquals(5, intOf(v2.data(), "duplicates"));
-        assertEquals(1, intOf(v2.data(), "income"));
+        assertEquals(6, intOf(v2.data(), "duplicates"));
+        assertEquals(0, intOf(v2.data(), "income"));
         Resp c2 = commit(token, uploadId2, mappingOf(preview2), false, true, "重复账单");
         assertEquals(400, c2.status());
         assertEquals("没有可导入的记录", c2.body().get("message"));
 
         // 关闭去重后可以重复导入
         Resp v3 = validate(token, uploadId2, mappingOf(preview2), false, false);
-        assertEquals(5, intOf(v3.data(), "validCount"));
+        assertEquals(6, intOf(v3.data(), "validCount"));
         assertEquals(0, intOf(v3.data(), "duplicates"));
+        assertEquals(1, intOf(v3.data(), "income"));
 
         // 删除数据源级联删除交易和原始文件
         Resp del = call(delete("/api/sources/" + sourceId), token);
         assertEquals(200, del.status());
-        assertEquals(5, intOf(del.data(), "deletedTransactions"));
+        assertEquals(6, intOf(del.data(), "deletedTransactions"));
         Resp after = call(get("/api/transactions"), token);
         assertEquals(0, intOf(map(after.body().get("data")), "total"));
         assertEquals(404, call(get("/api/sources/" + sourceId + "/file"), token).status());
@@ -210,17 +224,24 @@ class ImportApiTest extends AbstractApiTest {
         assertNull(mapping.get("category"));
 
         Resp v = validate(token, pv.data().get("uploadId"), mapping, false, true);
-        assertEquals(3, intOf(v.data(), "validCount"));
+        assertEquals(4, intOf(v.data(), "validCount"));
         assertEquals(1, intOf(v.data(), "income"));
         assertEquals(0, intOf(v.data(), "duplicates"));
         Map<String, Object> first = map(list(v.data().get("samples")).get(0));
         assertEquals("美团商户", first.get("merchant"));
         assertEquals("餐饮", first.get("category"));
+        assertEquals("expense", first.get("type"));
         assertAmount(first.get("amount"), "35.00");
+        Map<String, Object> salary = map(list(v.data().get("samples")).get(2));
+        assertEquals("某某公司", salary.get("merchant"));
+        assertEquals("income", salary.get("type"));
+        assertEquals("工资", salary.get("category"));
+        assertAmount(salary.get("amount"), "8000.00");
 
         Resp committed = commit(token, pv.data().get("uploadId"), mapping, false, true, "银行流水");
         assertEquals(201, committed.status(), committed.raw());
-        assertEquals(3, intOf(committed.data(), "imported"));
+        assertEquals(4, intOf(committed.data(), "imported"));
+        assertEquals(1, intOf(committed.data(), "income"));
 
         Resp listResp = call(get("/api/transactions").param("keyword", "星巴克"), token);
         Map<String, Object> data = map(listResp.body().get("data"));
@@ -242,19 +263,26 @@ class ImportApiTest extends AbstractApiTest {
         Map<String, Object> mapping = mappingOf(pv.data());
 
         Resp vFalse = validate(token, pv.data().get("uploadId"), mapping, false, true);
-        assertEquals(1, intOf(vFalse.data(), "validCount"));
+        assertEquals(3, intOf(vFalse.data(), "validCount"));
         assertEquals(2, intOf(vFalse.data(), "income"));
+        assertEquals("income", map(list(vFalse.data().get("samples")).get(0)).get("type"));
 
         Resp vTrue = validate(token, pv.data().get("uploadId"), mapping, true, true);
-        assertEquals(2, intOf(vTrue.data(), "validCount"));
+        assertEquals(3, intOf(vTrue.data(), "validCount"));
         assertEquals(1, intOf(vTrue.data(), "income"));
         Map<String, Object> sample = map(list(vTrue.data().get("samples")).get(0));
         assertEquals("美团商户", sample.get("merchant"));
+        assertEquals("expense", sample.get("type"));
         assertAmount(sample.get("amount"), "35.00");
+        Map<String, Object> salary = map(list(vTrue.data().get("samples")).get(2));
+        assertEquals("某某公司", salary.get("merchant"));
+        assertEquals("income", salary.get("type"));
+        assertAmount(salary.get("amount"), "8000.00");
 
         Resp committed = commit(token, pv.data().get("uploadId"), mapping, true, true, "粘贴的内容");
         assertEquals(201, committed.status(), committed.raw());
-        assertEquals(2, intOf(committed.data(), "imported"));
+        assertEquals(3, intOf(committed.data(), "imported"));
+        assertEquals(1, intOf(committed.data(), "income"));
         Resp sources = call(get("/api/sources"), token);
         Map<String, Object> source = map(list(sources.body().get("data")).get(0));
         assertEquals("粘贴的内容", source.get("name"));
@@ -298,6 +326,132 @@ class ImportApiTest extends AbstractApiTest {
     }
 
     @Test
+    void creditCardBillWithBilingualHeadersAndSettlementAmount() throws Exception {
+        String token = registerAndLogin("carduser");
+        Resp pv = previewFile(token, "credit-card.csv", resource("credit-card.csv"));
+        assertEquals(200, pv.status(), pv.raw());
+        assertEquals(4, intOf(pv.data(), "totalRows"));
+        List<Object> headers = list(pv.data().get("headers"));
+        assertEquals("交易日期", map(headers.get(0)).get("label"));
+        assertEquals("入账金额/币种", map(headers.get(5)).get("label"));
+
+        Map<String, Object> mapping = mappingOf(pv.data());
+        assertEquals(0, ((Number) mapping.get("date")).intValue());
+        assertEquals(3, ((Number) mapping.get("merchant")).intValue());
+        assertEquals(5, ((Number) mapping.get("amount")).intValue());
+        assertNull(mapping.get("type"));
+        assertNull(mapping.get("note"));
+
+        // 入账金额支出为负：负数记支出；正数入账（退款）记为收入
+        Resp v = validate(token, pv.data().get("uploadId"), mapping, true, true);
+        assertEquals(200, v.status(), v.raw());
+        assertEquals(4, intOf(v.data(), "validCount"));
+        assertEquals(1, intOf(v.data(), "income"));
+        assertEquals(0, list(v.data().get("skips")).size());
+        List<Object> samples = list(v.data().get("samples"));
+        Map<String, Object> first = map(samples.get(0));
+        assertEquals("2026-12-14", first.get("date"));
+        assertEquals("财付通-美团", first.get("merchant"));
+        assertEquals("餐饮", first.get("category"));
+        assertEquals("expense", first.get("type"));
+        assertAmount(first.get("amount"), "35.00");
+        Map<String, Object> foreign = map(samples.get(1));
+        assertEquals("AMAZON.COM", foreign.get("merchant"));
+        assertAmount(foreign.get("amount"), "72.50");
+        Map<String, Object> refund = map(samples.get(2));
+        assertEquals("退款-淘宝", refund.get("merchant"));
+        assertEquals("income", refund.get("type"));
+        assertEquals("退款", refund.get("category"));
+        assertAmount(refund.get("amount"), "20.00");
+
+        Resp committed = commit(token, pv.data().get("uploadId"), mapping, true, true, "招行信用卡");
+        assertEquals(201, committed.status(), committed.raw());
+        assertEquals(4, intOf(committed.data(), "imported"));
+        assertEquals(1, intOf(committed.data(), "income"));
+
+        // 支出 35 + 72.50 + 28.50 = 136.00；收入（退款）20.00；结余 -116.00
+        Resp stats = call(get("/api/stats").param("period", "month").param("anchor", "2026-12-15"), token);
+        Map<String, Object> statsData = map(stats.body().get("data"));
+        assertAmount(statsData.get("total"), "136.00");
+        assertEquals(3, intOf(statsData, "count"));
+        assertAmount(statsData.get("income"), "20.00");
+        assertEquals(1, intOf(statsData, "incomeCount"));
+        assertAmount(statsData.get("net"), "-116.00");
+    }
+
+    @Test
+    void creditCardBillWithMultilineBilingualHeader() throws Exception {
+        String token = registerAndLogin("cardmulti");
+        String text = "\"交易日期\nT Date\",\"入账日期\nP Date\",\"卡号后四位\nCard No.\",\"交易描述\nDescription\","
+                + "\"交易金额/币种\nTran Amt/Curr\",\"入账金额/币种\n(支出为-)\nSett Amt/Curr\"\n"
+                + "2026-12-14,2026-12-15,8888,财付通-美团,CNY 35.00,-CNY 35.00\n"
+                + "2026-12-13,2026-12-14,8888,星巴克,CNY 32.00,-CNY 32.00\n";
+        Resp pv = previewText(token, text, "信用卡账单");
+        assertEquals(200, pv.status(), pv.raw());
+        List<Object> headers = list(pv.data().get("headers"));
+        assertEquals("交易日期 T Date", map(headers.get(0)).get("label"));
+        assertEquals("入账金额/币种 (支出为-) Sett Amt/Curr", map(headers.get(5)).get("label"));
+        Map<String, Object> mapping = mappingOf(pv.data());
+        assertEquals(0, ((Number) mapping.get("date")).intValue());
+        assertEquals(5, ((Number) mapping.get("amount")).intValue());
+        assertEquals(3, ((Number) mapping.get("merchant")).intValue());
+
+        Resp v = validate(token, pv.data().get("uploadId"), mapping, true, true);
+        assertEquals(2, intOf(v.data(), "validCount"));
+        assertEquals(0, intOf(v.data(), "income"));
+        assertAmount(map(list(v.data().get("samples")).get(0)).get("amount"), "35.00");
+        assertAmount(map(list(v.data().get("samples")).get(1)).get("amount"), "32.00");
+    }
+
+    @Test
+    void creditCardStatementKeepsIncomeAndRefundRows() throws Exception {
+        String token = registerAndLogin("cardincome");
+        String text = "交易日,银行记账日,卡号后四位,交易描述,交易货币/金额,记账货币/金额\n"
+                + "Trans Date,Post Date,Card Number,Description,Trx.Amt,Setl.Amt\n"
+                + "20261115,20261116,6089,（特约）美团,CNY 15.07,CNY 15.07\n"
+                + "20261118,20261118,6089,支付宝－上海拉扎斯信息科技有限公司,CNY -16.80,CNY -16.80\n"
+                + "20261203,20261203,6089,银联入账/万建东/6253,CNY -1790.00,CNY -1790.00\n"
+                + "20261214,20261214,6089,支付宝－深圳市顶全便利店有限公司,CNY 8.00,CNY 8.00\n";
+        Resp pv = previewText(token, text, "信用卡账单");
+        assertEquals(200, pv.status(), pv.raw());
+        assertEquals(4, intOf(pv.data(), "totalRows"));
+        Map<String, Object> mapping = mappingOf(pv.data());
+
+        // 正数为支出、负数为入账（退款/收入）：收入和退款都不过滤，全部可导入
+        Resp v = validate(token, pv.data().get("uploadId"), mapping, false, true);
+        assertEquals(200, v.status(), v.raw());
+        assertEquals(4, intOf(v.data(), "validCount"));
+        assertEquals(2, intOf(v.data(), "income"));
+        assertEquals(0, intOf(v.data(), "duplicates"));
+        assertEquals(0, list(v.data().get("skips")).size());
+        List<Object> samples = list(v.data().get("samples"));
+        assertEquals(4, samples.size());
+        Map<String, Object> expense = map(samples.get(0));
+        assertEquals("expense", expense.get("type"));
+        // 信用卡账单跨账单周期：统一按交易日入库（交易日 11-15，记账日 11-16）
+        assertEquals("2026-11-15", expense.get("date"));
+        assertAmount(expense.get("amount"), "15.07");
+        Map<String, Object> refund = map(samples.get(1));
+        assertEquals("income", refund.get("type"));
+        assertAmount(refund.get("amount"), "16.80");
+        Map<String, Object> credit = map(samples.get(2));
+        assertEquals("income", credit.get("type"));
+        assertAmount(credit.get("amount"), "1790.00");
+
+        Resp committed = commit(token, pv.data().get("uploadId"), mapping, false, true, "信用卡账单");
+        assertEquals(201, committed.status(), committed.raw());
+        assertEquals(4, intOf(committed.data(), "imported"));
+        assertEquals(2, intOf(committed.data(), "income"));
+        assertEquals(0, intOf(committed.data(), "skipped"));
+
+        Map<String, Object> list = map(call(get("/api/transactions"), token).body().get("data"));
+        assertEquals(4, intOf(list, "total"));
+        assertAmount(list.get("sum"), "23.07");
+        assertAmount(list.get("incomeSum"), "1806.80");
+        assertAmount(list.get("net"), "1783.73");
+    }
+
+    @Test
     void mappingErrorsTemplateAndIsolation() throws Exception {
         String token = registerAndLogin("mapuser");
         Resp pv = previewFile(token, "wechat.csv", resource("wechat.csv"));
@@ -320,13 +474,46 @@ class ImportApiTest extends AbstractApiTest {
 
         Resp tpl = call(get("/api/imports/template"), token);
         assertEquals(200, tpl.status());
-        assertTrue(tpl.raw().startsWith("\uFEFF日期,时间,商户,分类,金额,备注"), tpl.raw());
+        assertTrue(tpl.raw().startsWith("\uFEFF日期,时间,商户,分类,金额,备注,收支类型"), tpl.raw());
         assertEquals((byte) 0xEF, tpl.bytes()[0]);
         assertEquals((byte) 0xBB, tpl.bytes()[1]);
         assertEquals((byte) 0xBF, tpl.bytes()[2]);
 
         Resp json = call(get("/api/exports/transactions").param("format", "xml"), token);
         assertEquals(400, json.status());
+    }
+
+    @Test
+    void cancelPreviewDeletesStoredUploadFile() throws Exception {
+        String token = registerAndLogin("canceluser");
+        Resp pv = previewFile(token, "wechat.csv", resource("wechat.csv"));
+        assertEquals(200, pv.status(), pv.raw());
+        String uploadId = String.valueOf(pv.data().get("uploadId"));
+        String storedPath = jdbc.queryForObject("select stored_path from import_upload where id = ?", String.class, uploadId);
+        Path file = Path.of(System.getProperty("java.io.tmpdir"), "expense-test-uploads", storedPath);
+        assertTrue(Files.exists(file), "预览阶段临时文件应存在: " + file);
+
+        // 其他用户取消无效，文件与上传记录保留
+        String other = registerAndLogin("cancelother");
+        assertEquals(200, call(delete("/api/imports/" + uploadId), other).status());
+        assertEquals(1, jdbc.queryForObject("select count(*) from import_upload where id = ?", Integer.class, uploadId));
+        assertTrue(Files.exists(file));
+
+        // 本人取消：删除落盘文件与上传记录，之后无法继续校验/提交
+        assertEquals(200, call(delete("/api/imports/" + uploadId), token).status());
+        assertEquals(0, jdbc.queryForObject("select count(*) from import_upload where id = ?", Integer.class, uploadId));
+        assertTrue(!Files.exists(file), "取消导入后临时文件应删除: " + file);
+        assertEquals(404, validate(token, uploadId, mappingOf(pv.data()), false, true).status());
+        assertEquals(404, commit(token, uploadId, mappingOf(pv.data()), false, true, "取消的账单").status());
+
+        // 已提交的上传记录已消费，重复取消为空操作，不影响数据源保留的原始文件
+        Resp pv2 = previewFile(token, "wechat.csv", resource("wechat.csv"));
+        String uploadId2 = String.valueOf(pv2.data().get("uploadId"));
+        Resp committed = commit(token, uploadId2, mappingOf(pv2.data()), false, true, "正常导入");
+        assertEquals(201, committed.status(), committed.raw());
+        long sourceId = ((Number) committed.data().get("sourceId")).longValue();
+        assertEquals(200, call(delete("/api/imports/" + uploadId2), token).status());
+        assertEquals(200, call(get("/api/sources/" + sourceId + "/file"), token).status());
     }
 
     @Test
