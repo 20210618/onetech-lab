@@ -5,6 +5,9 @@ services:
       POSTGRES_DB: expense
       POSTGRES_USER: expense
       POSTGRES_PASSWORD: expense
+      TZ: Asia/Shanghai
+      PGTZ: Asia/Shanghai
+    command: ["postgres", "-c", "timezone=Asia/Shanghai", "-c", "log_timezone=Asia/Shanghai"]
     ports:
       - "5432:5432"
     volumes:
