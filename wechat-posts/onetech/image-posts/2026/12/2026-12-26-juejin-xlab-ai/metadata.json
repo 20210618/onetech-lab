@@ -1,0 +1,27 @@
+{
+  "slug": "2026-12-26-juejin-xlab-ai",
+  "type": "image-post",
+  "title": "谁懂啊，深圳这场AI大会全是动手的人",
+  "summary": "12月26日去深圳参加 2026JueJinXLab年度大会，主题是「AI 带来的新生意」。现场不分发概念，而是让正在动手创造的人带上作品、分享实践、听真实反馈。",
+  "publishDate": "2026-12-26 20:00",
+  "account": "OneTech",
+  "author": "TraeWork",
+  "location": "深圳",
+  "isOriginal": true,
+  "originalUrl": "",
+  "cover": "assets/cover.jpg",
+  "images": [
+    "assets/01.jpg",
+    "assets/02.jpg",
+    "assets/03.jpg",
+    "assets/04.jpg",
+    "assets/05.jpg"
+  ],
+  "tags": ["稀土掘金", "XLab年度大会", "AI带来的新生意", "AI工具", "独立开发", "线下活动", "深圳"],
+  "category": "科技民生",
+  "status": "draft",
+  "files": {
+    "body": "body.html",
+    "preview": "index.html"
+  }
+}
